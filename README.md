@@ -1,6 +1,6 @@
 # PokéPote
 
-Jeu de cartes à collectionner et d'arène inspiré de Pokémon TCG Pocket, avec les **24 cartes** des potes (8 lignées évolutives complètes) et **8 cartes Dresseur (3 Objets, 3 Supporters et 2 Stades : L'O'Donnell's Caen & Le 32)** du groupe, prêt pour **GitHub Pages** et installable sur iPhone / Android (PWA).
+Jeu de cartes à collectionner et d'arène inspiré de Pokémon TCG Pocket , avec les **24 cartes** des potes (8 lignées évolutives complètes) et **8 cartes Dresseur (3 Objets, 3 Supporters et 2 Stades : L'O'Donnell's Caen & Le 32)** du groupe, prêt pour **GitHub Pages** et installable sur iPhone / Android (PWA).
 
 ## Contenu du dossier
 
