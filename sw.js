@@ -1,5 +1,5 @@
-/* PokéPote Service Worker — cache offline PWA (v6-A Studio Pro Arena — 44 cartes) */
-const CACHE_NAME = 'pokepote-v6-a';
+/* PokéPote Service Worker — cache offline PWA (v6-B Vault, Binder & Multi-Holo — 44 cartes) */
+const CACHE_NAME = 'pokepote-v6-b';
 const ASSETS = [
   "./",
   "./index.html",

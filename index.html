@@ -2247,6 +2247,331 @@ body {
 }
 .res-stat-lbl { font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
 .res-stat-val { font-size: 16px; font-weight: 900; color: var(--brass-hi); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+
+/* =====================================================================
+   v6 PHASE B — MULTI-LAYER HOLO SHADER, BOOSTER VAULT 3D & BINDER PRO
+   ===================================================================== */
+
+/* ----- 1. MULTI-LAYER PHYSICAL HOLO SHADER & COSMOS MICRO-SPARKLES ----- */
+.poke-card {
+  --bgx: 50%; --bgy: 50%; --px: 50%; --py: 50%;
+}
+.poke-card-cosmos,
+.poke-card-edge {
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+}
+.poke-card-cosmos { opacity: 0; transition: opacity 0.24s ease; }
+.poke-card-edge {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 250, 224, 0.25);
+  z-index: 3;
+}
+
+/* Uncommon satin directional sheen */
+.poke-card.r-uncommon:not(.locked) .poke-card-foil {
+  opacity: calc(0.14 + var(--hyp) * 0.24);
+  background: linear-gradient(125deg,
+    transparent 24%, rgba(255,255,255,0.28) 44%, rgba(210,235,255,0.22) 52%, transparent 72%);
+  background-size: 240% 240%;
+  background-position: var(--mx) var(--my);
+  mix-blend-mode: soft-light;
+}
+
+/* Rare Holo: Crossed Dual-Prism Refraction + Crystalline Cosmos Sparkles */
+.poke-card.r-rare:not(.locked) .poke-card-foil {
+  opacity: calc(0.32 + var(--hyp) * 0.52);
+  background-image:
+    repeating-linear-gradient(118deg,
+      rgba(255, 92, 178, 0.44) 0%,
+      rgba(255, 232, 108, 0.46) 13%,
+      rgba(82, 245, 210, 0.48) 26%,
+      rgba(96, 172, 255, 0.48) 39%,
+      rgba(196, 118, 255, 0.44) 52%,
+      rgba(255, 92, 178, 0.44) 65%),
+    repeating-linear-gradient(-42deg,
+      rgba(120, 235, 255, 0.22) 0%,
+      transparent 16%,
+      rgba(255, 224, 130, 0.24) 32%,
+      transparent 48%);
+  background-size: 250% 250%, 190% 190%;
+  background-position: var(--mx) var(--my), var(--bgx) var(--bgy);
+  filter: brightness(1.08) contrast(1.16) saturate(1.18);
+  mix-blend-mode: color-dodge;
+}
+.poke-card.r-rare:not(.locked) .poke-card-cosmos {
+  opacity: calc(0.24 + var(--hyp) * 0.58);
+  background-image:
+    radial-gradient(circle at 18% 24%, rgba(255,255,255,0.95) 0 1.2px, transparent 2.8px),
+    radial-gradient(circle at 74% 18%, rgba(130,235,255,0.92) 0 1.5px, transparent 3.2px),
+    radial-gradient(circle at 42% 62%, rgba(255,244,176,0.95) 0 1.3px, transparent 3px),
+    radial-gradient(circle at 84% 72%, rgba(212,154,255,0.92) 0 1.4px, transparent 3.4px),
+    radial-gradient(circle at 28% 82%, rgba(255,255,255,0.9) 0 1.1px, transparent 2.6px),
+    radial-gradient(circle at 62% 38%, rgba(120,255,220,0.88) 0 1.3px, transparent 3px),
+    radial-gradient(circle at 12% 52%, rgba(255,228,140,0.85) 0 1.1px, transparent 2.5px);
+  background-size: 135% 135%;
+  background-position: var(--px) var(--py);
+  mix-blend-mode: screen;
+}
+.poke-card.r-rare:not(.locked) .poke-card-edge {
+  box-shadow:
+    inset 0 0 0 1.2px rgba(154, 226, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Gold Foil: Molten Gold Prism + Diamond Starfield + Engraved Gold Rim */
+.poke-card.r-gold:not(.locked) .poke-card-foil {
+  opacity: calc(0.38 + var(--hyp) * 0.54);
+  background-image:
+    repeating-linear-gradient(122deg,
+      rgba(255, 248, 198, 0.55) 0%,
+      rgba(246, 200, 72, 0.52) 15%,
+      rgba(255, 145, 92, 0.36) 28%,
+      rgba(255, 244, 180, 0.55) 42%,
+      rgba(130, 232, 255, 0.34) 56%,
+      rgba(255, 248, 198, 0.55) 70%),
+    conic-gradient(from 45deg at var(--mx) var(--my),
+      rgba(255, 240, 175, 0.25), transparent 22%, rgba(255, 255, 255, 0.35) 48%, transparent 72%, rgba(255, 214, 96, 0.28));
+  background-size: 240% 240%, 100% 100%;
+  background-position: var(--mx) var(--my), center;
+  filter: brightness(1.1) contrast(1.14);
+  mix-blend-mode: color-dodge;
+}
+.poke-card.r-gold:not(.locked) .poke-card-cosmos {
+  opacity: calc(0.40 + var(--hyp) * 0.55);
+  background-image:
+    radial-gradient(circle at 22% 18%, #ffffff 0 1.4px, transparent 3.4px),
+    radial-gradient(circle at 78% 26%, #fff3b0 0 1.8px, transparent 4px),
+    radial-gradient(circle at 52% 48%, #ffffff 0 1.5px, transparent 3.6px),
+    radial-gradient(circle at 26% 74%, #fae29c 0 1.6px, transparent 3.8px),
+    radial-gradient(circle at 82% 78%, #ffffff 0 1.4px, transparent 3.2px),
+    radial-gradient(circle at 64% 14%, #ffe58f 0 1.2px, transparent 2.8px),
+    radial-gradient(circle at 14% 46%, #fff8d6 0 1.3px, transparent 3px),
+    radial-gradient(circle at 46% 86%, #ffe066 0 1.5px, transparent 3.4px);
+  background-size: 130% 130%;
+  background-position: var(--px) var(--py);
+  mix-blend-mode: screen;
+}
+.poke-card.r-gold:not(.locked) .poke-card-edge {
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 240, 178, 0.78),
+    inset 0 0 14px rgba(246, 200, 72, 0.36);
+}
+.poke-card.locked .poke-card-cosmos,
+.poke-card.locked .poke-card-edge { opacity: 0 !important; }
+
+/* ----- 2. BOOSTER VAULT 3D (PEDESTAL, VOLUMETRIC RAYS & PLASMA RIFT) ----- */
+.vault-stage {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 440px; padding: 18px 12px 18px;
+  border-radius: 20px; overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 52% at 50% 42%, var(--vault-glow, rgba(230, 184, 76, 0.18)), transparent 70%),
+    linear-gradient(180deg, rgba(16, 24, 42, 0.92) 0%, rgba(7, 10, 19, 0.98) 100%);
+  border: 1.5px solid rgba(230, 184, 76, 0.28);
+  box-shadow: var(--bevel-top), inset 0 0 56px rgba(0, 0, 0, 0.72), 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.vault-rays {
+  position: absolute; left: 50%; top: 44%;
+  width: 560px; height: 560px;
+  transform: translate(-50%, -50%);
+  pointer-events: none; z-index: 0;
+  background: conic-gradient(from 0deg,
+    transparent 0deg, var(--vault-ray, rgba(250, 226, 156, 0.13)) 14deg, transparent 28deg,
+    transparent 62deg, var(--vault-ray, rgba(250, 226, 156, 0.10)) 76deg, transparent 90deg,
+    transparent 130deg, var(--vault-ray, rgba(250, 226, 156, 0.14)) 146deg, transparent 162deg,
+    transparent 210deg, var(--vault-ray, rgba(250, 226, 156, 0.11)) 225deg, transparent 242deg,
+    transparent 290deg, var(--vault-ray, rgba(250, 226, 156, 0.13)) 306deg, transparent 322deg);
+  animation: vaultRaySpin 26s linear infinite;
+  filter: blur(4px);
+}
+@keyframes vaultRaySpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.vault-stage > *:not(.vault-rays) { position: relative; z-index: 1; }
+
+.vault-pedestal {
+  width: 248px; height: 34px; margin-top: -10px; margin-bottom: 6px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 42%, var(--vault-glow, rgba(230, 184, 76, 0.34)) 0%, rgba(16, 24, 42, 0.85) 56%, rgba(4, 7, 14, 0.95) 100%);
+  border: 1.5px solid rgba(230, 184, 76, 0.45);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.85),
+    0 0 28px var(--vault-glow, rgba(230, 184, 76, 0.28)),
+    inset 0 2px 6px rgba(255, 244, 198, 0.32);
+  position: relative;
+}
+.vault-pedestal::after {
+  content: ""; position: absolute; inset: 5px 22px; border-radius: 50%;
+  border: 1px dashed rgba(250, 226, 156, 0.42);
+}
+
+.pack-wrap { width: 244px; height: 374px; }
+.pack-3d {
+  animation: packVaultFloat 3.4s ease-in-out infinite alternate;
+}
+.pack-3d.is-interacting,
+.pack-3d.torn,
+.pack-3d.opened { animation: none; }
+@keyframes packVaultFloat {
+  from { transform: translateY(0) rotateX(2deg) rotateY(-3deg); }
+  to   { transform: translateY(-7px) rotateX(-2deg) rotateY(3deg); }
+}
+.pack-body {
+  box-shadow:
+    inset 12px 0 18px rgba(0, 0, 0, 0.44),
+    inset -12px 0 18px rgba(0, 0, 0, 0.44),
+    inset 0 0 0 1px rgba(255, 244, 200, 0.22);
+}
+.pack-seal-badge {
+  font-size: 9px; font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 999px;
+  color: #160f03;
+  background: linear-gradient(135deg, #fff4c8, #e5b84b);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+}
+/* Plasma Tear Rift opening along the pack seam */
+.tear-rift {
+  position: absolute; top: 53px; left: 2px; height: 6px; width: 0%;
+  z-index: 5; pointer-events: none; border-radius: 999px;
+  background: linear-gradient(90deg, #ffffff, #fff2a6 55%, #ffffff);
+  box-shadow: 0 0 18px #fff, 0 0 34px #f5d061, 0 0 54px rgba(245, 208, 97, 0.85);
+  opacity: 0; transition: opacity 0.1s ease;
+}
+
+/* Reveal Stage Vault Upgrades */
+.reveal-vault {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 18px 12px; border-radius: 20px; overflow: hidden;
+  background:
+    radial-gradient(ellipse 82% 56% at 50% 42%, var(--rev-glow, rgba(230, 184, 76, 0.14)), transparent 70%),
+    linear-gradient(180deg, rgba(16, 24, 42, 0.92) 0%, rgba(7, 10, 19, 0.98) 100%);
+  border: 1.5px solid rgba(230, 184, 76, 0.28);
+  box-shadow: var(--bevel-top), 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.reveal-vault.aura-rare { --rev-glow: rgba(96, 196, 255, 0.26); border-color: rgba(120, 215, 255, 0.45); }
+.reveal-vault.aura-gold { --rev-glow: rgba(246, 202, 76, 0.34); border-color: rgba(250, 220, 120, 0.65); }
+
+.reveal-stack {
+  position: relative; width: 256px; aspect-ratio: var(--card-ratio);
+  perspective: 1200px;
+}
+.reveal-depth-under {
+  position: absolute; inset: 0; border-radius: 14px;
+  background: #0d1527; border: 1.5px solid rgba(230, 184, 76, 0.38);
+  pointer-events: none;
+}
+
+/* ----- 3. POTESDEX COLLECTOR BINDER PRO ----- */
+.dex-ledger {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  margin-bottom: 12px;
+}
+.dex-ledger-cell {
+  padding: 10px 12px; border-radius: 12px;
+  background: linear-gradient(165deg, rgba(20, 29, 49, 0.95), rgba(10, 15, 27, 0.98));
+  border: 1px solid rgba(230, 184, 76, 0.22);
+  box-shadow: var(--bevel-top);
+}
+.dex-ledger-lbl { font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
+.dex-ledger-val { font-size: 17px; font-weight: 900; color: var(--brass-hi); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.dex-ledger-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
+.dex-ledger-fill { height: 100%; background: linear-gradient(90deg, var(--brass-lo), var(--brass-hi)); transition: width 0.45s ease; }
+.dex-ledger-fill.cyan { background: linear-gradient(90deg, #2b86c5, #7dd3fc); }
+
+.binder-page {
+  position: relative;
+  padding: 14px 12px; border-radius: 18px;
+  background-color: #0b111e;
+  background-image:
+    radial-gradient(rgba(255, 245, 210, 0.028) 1px, transparent 1px),
+    linear-gradient(160deg, rgba(20, 28, 46, 0.92) 0%, rgba(8, 12, 22, 0.98) 100%);
+  background-size: 6px 6px, 100% 100%;
+  border: 1.5px solid rgba(230, 184, 76, 0.24);
+  box-shadow:
+    inset 0 0 0 5px rgba(5, 8, 15, 0.65),
+    inset 0 0 36px rgba(0, 0, 0, 0.65),
+    0 16px 38px rgba(0, 0, 0, 0.52);
+}
+@media (min-width: 720px) {
+  .binder-page { padding: 18px 18px 18px 34px; }
+  .binder-page::before {
+    content: ""; position: absolute; left: 12px; top: 22px; bottom: 22px; width: 8px;
+    background: repeating-linear-gradient(180deg,
+      rgba(230, 184, 76, 0.55) 0 10px, rgba(6, 10, 18, 0.9) 10px 14px,
+      transparent 14px 58px);
+    border-radius: 999px; opacity: 0.72; pointer-events: none;
+  }
+}
+
+.binder-pocket {
+  position: relative;
+  padding: 6px 6px 5px; border-radius: 13px;
+  background: linear-gradient(180deg, rgba(6, 9, 17, 0.88) 0%, rgba(14, 21, 36, 0.78) 100%);
+  border: 1px solid rgba(230, 184, 76, 0.16);
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.72);
+  display: flex; flex-direction: column; gap: 5px;
+  transition: border-color 0.2s, transform 0.16s;
+}
+.binder-pocket.is-owned:hover {
+  border-color: rgba(230, 184, 76, 0.52);
+}
+.binder-pocket.is-gold {
+  border-color: rgba(246, 204, 82, 0.55);
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.72), 0 0 18px rgba(230, 184, 76, 0.18);
+}
+.pocket-sheen {
+  position: absolute; top: 6px; left: 6px; right: 6px; height: 22%;
+  border-radius: 10px 10px 45% 45%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%);
+  pointer-events: none; z-index: 4;
+}
+.pocket-plate {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  padding: 0 3px;
+  font-size: 9.5px; font-weight: 800; color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+.pocket-num { color: var(--brass-mid); font-variant-numeric: tabular-nums; }
+.pocket-stage {
+  font-size: 8.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-mute);
+}
+.binder-pocket.is-gold .pocket-stage { color: var(--brass-hi); }
+
+/* Evolution Line Collector Plates */
+.line-row {
+  position: relative; overflow: hidden;
+  padding: 14px; border-radius: 16px;
+  background: linear-gradient(160deg, rgba(18, 26, 45, 0.96), rgba(9, 14, 25, 0.98));
+  border: 1px solid rgba(230, 184, 76, 0.24);
+  box-shadow: var(--bevel-top), 0 12px 28px rgba(0, 0, 0, 0.48);
+}
+.line-row::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--line-col, var(--brass-mid));
+  box-shadow: 0 0 14px var(--line-col, var(--brass-mid));
+}
+.line-row.complete {
+  border-color: rgba(246, 206, 86, 0.52);
+}
+.line-arrow {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(230, 184, 76, 0.12);
+  border: 1px solid rgba(230, 184, 76, 0.35);
+  color: var(--brass-hi);
+}
+.line-arrow svg { width: 14px; height: 14px; }
+
+/* Inspector Auto-Orbit Button State */
+#insp-btn-orbit.orbiting {
+  border-color: var(--brass-hi);
+  color: var(--brass-hi);
+  background: rgba(230, 184, 76, 0.18);
+}
 </style>
 </head>
 <body>
@@ -3328,6 +3653,9 @@ const AUDIO = {
     this.noise(0.32, 2200, 0.22, 1.2, 6200);
     this.tone(420, 0.24, 'triangle', 0.12, 1180, 0.06);
   },
+  tearTick(pct = 0.5) {
+    this.noise(0.025, 2400 + pct * 2800, 0.075, 2.4, 1800 + pct * 2000);
+  },
   flip() { this.noise(0.09, 1400, 0.08, 2.0, 2800); this.tone(360, 0.08, 'sine', 0.05, 640); },
   rareHolo() {
     [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.34, 'triangle', 0.09, f * 1.01, i * 0.05));
@@ -4256,17 +4584,30 @@ function bindTilt(el) {
   el.dataset.tiltBound = '1';
   let rect = null;
   const apply = (nx, ny, active) => {
-    const rx = (ny - 0.5) * -18;
-    const ry = (nx - 0.5) * 20;
+    const rx = (ny - 0.5) * -19;
+    const ry = (nx - 0.5) * 21;
     const hyp = Math.min(1, Math.hypot(nx - 0.5, ny - 0.5) * 2);
+    const bgx = 50 + (nx - 0.5) * -72;
+    const bgy = 50 + (ny - 0.5) * -72;
+    const px = 50 + (nx - 0.5) * 44;
+    const py = 50 + (ny - 0.5) * 44;
     el.style.setProperty('--mx', (nx * 100).toFixed(1) + '%');
     el.style.setProperty('--my', (ny * 100).toFixed(1) + '%');
+    el.style.setProperty('--bgx', bgx.toFixed(1) + '%');
+    el.style.setProperty('--bgy', bgy.toFixed(1) + '%');
+    el.style.setProperty('--px', px.toFixed(1) + '%');
+    el.style.setProperty('--py', py.toFixed(1) + '%');
     el.style.setProperty('--rx', rx.toFixed(2) + 'deg');
     el.style.setProperty('--ry', ry.toFixed(2) + 'deg');
     el.style.setProperty('--hyp', hyp.toFixed(3));
     el.style.setProperty('--glare-o', active ? '1' : '0');
   };
-  el.addEventListener('pointerenter', () => { el.classList.remove('resetting'); rect = el.getBoundingClientRect(); });
+  el._applyTilt = apply;
+  el.addEventListener('pointerenter', () => {
+    stopInspectorOrbit();
+    el.classList.remove('resetting');
+    rect = el.getBoundingClientRect();
+  });
   el.addEventListener('pointermove', e => {
     if (!rect) rect = el.getBoundingClientRect();
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -4280,6 +4621,31 @@ function bindTilt(el) {
   });
 }
 
+let inspOrbitRaf = null;
+function stopInspectorOrbit() {
+  if (inspOrbitRaf) { cancelAnimationFrame(inspOrbitRaf); inspOrbitRaf = null; }
+  const btn = document.getElementById('insp-btn-orbit');
+  if (btn) btn.classList.remove('orbiting');
+}
+function startInspectorOrbit(cardEl) {
+  stopInspectorOrbit();
+  if (!cardEl || !cardEl._applyTilt) return;
+  const btn = document.getElementById('insp-btn-orbit');
+  if (btn) btn.classList.add('orbiting');
+  cardEl.classList.remove('resetting');
+  const t0 = performance.now();
+  const step = now => {
+    const modal = document.getElementById('inspector-modal');
+    if (!modal || !modal.classList.contains('open')) { stopInspectorOrbit(); return; }
+    const s = (now - t0) / 1000;
+    const nx = 0.5 + Math.sin(s * 1.45) * 0.36;
+    const ny = 0.5 + Math.sin(s * 2.9) * 0.24;
+    cardEl._applyTilt(nx, ny, true);
+    inspOrbitRaf = requestAnimationFrame(step);
+  };
+  inspOrbitRaf = requestAnimationFrame(step);
+}
+
 function toggleGyro() {
   const btn = document.getElementById('btn-gyro');
   if (gyroEnabled) {
@@ -4288,7 +4654,7 @@ function toggleGyro() {
   }
   const enable = () => {
     gyroEnabled = true; btn.classList.add('active');
-    toast('Incline ton téléphone pour animer les reflets');
+    toast('Incline ton téléphone pour animer les reflets 3D');
   };
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
     DeviceOrientationEvent.requestPermission().then(res => {
@@ -4304,16 +4670,17 @@ window.addEventListener('deviceorientation', e => {
   if (!gyroEnabled || e.beta == null || e.gamma == null) return;
   gyroBeta = Math.max(-25, Math.min(25, e.beta - 42));
   gyroGamma = Math.max(-25, Math.min(25, e.gamma));
-  const nx = 0.5 + gyroGamma / 50;
-  const ny = 0.5 + gyroBeta / 50;
+  const nx = Math.max(0, Math.min(1, 0.5 + gyroGamma / 50));
+  const ny = Math.max(0, Math.min(1, 0.5 + gyroBeta / 50));
   document.querySelectorAll('#inspector-modal.open .poke-card, .reveal-slot .poke-card').forEach(el => {
-    el.style.setProperty('--mx', (nx * 100).toFixed(1) + '%');
-    el.style.setProperty('--my', (ny * 100).toFixed(1) + '%');
-    el.style.setProperty('--rx', (-gyroBeta * 0.65).toFixed(2) + 'deg');
-    el.style.setProperty('--ry', (gyroGamma * 0.72).toFixed(2) + 'deg');
-    el.style.setProperty('--hyp', Math.min(1, Math.hypot(nx-0.5, ny-0.5)*2).toFixed(3));
-    el.style.setProperty('--glare-o', '0.85');
+    if (el._applyTilt) el._applyTilt(nx, ny, true);
   });
+  const p3d = document.getElementById('pack-3d');
+  if (p3d && !p3d.classList.contains('torn') && !p3d.classList.contains('is-interacting')) {
+    p3d.style.transform = `rotateX(${(-gyroBeta * 0.48).toFixed(1)}deg) rotateY(${(gyroGamma * 0.58).toFixed(1)}deg)`;
+    p3d.style.setProperty('--pmx', (nx * 100).toFixed(0) + '%');
+    p3d.style.setProperty('--pmy', (ny * 100).toFixed(0) + '%');
+  }
 });
 
 /* ----- CARD HTML BUILDER ----- */
@@ -4344,7 +4711,9 @@ function renderCardHTML(card, opts = {}) {
       <div class="poke-card-inner">
         ${innerContent}
         <div class="poke-card-foil"></div>
+        <div class="poke-card-cosmos"></div>
         <div class="poke-card-glare"></div>
+        <div class="poke-card-edge"></div>
         ${isGold && !locked ? '<span class="gold-tag">GOLD</span>' : ''}
         ${locked ? `<div class="locked-overlay">${SVG.ui.lock}<span>#${card.num}</span></div>` : ''}
         ${count > 1 && !opts.hideCount ? `<span class="count-badge">×${count}</span>` : ''}
@@ -4485,12 +4854,21 @@ function renderPackStage() {
   const area = document.getElementById('booster-stage-area');
   const ed = EDITIONS[curEdition];
   const canOpen = STATE.packs > 0;
+  const vaultTheme = curEdition === 'festival'
+    ? '--vault-glow:rgba(82,196,107,0.22);--vault-ray:rgba(134,239,172,0.12)'
+    : curEdition === 'night'
+      ? '--vault-glow:rgba(216,74,98,0.24);--vault-ray:rgba(246,162,120,0.13)'
+      : '--vault-glow:rgba(230,184,76,0.22);--vault-ray:rgba(250,226,156,0.14)';
+
   area.innerHTML = `
-    <div class="pack-stage">
+    <div class="vault-stage" style="${vaultTheme}">
+      <div class="vault-rays"></div>
       <div class="pack-wrap" id="pack-wrap">
         <div class="pack-3d" id="pack-3d" style="--pack-bg:${ed.bg}">
-          <div class="pack-flap"><span class="pack-flap-text">GLISSER POUR OUVRIR</span></div>
+          <div class="pack-flap"><span class="pack-flap-text">GLISSER POUR DÉCHIRER</span></div>
+          <div class="tear-rift" id="tear-rift"></div>
           <div class="pack-body">
+            <span class="pack-seal-badge">Série 01 · Collector</span>
             <img class="pack-emblem" src="${assetUrl('emblem')}" alt="PokéPote">
             <div>
               <div class="pack-title">POKÉPOTE</div>
@@ -4508,7 +4886,8 @@ function renderPackStage() {
           </div>
         </div>
       </div>
-      <div class="pack-hint">${canOpen ? 'Glisse la languette dorée de gauche à droite pour déchirer le booster' : 'Plus de boosters en stock — gagne un combat ou attends le timer !'}</div>
+      <div class="vault-pedestal"></div>
+      <div class="pack-hint">${canOpen ? 'Glisse la languette dorée de gauche à droite pour ouvrir le sceau' : 'Plus de boosters en stock — gagne un duel ou attends le timer !'}</div>
       <div class="pack-actions">
         <button class="btn btn-gold" id="btn-open-quick" ${canOpen ? '' : 'disabled'}>${SVG.ui.pack} Ouvrir (${STATE.packs})</button>
         <button class="btn btn-ghost" id="btn-open-god">${SVG.ui.crown} God Pack Démo</button>
@@ -4525,30 +4904,36 @@ function bindPackInteractions(canOpen) {
   const p3d = document.getElementById('pack-3d');
   const track = document.getElementById('tear-track');
   const prog = document.getElementById('tear-progress');
+  const rift = document.getElementById('tear-rift');
   const handle = document.getElementById('tear-handle');
   if (!wrap || !p3d || !track) return;
 
-  let tearing = false, opened = false;
+  let tearing = false, opened = false, lastTickBucket = 0;
 
   wrap.addEventListener('pointermove', e => {
     if (tearing || opened) return;
+    p3d.classList.add('is-interacting');
     const r = wrap.getBoundingClientRect();
     const nx = (e.clientX - r.left) / r.width;
     const ny = (e.clientY - r.top) / r.height;
-    p3d.style.transform = `rotateX(${((ny - 0.5) * -14).toFixed(1)}deg) rotateY(${((nx - 0.5) * 18).toFixed(1)}deg)`;
+    p3d.style.transform = `rotateX(${((ny - 0.5) * -15).toFixed(1)}deg) rotateY(${((nx - 0.5) * 20).toFixed(1)}deg)`;
     p3d.style.setProperty('--pmx', (nx * 100).toFixed(0) + '%');
     p3d.style.setProperty('--pmy', (ny * 100).toFixed(0) + '%');
   });
   wrap.addEventListener('pointerleave', () => {
-    if (!opened) p3d.style.transform = '';
+    if (!opened) {
+      p3d.classList.remove('is-interacting');
+      p3d.style.transform = '';
+    }
   });
 
   track.addEventListener('pointerdown', e => {
     if (!canOpen || opened) {
-      if (!canOpen) toast('Plus de boosters — gagne un combat ou teste le God Pack !');
+      if (!canOpen) toast('Plus de boosters — gagne un duel ou teste le God Pack !');
       return;
     }
-    tearing = true;
+    tearing = true; lastTickBucket = 0;
+    p3d.classList.add('is-interacting');
     track.setPointerCapture(e.pointerId);
     AUDIO.ensure();
   });
@@ -4559,11 +4944,20 @@ function bindPackInteractions(canOpen) {
     const pct = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
     prog.style.width = (pct * 100) + '%';
     handle.style.left = (pct * 100) + '%';
-    p3d.style.transform = `rotateZ(${(-pct * 3.5).toFixed(1)}deg) scale(${(1 + pct * 0.03).toFixed(3)})`;
-    if (Math.random() < 0.55) {
-      VFX.burst(r.left + r.width * pct, r.top + r.height / 2, ['#fff8cc', '#e5b84b', '#ffffff'], 2, 3.2, 0.08, 2.2);
+    if (rift) {
+      rift.style.width = Math.max(0, pct * 98) + '%';
+      rift.style.opacity = Math.min(1, pct * 1.4).toFixed(2);
     }
-    if (pct >= 0.86) {
+    p3d.style.transform = `rotateZ(${(-pct * 3.8).toFixed(1)}deg) scale(${(1 + pct * 0.035).toFixed(3)})`;
+    const bucket = Math.floor(pct * 9);
+    if (bucket > lastTickBucket) {
+      lastTickBucket = bucket;
+      AUDIO.tearTick(pct);
+    }
+    if (Math.random() < 0.65) {
+      VFX.burst(r.left + r.width * pct, r.top + r.height / 2, ['#fff8cc', '#e5b84b', '#ffffff'], 3, 4.2, 0.08, 2.4, 'diamond');
+    }
+    if (pct >= 0.85) {
       tearing = false; opened = true;
       triggerPackOpen(false);
     }
@@ -4574,6 +4968,8 @@ function bindPackInteractions(canOpen) {
     tearing = false;
     prog.style.width = '0%';
     handle.style.left = '0%';
+    if (rift) { rift.style.width = '0%'; rift.style.opacity = '0'; }
+    p3d.classList.remove('is-interacting');
     p3d.style.transform = '';
   };
   track.addEventListener('pointerup', endTear);
@@ -4610,7 +5006,7 @@ function renderRevealStage() {
 
   if (done) {
     area.innerHTML = `
-      <div class="reveal-stage">
+      <div class="reveal-vault">
         <div class="reveal-meta">
           <div class="reveal-name">Récapitulatif du Booster</div>
           <div class="reveal-badges"><span class="tag tag-gold">+10 Points Booster</span><span class="tag">+20 XP</span></div>
@@ -4623,7 +5019,7 @@ function renderRevealStage() {
         </div>
         <div class="pack-actions">
           <button class="btn btn-gold" id="btn-another-pack">${SVG.ui.pack} Booster suivant</button>
-          <button class="btn btn-ghost" id="btn-go-dex">${SVG.ui.dex} Voir le PotesDex</button>
+          <button class="btn btn-ghost" id="btn-go-dex">${SVG.ui.dex} Voir le Classeur</button>
         </div>
       </div>`;
     area.querySelectorAll('.poke-card').forEach(el => {
@@ -4637,12 +5033,19 @@ function renderRevealStage() {
 
   const cur = pull[idx];
   const teaseCls = cur.gold ? 'tease-gold' : cur.card.rarity === 'rare' ? 'tease-rare' : '';
+  const auraCls = cur.gold ? 'aura-gold' : cur.card.rarity === 'rare' ? 'aura-rare' : '';
   const dots = pull.map((_, i) => `<span class="reveal-dot ${i < idx ? 'done' : i === idx ? 'cur' : ''}"></span>`).join('');
+  const remainingUnder = Math.min(3, pull.length - 1 - idx);
+  const depthLayers = Array.from({ length: remainingUnder }, (_, di) =>
+    `<div class="reveal-depth-under" style="transform:translate(${(di + 1) * 4}px, ${(di + 1) * 4}px);opacity:${(0.75 - di * 0.2).toFixed(2)}"></div>`
+  ).reverse().join('');
 
   area.innerHTML = `
-    <div class="reveal-stage">
+    <div class="reveal-vault ${auraCls}">
+      <div class="vault-rays" style="opacity:${cur.gold ? 0.95 : cur.card.rarity === 'rare' ? 0.65 : 0.3}"></div>
       <div class="reveal-progress-dots">${dots}</div>
       <div class="reveal-stack" id="reveal-stack">
+        ${depthLayers}
         <div class="reveal-slot ${flipped ? 'flipped' : ''}" id="reveal-slot">
           <div class="flip-inner">
             <div class="flip-face flip-back ${teaseCls}">
@@ -4660,7 +5063,7 @@ function renderRevealStage() {
           <div class="reveal-badges">
             ${cur.isNew ? '<span class="tag tag-new">NOUVELLE</span>' : '<span class="tag">DOUBLON</span>'}
             ${cur.gold ? '<span class="tag tag-gold">GOLD FOIL</span>' : cur.card.rarity === 'rare' ? '<span class="tag tag-rare">RARE HOLO</span>' : ''}
-          </div>` : `<div class="pack-hint" style="margin:0">${cur.gold ? 'Lueur dorée détectée… touche la carte !' : cur.card.rarity === 'rare' ? 'Bordure holographique… touche pour révéler !' : 'Touche la carte pour la retourner'}</div>`}
+          </div>` : `<div class="pack-hint" style="margin:0">${cur.gold ? 'Aura Gold Foil détectée… touche la carte !' : cur.card.rarity === 'rare' ? 'Reflet holographique détecté… touche pour révéler !' : 'Touche la carte pour la retourner'}</div>`}
       </div>
       <div class="pack-actions">
         <button class="btn btn-gold" id="btn-rev-next">${flipped ? (idx < pull.length - 1 ? 'Carte suivante' : 'Voir le récapitulatif') : 'Retourner'}</button>
@@ -4684,10 +5087,10 @@ function renderRevealStage() {
         VFX.packTearBurst(cx, cy, true);
       } else if (cur.card.rarity === 'rare') {
         AUDIO.rareHolo();
-        VFX.burst(cx, cy, ['#7dd3fc', '#fae29c', '#c084fc', '#ffffff'], 42, 7.5, 0.12, 4);
-        VFX.ring(cx, cy, '#7dd3fc', 170, 4);
+        VFX.burst(cx, cy, ['#7dd3fc', '#fae29c', '#c084fc', '#ffffff'], 46, 8, 0.12, 4.2, 'diamond');
+        VFX.ring(cx, cy, '#7dd3fc', 185, 4.5);
       } else {
-        VFX.burst(cx, cy, ['#fae29c', '#ffffff'], 16, 5, 0.14, 3);
+        VFX.burst(cx, cy, ['#fae29c', '#ffffff'], 18, 5, 0.14, 3);
       }
       setTimeout(() => renderRevealStage(), 460);
     } else if (revealState.idx < revealState.pull.length - 1) {
@@ -4711,15 +5114,32 @@ function renderRevealStage() {
 let dexMode = 'grid';
 let dexType = 'all';
 
+function renderPocketCard(c, o) {
+  const owned = o.count > 0;
+  const gold = o.gold > 0;
+  const stLbl = c.kind === 'stadium' ? 'Stade' : c.kind === 'supporter' ? 'Supp.' : c.kind === 'item' ? 'Objet'
+    : c.stage === 0 ? 'Base' : `Niv.${c.stage}`;
+  return `
+    <div class="binder-pocket ${owned ? 'is-owned' : ''} ${gold ? 'is-gold' : ''}">
+      ${owned ? '<div class="pocket-sheen"></div>' : ''}
+      ${renderCardHTML(c, { locked: !owned, count: o.count, gold })}
+      <div class="pocket-plate">
+        <span class="pocket-num">#${esc(c.num)}</span>
+        <span class="pocket-stage">${gold ? 'GOLD' : stLbl}</span>
+      </div>
+    </div>`;
+}
+
 function renderDex() {
   const q = (document.getElementById('dex-search')?.value || '').trim().toLowerCase();
   const ownF = document.getElementById('dex-own-filter')?.value || 'all';
   const pokes = allPokemon();
   const ownedCount = POKEPOTES.filter(c => (STATE.owned[c.id]?.count || 0) > 0).length;
+  const goldCount = POKEPOTES.filter(c => (STATE.owned[c.id]?.gold || 0) > 0).length;
+  const trOwned = TRAINERS.filter(c => (STATE.owned[c.id]?.count || 0) > 0).length;
   document.getElementById('dex-progress-txt').textContent = `${ownedCount} / ${POKEPOTES.length}`;
   document.getElementById('dex-progress-fill').style.width = `${Math.round((ownedCount / POKEPOTES.length) * 100)}%`;
 
-  // Type chips
   const chipsEl = document.getElementById('dex-type-chips');
   const typeKeys = ['all', 'poison', 'normal', 'dark', 'psychic', 'fighting', 'grass', 'fire', 'electric', 'metal'];
   chipsEl.innerHTML = typeKeys.map(k => `
@@ -4744,7 +5164,24 @@ function renderDex() {
   };
 
   const wrap = document.getElementById('dex-content');
-  let html = '';
+  let html = `
+    <div class="dex-ledger">
+      <div class="dex-ledger-cell">
+        <div class="dex-ledger-lbl">PokéPotes</div>
+        <div class="dex-ledger-val">${ownedCount} / ${POKEPOTES.length}</div>
+        <div class="dex-ledger-bar"><div class="dex-ledger-fill" style="width:${Math.round((ownedCount / POKEPOTES.length) * 100)}%"></div></div>
+      </div>
+      <div class="dex-ledger-cell">
+        <div class="dex-ledger-lbl">Gold Foil</div>
+        <div class="dex-ledger-val">${goldCount} / ${POKEPOTES.length}</div>
+        <div class="dex-ledger-bar"><div class="dex-ledger-fill" style="width:${Math.round((goldCount / POKEPOTES.length) * 100)}%"></div></div>
+      </div>
+      <div class="dex-ledger-cell">
+        <div class="dex-ledger-lbl">Tactiques</div>
+        <div class="dex-ledger-val">${trOwned} / ${TRAINERS.length}</div>
+        <div class="dex-ledger-bar"><div class="dex-ledger-fill cyan" style="width:${Math.round((trOwned / TRAINERS.length) * 100)}%"></div></div>
+      </div>
+    </div>`;
 
   if (dexMode === 'lines') {
     const groups = [];
@@ -4759,16 +5196,21 @@ function renderDex() {
     }
     html += `<div class="line-list">` + groups.map(ms => {
       const lead = ms[0];
+      const ownedInLine = ms.filter(m => (STATE.owned[m.id]?.count || 0) > 0).length;
+      const isComplete = ownedInLine === ms.length;
+      const lineCol = (TYPES[lead.type] || TYPES.normal).color;
       const cells = ms.map((c, i) => {
         const o = STATE.owned[c.id] || { count: 0, gold: 0 };
-        const cardHtml = renderCardHTML(c, { locked: o.count === 0, count: o.count, gold: o.gold > 0 });
-        return (i > 0 ? `<div class="line-arrow">${SVG.ui.arrow}</div>` : '') + cardHtml;
+        return (i > 0 ? `<div class="line-arrow">${SVG.ui.arrow}</div>` : '') + renderPocketCard(c, o);
       }).join('');
       return `
-        <div class="line-row">
+        <div class="line-row ${isComplete ? 'complete' : ''}" style="--line-col:${lineCol}">
           <div class="line-head">
             <div class="line-friend">${SVG.energy(lead.type)}<span>${esc(lead.friend)}</span></div>
-            <span class="tag">${TYPES[lead.type].label}</span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="tag ${isComplete ? 'tag-gold' : ''}">${ownedInLine}/${ms.length}${isComplete ? ' Complète' : ''}</span>
+              <span class="tag">${TYPES[lead.type].label}</span>
+            </div>
           </div>
           <div class="line-cards">${cells}</div>
         </div>`;
@@ -4776,21 +5218,20 @@ function renderDex() {
   } else {
     const filtered = pokes.filter(matchCard);
     html += filtered.length
-      ? `<div class="card-grid">${filtered.map(c => {
+      ? `<div class="binder-page"><div class="card-grid">${filtered.map(c => {
           const o = STATE.owned[c.id] || { count: 0, gold: 0 };
-          return renderCardHTML(c, { locked: o.count === 0, count: o.count, gold: o.gold > 0 });
-        }).join('')}</div>`
+          return renderPocketCard(c, o);
+        }).join('')}</div></div>`
       : `<p class="sec-sub" style="text-align:center;padding:24px 0">Aucune carte ne correspond à ce filtre.</p>`;
   }
 
-  // Trainers & Stadiums section
   const trFiltered = TRAINERS.filter(c => dexType === 'all' && matchCard(c));
   if (trFiltered.length) {
     html += `<div class="sub-heading">Objets, Supporters &amp; Stades (${trFiltered.length})</div>`;
-    html += `<div class="card-grid">${trFiltered.map(c => {
+    html += `<div class="binder-page"><div class="card-grid">${trFiltered.map(c => {
       const o = STATE.owned[c.id] || { count: 0, gold: 0 };
-      return renderCardHTML(c, { locked: o.count === 0, count: o.count, gold: o.gold > 0 });
-    }).join('')}</div>`;
+      return renderPocketCard(c, o);
+    }).join('')}</div></div>`;
   }
 
   wrap.innerHTML = html;
@@ -4801,6 +5242,7 @@ function renderDex() {
 }
 
 function openInspector(cardId, preferGold = false) {
+  stopInspectorOrbit();
   const card = findCard(cardId); if (!card) return;
   const o = STATE.owned[card.id] || { count: 0, gold: 0 };
   const isGold = preferGold && o.gold > 0;
@@ -4851,9 +5293,11 @@ function openInspector(cardId, preferGold = false) {
     <div class="reveal-badges">
       <span class="tag">Possédée : ×${o.count}</span>
       ${o.gold > 0 ? `<span class="tag tag-gold">Gold : ×${o.gold}</span>` : ''}
+      ${card.rarity === 'rare' && !isGold ? '<span class="tag tag-rare">Rare Holo</span>' : ''}
     </div>
     <div class="inspector-actions">
-      <button class="btn btn-ghost btn-sm" id="insp-btn-flip">${SVG.ui.flip} Retourner (Lore)</button>
+      <button class="btn btn-ghost btn-sm" id="insp-btn-flip">${SVG.ui.flip} Lore</button>
+      ${o.count > 0 ? `<button class="btn btn-ghost btn-sm" id="insp-btn-orbit">${SVG.ui.star} Reflet 3D</button>` : ''}
       <button class="btn btn-gold btn-sm" id="insp-btn-craft" ${canCraft ? '' : 'disabled'}>Forger (${craftCost} pts)</button>
       ${card.canGold && o.gold === 0 ? `<button class="btn btn-ghost btn-sm" id="insp-btn-gold" ${canCraftGold ? '' : 'disabled'}>${SVG.ui.crown} Gold (${CRAFT_COST.gold} pts)</button>` : ''}
     </div>`;
@@ -4861,9 +5305,20 @@ function openInspector(cardId, preferGold = false) {
   const cardEl = body.querySelector('.poke-card');
   bindTilt(cardEl);
   document.getElementById('insp-btn-flip').onclick = () => {
+    stopInspectorOrbit();
     AUDIO.flip();
     document.getElementById('insp-flip-slot').classList.toggle('flipped');
   };
+  const orbitBtn = document.getElementById('insp-btn-orbit');
+  if (orbitBtn) {
+    orbitBtn.onclick = () => {
+      if (inspOrbitRaf) stopInspectorOrbit();
+      else {
+        document.getElementById('insp-flip-slot').classList.remove('flipped');
+        startInspectorOrbit(cardEl);
+      }
+    };
+  }
   document.getElementById('insp-btn-craft').onclick = () => {
     if (STATE.points < craftCost) return;
     STATE.points -= craftCost;
@@ -4890,6 +5345,9 @@ function openInspector(cardId, preferGold = false) {
     };
   }
   openModal('inspector-modal');
+  if (o.count > 0 && (isGold || card.rarity === 'rare')) {
+    startInspectorOrbit(cardEl);
+  }
 }
 
 /* =====================================================================
