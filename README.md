@@ -1,13 +1,12 @@
-# PokéPote — Édition Collector (v4 · Phase 2)
+# PokéPote — Édition Collector (v4 · Phase 3)
 
 Jeu de cartes à collectionner et de combat inspiré de Pokémon TCG Pocket : **36 PokéPotes** (12 lignées complètes) et **8 cartes Dresseur & Stade** (*L'O'Donnell's Caen* et *Le 32*).
 
-## Nouveautés Phase 2
-- **Machine à états TCG Pocket complète** : phases explicites, annulation sécurisée anti-deadlock (`matchId`), **Checkup entre-tours** sur les deux Actifs (Poison `-10`, Brûlure `-20` + pièce, Sommeil + pièce de réveil), gestion stricte des durées de statuts (`shield`/`immune`/`anchor` au début du tour suivant ; `paralyzed`/`locked`/`tookHitLast` en fin de tour), et gestion du **Double K.O. / Égalité**.
-- **IA tactique déterministe à score + 3 niveaux** (*Détente*, *Tactique*, *Boss du 32*) : évalue les K.O. immédiats (×2 Faiblesse), évite le gâchis d'overkill, attache l'Énergie sur le Banc si l'Actif va tomber, bat en retraite (avec *Uber de Retour*), joue *Videur du 32*, *Tournée Générale*, *L'O'Donnell's* au bon moment et choisit intelligemment ses remplaçants/cibles de snipe.
-- **Ergonomie tactique** : aperçu de la **prochaine Énergie** dans la Zone Énergie, rappel **Faiblesse ×2 / Résistance** sur l'Actif adverse, choix manuel de la carte défaussée pour *L'O'Donnell's* et de la cible Banc pour `snipeBench` (Alexcasko).
-- **Mécaniques étendues prêtes** : support natif du transfert de dégâts (`transferDmg`) et des attaques multi-pièces / double frappe (`doubleHit` / `multiCoin`).
+## Nouveautés Phase 3
+- **Signatures VFX Canvas 2D 60 FPS par type** : éclairs ramifiés (`Électrik`), flammes montantes (`Feu`), bulles toxiques éclatantes (`Poison`), ondes sinusoïdales (`Psy`), onde de choc & traits radiaux (`Combat`), taillades & éclats acier (`Métal`), feuilles tourbillonnantes & spores (`Plante`), triple griffe d'ombre (`Obscurité`).
+- **Cinématiques & Game Feel** : micro **hit-stop** Canvas sur gros impacts (≥ 80 PV), Faiblesse ×2 et K.O. ; bannières cinématiques non-bloquantes (attaque, changement de tour, Stade, K.O.) ; badge critique flottant `×2 FAIBLESSE !` ; particules `+` de soin et étincelles sur la pièce 3D.
+- **Synthèse WebAudio enrichie** : impacts distincts pour chaque type (cloche inharmonique Métal, triple griffe Obscurité, bulles Poison, arcs Électrik), accent critique `×2`, arpège de soin, résonance Stade, fanfare d'évolution, tension K.O., Face vs Pile différenciés, le tout respectant le bouton mute persistant et `prefers-reduced-motion`.
 
 ## Déploiement GitHub Pages / Netlify
 1. Extrais le contenu du dossier `pokepote/` directement à la racine de ton dépôt GitHub (ou glisse-dépose sur `app.netlify.com/drop`).
-2. Sur iPhone PWA, ferme puis rouvre l'application une fois après la mise à jour pour activer le cache `pokepote-v4-p2`.
+2. Sur iPhone PWA, ferme puis rouvre l'application une fois après la mise à jour pour activer le cache `pokepote-v4-p3`.

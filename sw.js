@@ -1,5 +1,5 @@
-/* PokéPote Service Worker — cache offline PWA (v4 Phase 2 — 44 cartes) */
-const CACHE_NAME = 'pokepote-v4-p2';
+/* PokéPote Service Worker — cache offline PWA (v4 Phase 3 — 44 cartes) */
+const CACHE_NAME = 'pokepote-v4-p3';
 const ASSETS = [
   "./",
   "./index.html",
