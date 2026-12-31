@@ -6,6 +6,6 @@
    4. Copie Project URL et anon public key (Project Settings -> API) ci-dessous.
    ===================================================================== */
 window.POKEPOTE_CLOUD = {
-  url: 'https://COLLE_TON_PROJECT_URL_ICI.supabase.co',
+  url: 'https://cxwjpfrnkabiygwsgtuo.supabase.co',
   anonKey: 'sb_publishable_b076b5LIoALhtCqtyZ6jOA_Bjp6qma3'
 };
