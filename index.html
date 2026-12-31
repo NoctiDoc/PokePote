@@ -980,7 +980,184 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-  </style>
+  
+
+/* ===== PHASE 1: RESPONSIVE ARENA, 2-STEP PLAY, LOG & VALIDATION ===== */
+#view-battle.in-duel {
+  overflow: hidden;
+  padding: 10px 12px calc(var(--nav-h) + 10px + env(safe-area-inset-bottom));
+}
+.battle-lobby-wrap { max-width: 980px; margin: 0 auto; width: 100%; }
+.battle-arena-wrap {
+  max-width: 1220px; margin: 0 auto; width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+}
+.arena {
+  display: flex; flex-direction: column;
+  height: 100%; min-height: 0; gap: 8px;
+}
+.arena-board-col {
+  display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 6px;
+}
+.arena-side-col {
+  display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+}
+@media (min-width: 960px) {
+  .arena {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 364px;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .arena-board-col { height: 100%; min-height: 0; }
+  .arena-side-col {
+    height: 100%; min-height: 0;
+    padding: 12px; border-radius: 16px;
+    background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    overflow-y: auto;
+  }
+  .slot-active { width: 118px; }
+  .slot-bench { width: 72px; }
+  .hand-card { width: 74px; }
+  .hand-bar { min-height: 114px; padding: 10px 8px 4px; }
+}
+@media (max-width: 959px) {
+  #view-battle.in-duel {
+    overflow-y: auto;
+    padding: 8px 10px calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));
+  }
+  .arena { height: auto; }
+  .arena-mat { padding: 8px 6px; gap: 6px; }
+  .slot-active { width: 92px; }
+  .slot-bench { width: 58px; }
+  .hand-bar { min-height: 92px; padding: 6px 4px 2px; }
+  .hand-card { width: 60px; }
+}
+
+.arena-top-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 10px; border-radius: 11px;
+  background: rgba(7, 11, 20, 0.78); border: 1px solid var(--border-subtle);
+}
+.arena-phase-txt { font-size: 11.5px; font-weight: 700; color: var(--gold-1); line-height: 1.25; }
+.t1-badge {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: 6px;
+  padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 800;
+  background: rgba(72, 184, 230, 0.16); border: 1px solid rgba(72, 184, 230, 0.45); color: #8adfff;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.ko-banner {
+  padding: 8px 12px; border-radius: 11px; text-align: center;
+  background: rgba(229, 184, 75, 0.18); border: 1px solid var(--gold-2);
+  color: var(--gold-1); font-size: 12px; font-weight: 800;
+  animation: pulseTarget 1s ease-in-out infinite alternate;
+}
+
+.stadium-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 9px; border-radius: 10px;
+  background: rgba(229,184,75,0.12); border: 1px solid var(--border-mid);
+  margin: 2px 0;
+}
+.stadium-bar img {
+  width: 28px; aspect-ratio: var(--card-ratio); border-radius: 4px;
+  cursor: pointer; border: 1px solid rgba(255,255,255,0.2);
+}
+
+.sel-preview-box {
+  display: flex; gap: 10px; align-items: center;
+  padding: 9px 10px; border-radius: 12px;
+  background: rgba(11, 17, 32, 0.94); border: 1px solid var(--border-mid);
+}
+.sel-preview-box img {
+  width: 52px; aspect-ratio: var(--card-ratio); border-radius: 6px;
+  object-fit: cover; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0;
+  cursor: pointer;
+}
+.sel-preview-info { flex: 1; min-width: 0; }
+.sel-preview-name { font-size: 12.5px; font-weight: 800; color: var(--gold-1); }
+.sel-preview-desc { font-size: 11px; color: var(--text-dim); line-height: 1.3; margin-top: 2px; }
+.sel-preview-warn { font-size: 10.5px; color: #ff9f7f; font-weight: 700; margin-top: 3px; }
+.sel-preview-acts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+.atk-panel { display: grid; grid-template-columns: 1fr; gap: 7px; width: 100%; }
+@media (max-width: 959px) { .atk-panel { grid-template-columns: 1fr 1fr; } }
+.atk-btn {
+  display: flex; flex-direction: column; gap: 3px; text-align: left;
+  padding: 9px 11px; border-radius: 11px;
+  background: var(--bg-elevated); border: 1px solid var(--border-mid);
+  transition: transform 0.14s, border-color 0.2s, background 0.2s;
+}
+.atk-btn:hover:not(:disabled) { border-color: var(--gold-1); background: #1d2b4a; }
+.atk-btn:disabled { opacity: 0.56; }
+.atk-dmg-wrap { display: inline-flex; align-items: center; gap: 5px; }
+.atk-dmg-base { font-size: 11px; color: var(--text-mute); text-decoration: line-through; }
+.atk-dmg-proj { font-size: 14px; font-weight: 900; color: var(--gold-1); font-variant-numeric: tabular-nums; }
+.atk-dmg-proj.super { color: #ff7676; }
+.atk-dmg-proj.resisted { color: #8ec5ff; }
+.atk-mod-tag {
+  font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 4px;
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.atk-mod-tag.weak { background: rgba(224,83,83,0.22); color: #ff8f8f; border: 1px solid rgba(224,83,83,0.45); }
+.atk-mod-tag.boost { background: rgba(229,184,75,0.2); color: var(--gold-1); border: 1px solid var(--border-mid); }
+.atk-mod-tag.resist { background: rgba(72,184,230,0.18); color: #8adfff; border: 1px solid rgba(72,184,230,0.4); }
+.atk-lock-reason { font-size: 9.5px; font-weight: 800; color: #f5b971; margin-top: 2px; }
+
+.st-burned { background: #d9481f; }
+.st-anchor { background: #5b6d85; }
+.st-immune { background: #2c8f9e; }
+
+.tactical-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.tactical-bar .btn-end-main { flex: 1; min-width: 120px; }
+.battle-log-list {
+  flex: 1; min-height: 76px; max-height: 185px; overflow-y: auto;
+  padding: 7px 9px; border-radius: 10px;
+  background: rgba(7, 11, 20, 0.72); border: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column; gap: 4px;
+  font-size: 11px; line-height: 1.32; color: var(--text-dim);
+}
+@media (max-width: 959px) { .battle-log-list { max-height: 68px; min-height: 44px; } }
+.log-entry { padding-bottom: 3px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.log-entry:last-child { border-bottom: 0; padding-bottom: 0; }
+.log-entry.latest { color: var(--text); font-weight: 700; }
+.log-entry.ko { color: #ff9c9c; font-weight: 800; }
+.log-entry.evo { color: var(--gold-1); font-weight: 700; }
+.log-turn-tag { color: var(--gold-2); font-weight: 800; margin-right: 4px; font-variant-numeric: tabular-nums; }
+
+.hand-card-stage {
+  position: absolute; bottom: 2px; left: 2px; right: 2px;
+  font-size: 8px; font-weight: 900; text-align: center; letter-spacing: 0.04em;
+  background: rgba(7,11,20,0.84); color: var(--gold-1); border-radius: 3px;
+  padding: 1px 2px; pointer-events: none; text-transform: uppercase;
+}
+.hand-card.not-playable { opacity: 0.76; }
+
+.coin-reason {
+  font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text); padding: 5px 14px; border-radius: 999px;
+  background: rgba(16, 24, 41, 0.92); border: 1px solid var(--border-mid);
+  text-align: center;
+}
+
+.db-validation {
+  padding: 8px 11px; border-radius: 10px; margin-bottom: 8px;
+  font-size: 11.5px; line-height: 1.38;
+  background: rgba(224, 83, 83, 0.14); border: 1px solid rgba(224, 83, 83, 0.45); color: #ffb3b3;
+}
+.db-validation.ok {
+  background: rgba(56, 193, 114, 0.14); border-color: rgba(56, 193, 114, 0.45); color: #8cf0b6;
+}
+.db-item.invalid-evo { border-color: var(--accent-red); box-shadow: 0 0 0 1px var(--accent-red); }
+.db-evo-tag {
+  position: absolute; bottom: 2px; left: 2px; right: 2px;
+  background: rgba(184, 50, 50, 0.92); color: #fff;
+  font-size: 8px; font-weight: 800; text-align: center; border-radius: 3px; padding: 1px 2px;
+}
+@media (min-width: 640px) {
+  .lobby-decks { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+}
+</style>
 </head>
 <body>
 
@@ -1039,7 +1216,7 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
         <div class="sec-head">
           <div>
             <h1 class="sec-title">PotesDex</h1>
-            <p class="sec-sub" id="dex-sub">8 lignées complètes et 6 cartes tactiques</p>
+            <p class="sec-sub" id="dex-sub">12 lignées complètes (36 PokéPotes) et 8 cartes tactiques</p>
           </div>
           <div class="seg" id="dex-view-seg">
             <button class="active" data-mode="grid">Grille</button>
@@ -1050,7 +1227,7 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
         <div class="progress-card">
           <div class="progress-row">
             <span class="sec-sub" style="margin:0">Progression PokéPotes</span>
-            <span class="progress-num" id="dex-progress-txt">0 / 24</span>
+            <span class="progress-num" id="dex-progress-txt">0 / 36</span>
           </div>
           <div class="progress-bar"><div class="progress-fill" id="dex-progress-fill"></div></div>
         </div>
@@ -1072,7 +1249,7 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
 
     <!-- VIEW 3: COMBAT -->
     <section class="view" id="view-battle">
-      <div class="view-narrow" id="battle-root"></div>
+      <div class="battle-lobby-wrap" id="battle-root"></div>
     </section>
 
     <!-- VIEW 4: ATELIER & PARAMÈTRES -->
@@ -1105,6 +1282,8 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
                 <option value="fighting">Combat</option>
                 <option value="psychic">Psy</option>
                 <option value="dark">Obscurité</option>
+                <option value="electric">Électrik</option>
+                <option value="metal">Métal</option>
                 <option value="normal">Incolore</option>
               </select>
             </div>
@@ -1197,7 +1376,7 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
       <h2 class="modal-title">Deck personnalisé (<span id="db-count-lbl">0</span>/12)</h2>
       <button class="icon-btn" data-close="deck-modal" aria-label="Fermer" id="db-close"></button>
     </div>
-    <p class="sec-sub" style="margin-top:-6px">Choisis exactement 12 cartes (max 2 exemplaires par carte, au moins 2 Base).</p>
+    <p class="sec-sub" style="margin-top:-6px">Choisis 12 cartes (max 2/carte, au moins 2 Base, et chaque Niv.1/Niv.2 exige son stade précédent).</p>
     <div id="db-content"></div>
     <div class="row-actions" style="justify-content:flex-end">
       <button class="btn btn-ghost btn-sm" id="db-clear">Vider</button>
@@ -1209,6 +1388,7 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
 <!-- COIN MODAL -->
 <div class="modal" id="coin-modal" style="background:rgba(4,7,14,0.72)">
   <div class="coin-stage">
+    <div class="coin-reason" id="coin-reason">Lancer de pièce</div>
     <div class="coin-3d" id="coin-el">
       <div class="coin-face coin-front">FACE</div>
       <div class="coin-face coin-back">PILE</div>
@@ -1249,6 +1429,8 @@ const TYPES = {
   fighting: { label: 'Combat',    color: '#e07a3d', bg: 'rgba(224,122,61,0.18)' },
   grass:    { label: 'Plante',    color: '#52c46b', bg: 'rgba(82,196,107,0.18)' },
   fire:     { label: 'Feu',       color: '#ef5b44', bg: 'rgba(239,91,68,0.18)' },
+  electric: { label: 'Électrik',  color: '#f2c94c', bg: 'rgba(242,201,76,0.20)' },
+  metal:    { label: 'Métal',     color: '#94a3b8', bg: 'rgba(148,163,184,0.22)' },
   water:    { label: 'Eau',       color: '#3ca9e2', bg: 'rgba(60,169,226,0.18)' }
 };
 
@@ -1287,7 +1469,7 @@ const POKEPOTES = [
     size: '2,8 m', weight: '340 kg',
     lore: "Le stade ultime de l'infection. Sa fourrure produit des toxines si corrosives qu'il détruit la végétation partout où il passe.",
     attacks: [
-      { name: 'Pandémie de Gale', cost: ['poison', 'poison'], dmg: 80, eff: 'Empoisonne les deux Pokémon Actifs.', fx: { poison: true, selfPoison: true } },
+      { name: 'Pandémie de Gale', cost: ['poison', 'poison'], dmg: 80, eff: 'Empoisonne tous les Pokémon en jeu.', fx: { allPoison: true } },
       { name: 'Bouillon à 90°C', cost: ['poison', 'poison', 'normal', 'normal'], dmg: 150, eff: 'Défausse 2 Énergies attachées.', fx: { discardSelf: 2 } }
     ]
   },
@@ -1503,7 +1685,7 @@ const POKEPOTES = [
     size: '1,4 m', weight: '62 kg',
     lore: "À 3h du matin au 32, il baisse ses standards et tente sa chance sur absolument tout ce qui bouge dans un rayon de 10 mètres.",
     attacks: [
-      { name: 'Nuage de Parfum', cost: ['fire', 'normal'], dmg: 40, eff: 'Asphyxie (Poison) et Confond.', fx: { poison: true, confuse: true } },
+      { name: 'Nuage de Parfum', cost: ['fire', 'normal'], dmg: 40, eff: 'Brûle (-20/tour) et Confond le Défenseur.', fx: { burn: true, confuse: true } },
       { name: 'Tournée du 32', cost: ['fire', 'normal'], dmg: 70, eff: 'Pioche 2 cartes.', fx: { draw: 2 } }
     ]
   },
@@ -1556,47 +1738,213 @@ const POKEPOTES = [
       { name: 'Kick à 250 BPM', cost: ['fighting', 'fighting', 'normal'], dmg: 90, eff: 'Inflige 20 dégâts à tout le Banc adverse.', fx: { benchDmg: 20 } },
       { name: 'Apocalypse Flageolets', cost: ['fighting', 'fighting', 'fighting', 'normal'], dmg: 150, eff: 'Défausse 2 Énergies Combat.', fx: { discardSelf: 2 } }
     ]
+  },
+
+  // JÉRÉMY — Combat
+  {
+    id: '25-jeregourdin', num: '25', printedNum: '28', friend: 'Jérémy', lineId: 'jeremy',
+    name: 'Jérégourdin', category: 'Pokémon Gros Calibre', stage: 0, evolvesFrom: null,
+    type: 'fighting', hp: 60, rarity: 'common', edition: 'night',
+    weakness: 'psychic', resistance: null, resistVal: 0, retreat: 2,
+    size: '1,1 m', weight: '42 kg',
+    lore: "Dès son plus jeune âge, il a dû apprendre à marcher en crabe pour éviter de se prendre les pieds dans son appendice.",
+    attacks: [
+      { name: 'Poids Lourd', cost: ['fighting'], dmg: 20, eff: 'Ne peut pas être poussé sur le Banc au prochain tour.', fx: { anchor: true } },
+      { name: 'Coup de Gourdin', cost: ['fighting', 'normal'], dmg: 30, eff: 'Pièce : face = +20 dégâts supplémentaires.', fx: { coinBonus: 20 } }
+    ]
+  },
+  {
+    id: '26-jereconda', num: '26', printedNum: '29', friend: 'Jérémy', lineId: 'jeremy',
+    name: 'Jéréconda', category: 'Pokémon Troisième Jambe', stage: 1, evolvesFrom: '25-jeregourdin',
+    type: 'fighting', hp: 90, rarity: 'uncommon', edition: 'night',
+    weakness: 'psychic', resistance: null, resistVal: 0, retreat: 3,
+    size: '1,6 m', weight: '95 kg',
+    lore: "Impossible de lui trouver un pantalon à sa taille : son gourdin laisse une tranchée sur le parquet à chaque soirée.",
+    attacks: [
+      { name: 'Trépied Naturel', cost: ['fighting', 'fighting'], dmg: 40, eff: 'Réduit de 20 les dégâts subis au prochain tour.', fx: { shield: 20 } },
+      { name: 'Coup de Bélier', cost: ['fighting', 'fighting', 'normal'], dmg: 70, eff: "Force l'adversaire à échanger son Actif si possible.", fx: { forceSwitchOpp: true } }
+    ]
+  },
+  {
+    id: '27-jerecolosse', num: '27', printedNum: '30', friend: 'Jérémy', lineId: 'jeremy',
+    name: 'Jérécolosse', category: 'Pokémon Légende Urbaine', stage: 2, evolvesFrom: '26-jereconda',
+    type: 'fighting', hp: 140, rarity: 'rare', canGold: true, edition: 'night',
+    weakness: 'psychic', resistance: null, resistVal: 0, retreat: 4,
+    size: '2,3 m', weight: '180 kg',
+    lore: "Sa réputation le précède dans tous les bars de la ville : une seule apparition suffit à faire taire toute la concurrence.",
+    attacks: [
+      { name: 'Séisme du Calibre', cost: ['fighting', 'fighting', 'normal'], dmg: 80, eff: 'Inflige aussi 20 dégâts à chaque Banc adverse.', fx: { benchDmg: 20 } },
+      { name: 'Marteau de Titan', cost: ['fighting', 'fighting', 'fighting', 'normal'], dmg: 130, eff: 'Défausse 1 Énergie Combat. Confond le Défenseur.', fx: { discardSelf: 1, confuse: true } }
+    ]
+  },
+
+  // CHLOÉ — Psy
+  {
+    id: '28-chloedrame', num: '28', printedNum: '31', friend: 'Chloé', lineId: 'chloe',
+    name: 'Chloédrame', category: 'Pokémon Susceptible', stage: 0, evolvesFrom: null,
+    type: 'psychic', hp: 60, rarity: 'common', edition: 'night',
+    weakness: 'dark', resistance: 'fighting', resistVal: 20, retreat: 1,
+    size: '0,6 m', weight: '9 kg',
+    lore: "Un simple message laissé en « vu » suffit à déclencher un monologue tragique de quarante minutes.",
+    attacks: [
+      { name: 'Soupir Théâtral', cost: ['psychic'], dmg: 10, eff: "Pièce : face = l'adversaire est Paralysé de culpabilité.", fx: { coinParalyze: true } },
+      { name: 'Mini-Scène', cost: ['psychic', 'normal'], dmg: 20, eff: 'Rend le Défenseur Confus.', fx: { confuse: true } }
+    ]
+  },
+  {
+    id: '29-dramachloe', num: '29', printedNum: '32', friend: 'Chloé', lineId: 'chloe',
+    name: 'Dramachloé', category: 'Pokémon Mélodrame', stage: 1, evolvesFrom: '28-chloedrame',
+    type: 'psychic', hp: 90, rarity: 'uncommon', edition: 'night',
+    weakness: 'dark', resistance: 'fighting', resistVal: 20, retreat: 2,
+    size: '1,1 m', weight: '24 kg',
+    lore: "Capable de transformer un retard de trois minutes en trahison impardonnable digne d'une tragédie grecque.",
+    attacks: [
+      { name: 'Crise de Nerfs', cost: ['psychic', 'psychic'], dmg: 40, eff: '+30 dégâts si touchée au tour précédent.', fx: { revenge: 30 } },
+      { name: 'Vocal de 12 Minutes', cost: ['psychic', 'psychic', 'normal'], dmg: 60, eff: 'Le Défenseur est Endormi et Confus.', fx: { sleepOpp: true, confuse: true } }
+    ]
+  },
+  {
+    id: '30-apocachloe', num: '30', printedNum: '33', friend: 'Chloé', lineId: 'chloe',
+    name: 'Apocachloé', category: 'Pokémon Cataclysme', stage: 2, evolvesFrom: '29-dramachloe',
+    type: 'psychic', hp: 140, rarity: 'rare', canGold: true, edition: 'night',
+    weakness: 'dark', resistance: 'fighting', resistVal: 30, retreat: 3,
+    size: '2,3 m', weight: '72 kg',
+    lore: "Un seul « vu » sans réponse déclenche un cataclysme émotionnel de magnitude 9 sur toute la soirée.",
+    attacks: [
+      { name: "« J'ai Rien, Laisse Tomber »", cost: ['psychic', 'psychic'], dmg: 70, eff: '+40 si touchée au tour précédent et Confond.', fx: { revenge: 40, confuse: true } },
+      { name: 'Tragédie Nucléaire', cost: ['psychic', 'psychic', 'normal'], dmg: 120, eff: 'Inflige 20 dégâts à tous les Pokémon de Banc.', fx: { benchDmg: 20 } }
+    ]
+  },
+
+  // ALEXANDRE — Métal
+  {
+    id: '31-alexcasque', num: '31', printedNum: '34', friend: 'Alexandre', lineId: 'alexandre',
+    name: 'Alexcasque', category: 'Pokémon Tête Dure', stage: 0, evolvesFrom: null,
+    type: 'metal', hp: 60, rarity: 'common', edition: 'night',
+    weakness: 'fire', resistance: 'psychic', resistVal: 20, retreat: 1,
+    size: '0,7 m', weight: '28 kg',
+    lore: "Il ne quitte jamais son casque de moto, même à pied, prêt à régler le moindre débat d'un coup de tête.",
+    attacks: [
+      { name: 'Choc Visière', cost: ['metal'], dmg: 20, eff: 'Pièce : face = le Défenseur est Confus.', fx: { coinConfuse: true } },
+      { name: 'Bélier Nocturne', cost: ['metal', 'normal'], dmg: 30, eff: "Alexcasque s'inflige 10 dégâts.", fx: { recoil: 10 } }
+    ]
+  },
+  {
+    id: '32-casquexandre', num: '32', printedNum: '35', friend: 'Alexandre', lineId: 'alexandre',
+    name: 'Casquexandre', category: 'Pokémon Coup de Boule', stage: 1, evolvesFrom: '31-alexcasque',
+    type: 'metal', hp: 90, rarity: 'uncommon', edition: 'night',
+    weakness: 'fire', resistance: 'psychic', resistVal: 20, retreat: 2,
+    size: '1,4 m', weight: '78 kg',
+    lore: "Quand la discussion s'échauffe en sortie de bar, il règle le débat d'un grand coup de casque intégral.",
+    attacks: [
+      { name: 'Coup de Casque', cost: ['metal', 'metal'], dmg: 50, eff: 'Subit 10 de recul. Rend le Défenseur Confus.', fx: { recoil: 10, confuse: true } },
+      { name: 'Impact Intégral', cost: ['metal', 'metal', 'normal'], dmg: 70, eff: '+20 dégâts si le Défenseur est déjà Confus.', fx: { bonusIfConfused: 20 } }
+    ]
+  },
+  {
+    id: '33-alexcasko', num: '33', printedNum: '36', friend: 'Alexandre', lineId: 'alexandre',
+    name: 'Alexcasko', category: 'Pokémon Bélier Intégral', stage: 2, evolvesFrom: '32-casquexandre',
+    type: 'metal', hp: 130, rarity: 'rare', canGold: true, edition: 'night',
+    weakness: 'fire', resistance: 'psychic', resistVal: 20, retreat: 3,
+    size: '2,2 m', weight: '165 kg',
+    lore: "Légende redoutée des sorties de bar : un seul de ses coups de casque suffit à éteindre la soirée de tout le quartier.",
+    attacks: [
+      { name: 'K.O. Visière', cost: ['metal', 'metal', 'normal'], dmg: 80, eff: 'Confond et bloque la retraite adverse.', fx: { confuse: true, lock: true } },
+      { name: 'Coup de Casque Ultime', cost: ['metal', 'metal', 'normal'], dmg: 120, eff: 'Défausse 1 Énergie Métal. 20 dégâts sur un Banc adverse.', fx: { discardSelf: 1, snipeBench: 20 } }
+    ]
+  },
+
+  // AXELLE — Électrik
+  {
+    id: '34-axelmode', num: '34', printedNum: '37', friend: 'Axelle', lineId: 'axelle',
+    name: 'Axelmode', category: 'Pokémon Fashion-Rave', stage: 0, evolvesFrom: null,
+    type: 'electric', hp: 60, rarity: 'common', edition: 'festival',
+    weakness: 'fighting', resistance: 'metal', resistVal: 20, retreat: 1,
+    size: '0,6 m', weight: '12 kg',
+    lore: "Capable de repérer une faute de goût à cent mètres tout en écoutant de l'uptempo à fond.",
+    attacks: [
+      { name: 'Regard Catwalk', cost: ['electric'], dmg: 10, eff: 'Pièce : face = Défenseur ébloui (Paralysé).', fx: { coinParalyze: true } },
+      { name: 'Kick en Talons', cost: ['electric', 'normal'], dmg: 30, eff: "Fait vibrer le podium au rythme d'un kick à 180 BPM.", fx: {} }
+    ]
+  },
+  {
+    id: '35-axeltempo', num: '35', printedNum: '38', friend: 'Axelle', lineId: 'axelle',
+    name: 'Axeltempo', category: 'Pokémon Défilé-Caisson', stage: 1, evolvesFrom: '34-axelmode',
+    type: 'electric', hp: 100, rarity: 'uncommon', edition: 'festival',
+    weakness: 'fighting', resistance: 'metal', resistVal: 20, retreat: 2,
+    size: '1,3 m', weight: '46 kg',
+    lore: "Elle défile devant le mur de son en perfecto impeccable sans jamais gâcher son outfit.",
+    attacks: [
+      { name: 'Défilé 200 BPM', cost: ['electric', 'electric'], dmg: 50, eff: 'Pièce : face = le Défenseur est Paralysé.', fx: { coinParalyze: true } },
+      { name: 'Surcharge Haute Couture', cost: ['electric', 'electric', 'normal'], dmg: 70, eff: '+20 dégâts si un Stade est en jeu.', fx: { stadiumBonus: 20 } }
+    ]
+  },
+  {
+    id: '36-uptempaxelle', num: '36', printedNum: '39', friend: 'Axelle', lineId: 'axelle',
+    name: 'Uptempaxelle', category: 'Pokémon Icône-Uptempo', stage: 2, evolvesFrom: '35-axeltempo',
+    type: 'electric', hp: 150, rarity: 'rare', canGold: true, edition: 'festival',
+    weakness: 'fighting', resistance: 'metal', resistVal: 20, retreat: 2,
+    size: '1,9 m', weight: '88 kg',
+    lore: "Reine absolue du podium et du caisson, ses kicks à 250 BPM décoiffent tout le festival sauf ses boucles.",
+    attacks: [
+      { name: 'Fashion Week 250 BPM', cost: ['electric', 'electric'], dmg: 80, eff: 'Le Défenseur est Confus et Paralysé.', fx: { confuse: true, paralyze: true } },
+      { name: 'Drip Électrique Ultime', cost: ['electric', 'electric', 'electric', 'normal'], dmg: 130, eff: 'Défausse 1 Énergie Électrik. 20 dégâts au Banc adverse.', fx: { discardSelf: 1, benchDmg: 20 } }
+    ]
   }
 ];
 
-/* ----- 6 Cartes Objets & Supporters du groupe ----- */
+/* ----- 8 Cartes Objets, Supporters & Stades du groupe ----- */
 const TRAINERS = [
   { id: 't01-doliprane', num: 'S1', name: 'Doliprane 1000', kind: 'item', rarity: 'uncommon',
-    effectText: 'Soigne 30 dégâts à votre Pokémon Actif.', icon: 'pill', effect: 'heal30' },
+    effectText: 'Soigne 30 dégâts à votre Pokémon Actif.', lore: 'Le sauveur officiel des dimanches matins difficiles.', icon: 'pill', effect: 'heal30' },
   { id: 't02-kebab', num: 'S2', name: 'Kebab de 4h', kind: 'item', rarity: 'uncommon',
-    effectText: 'Retire tous les statuts et soigne 20 PV.', icon: 'cleanse20', effect: 'cleanse20' },
+    effectText: 'Retire tous les États Spéciaux de votre Actif et soigne 20 PV.', lore: 'Salade, tomates, oignons, sauce blanche : le remède ultime de fin de soirée.', icon: 'cleanse20', effect: 'cleanse20' },
   { id: 't03-uber', num: 'S3', name: 'Uber de Retour', kind: 'item', rarity: 'common',
-    effectText: 'Coût de retraite réduit à 0 ce tour.', icon: 'car', effect: 'freeRetreat' },
+    effectText: 'Le Coût de Retraite de votre Actif est réduit à 0 ce tour.', lore: 'Tarif majoré x3, mais au moins personne ne finit sur le trottoir.', icon: 'car', effect: 'freeRetreat' },
   { id: 't04-tournee', num: 'S4', name: 'Tournée Générale', kind: 'supporter', rarity: 'rare',
-    effectText: 'Attache 1 Énergie bonus à votre Actif et +10 dégâts ce tour.', icon: 'glass', effect: 'boostEnergy' },
+    effectText: 'Attache 1 Énergie bonus à votre Actif et +10 dégâts ce tour.', lore: 'La phrase magique qui fait basculer une soirée tranquille en légende.', icon: 'glass', effect: 'boostEnergy' },
   { id: 't05-videur', num: 'S5', name: 'Videur du 32', kind: 'supporter', rarity: 'uncommon',
-    effectText: "Force l'adversaire à échanger son Actif avec son Banc.", icon: 'shield', effect: 'forceSwitch' },
+    effectText: "Force l'adversaire à échanger son Actif avec son Banc.", lore: "Toi, t'as trop bu, tu sors. Pas de négociation possible devant le 32.", icon: 'shield', effect: 'forceSwitch' },
   { id: 't06-after', num: 'S6', name: 'After Improvisé', kind: 'supporter', rarity: 'common',
-    effectText: 'Piochez 2 cartes immédiatement.', icon: 'cards', effect: 'draw2' }
+    effectText: 'Piochez 2 cartes immédiatement.', lore: "Il fait déjà jour dehors, mais quelqu'un a relancé une playlist uptempo dans le salon.", icon: 'cards', effect: 'draw2' },
+  { id: 's07-odonnells', num: 'S7', name: "L'O'Donnell's (Caen)", kind: 'stadium', rarity: 'uncommon',
+    effectText: "1×/tour, défaussez 1 carte pour soigner 10 PV à votre Actif.", lore: "Le pub irlandais mythique de Caen, où les pintes et les rires coulent à flots jusqu'à point d'heure.", icon: 'glass', effect: 'stadiumOdonnells' },
+  { id: 's08-le32', num: 'S8', name: 'Le 32', kind: 'stadium', rarity: 'uncommon',
+    effectText: 'Les PokéPotes Obscurité et Électrik infligent +10 dégâts.', lore: "Le sanctuaire nocturne où les basses font vibrer les murs et où la nuit ne s'arrête jamais.", icon: 'shield', effect: 'stadiumLe32' }
 ];
 
 const PRESET_DECKS = [
   {
     id: 'festival-toxique', name: 'Festival Toxique', types: ['poison', 'grass'],
-    desc: 'Poison constant, soin au pastis et gros finish Patient-Zéro / Uptemjules.',
-    cards: ['01-gratteo','01-gratteo','02-quaranteo','03-patient-zero','16-julespliff','16-julespliff','17-pastisjules','18-uptemjules','04-benchuin','t01-doliprane','t02-kebab','t04-tournee']
+    desc: "Poison constant, soin au pastis/O'Donnell's et gros finish Patient-Zéro / Uptemjules.",
+    cards: ['01-gratteo','01-gratteo','02-quaranteo','03-patient-zero','16-julespliff','16-julespliff','17-pastisjules','18-uptemjules','t01-doliprane','t02-kebab','t04-tournee','s07-odonnells']
   },
   {
-    id: 'bar-de-nuit', name: 'Bar de Nuit', types: ['fire', 'dark', 'psychic'],
-    desc: 'Pression rapide au 32, confusion et vol d’énergies.',
-    cards: ['19-majidrague','19-majidrague','20-charmajid','21-charomajid','07-volanis','08-ricarnaque','10-prestidigeo','11-magi-bourre','t05-videur','t03-uber','t04-tournee','t06-after']
+    id: 'bar-de-nuit', name: 'Bar de Nuit', types: ['fire', 'dark'],
+    desc: 'Pression rapide au 32, Brûlure/Confusion, vol d’énergies et Stade Le 32.',
+    cards: ['19-majidrague','19-majidrague','20-charmajid','21-charomajid','07-volanis','07-volanis','08-ricarnaque','09-pastisscroc','t05-videur','t03-uber','t04-tournee','s08-le32']
   },
   {
     id: 'titan-250', name: 'Titan 250 BPM', types: ['fighting', 'fire'],
     desc: 'Dégâts bruts sur le Banc adverse avec Daubeuf et Morgan.',
-    cards: ['22-flageobeuf','22-flageobeuf','23-daubuff','24-uptembeuf','13-morgouche','13-morgouche','14-insou-morgan','15-melanchoc','04-benchuin','t01-doliprane','t02-kebab','t06-after']
+    cards: ['22-flageobeuf','22-flageobeuf','23-daubuff','24-uptembeuf','13-morgouche','13-morgouche','14-insou-morgan','15-melanchoc','t01-doliprane','t02-kebab','t06-after','s07-odonnells']
+  },
+  {
+    id: 'rave-couture', name: 'Rave Couture', types: ['electric', 'fighting'],
+    desc: 'Paralysie à 250 BPM avec Axelle + Stade Le 32 et coups lourds de Jérémy.',
+    cards: ['34-axelmode','34-axelmode','35-axeltempo','36-uptempaxelle','25-jeregourdin','25-jeregourdin','26-jereconda','27-jerecolosse','s08-le32','t04-tournee','t01-doliprane','t06-after']
+  },
+  {
+    id: 'drame-et-casque', name: 'Drame & Casque', types: ['psychic', 'metal'],
+    desc: 'Confusion totale avec Chloé et finish métallique Casquexandre / Alexcasko.',
+    cards: ['28-chloedrame','28-chloedrame','29-dramachloe','30-apocachloe','31-alexcasque','31-alexcasque','32-casquexandre','33-alexcasko','s07-odonnells','t05-videur','t02-kebab','t06-after']
   }
 ];
 
 const EDITIONS = {
-  all:      { label: 'Complète',       sub: '24 PokéPotes + 6 Objets', bg: 'linear-gradient(155deg,#172442 0%,#0b1222 50%,#1f2f52 100%)', ids: null },
-  festival: { label: 'Festival & Teuf', sub: 'Théo, Benoit, Morgan, Jules, Daubeuf', bg: 'linear-gradient(155deg,#143025 0%,#0b131e 52%,#2a233d 100%)', ids: null },
-  night:    { label: 'Bar de Nuit',     sub: 'Le Voleur, Romain, Majid & Objets', bg: 'linear-gradient(155deg,#381622 0%,#0d111e 52%,#16243d 100%)', ids: null }
+  all:      { label: 'Complète',        sub: '36 PokéPotes + 8 Dresseurs & Stades', bg: 'linear-gradient(155deg,#172442 0%,#0b1222 50%,#1f2f52 100%)', ids: null },
+  festival: { label: 'Festival & Teuf', sub: 'Théo, Benoit, Morgan, Jules, Daubeuf, Axelle', bg: 'linear-gradient(155deg,#143025 0%,#0b131e 52%,#2a233d 100%)', ids: null },
+  night:    { label: 'Bar de Nuit',     sub: 'Voleur, Romain, Majid, Jérémy, Chloé, Alexandre', bg: 'linear-gradient(155deg,#381622 0%,#0d111e 52%,#16243d 100%)', ids: null }
 };
 
 /* ----- SVG ICON LIBRARY (100% vectoriel, zéro emoji) ----- */
@@ -1627,6 +1975,8 @@ const SVG = {
       fighting: '<path d="M7.5 13V8.8a1.4 1.4 0 012.8 0V11h.6V7.5a1.4 1.4 0 012.8 0V11h.6V8.5a1.4 1.4 0 012.8 0v4.8c0 3.2-2.1 5.2-4.8 5.2S7.5 16.5 7.5 13z" fill="#fff"/>',
       grass:    '<path d="M17.5 6.5c-5.5.2-10 3.8-10.4 9.6l-1.1 1.4 1.4 1.1 1.4-1.1c5.8-.4 9.4-4.9 9.6-10.4l-.9-.6zm-4.2 7.3L9.8 14.5l4-4-0.5 3.3z" fill="#fff"/>',
       fire:     '<path d="M12.6 4.8c.5 3.2-2 4.4-2.2 6.8 0 .8.4 1.6 1.1 2 .2-1.4 1-2.5 1.8-3.4 2.2 1.8 3.2 4 3 6.2-.2 2.4-2.2 3.8-4.4 3.8-2.6 0-4.7-1.9-4.7-4.7 0-3.4 3.2-5.4 3.6-8.4.1-.9-.1-1.6-.4-2.3h2.2z" fill="#fff"/>',
+      electric: '<path d="M13.6 4.4L7.4 13h4.2l-1.2 6.6 6.2-8.6h-4.2l1.2-6.6z" fill="#111827"/>',
+      metal:    '<path d="M12 5.2l5.8 3.2v4.8c0 3-2.4 5.2-5.8 6.4-3.4-1.2-5.8-3.4-5.8-6.4V8.4L12 5.2zm0 2.5L8.6 9.6v3.1c0 1.8 1.3 3.2 3.4 4.1 2.1-.9 3.4-2.3 3.4-4.1V9.6L12 7.7z" fill="#0f172a"/>',
       water:    '<path d="M12 4.8s5.5 6 5.5 9.8a5.5 5.5 0 11-11 0C6.5 10.8 12 4.8 12 4.8z" fill="#fff"/>'
     }[type] || '';
     return `<svg viewBox="0 0 24 24" aria-label="${t.label}"><circle cx="12" cy="12" r="10.5" fill="${t.color}" stroke="rgba(0,0,0,0.45)" stroke-width="1.2"/>${inner}</svg>`;
@@ -1793,6 +2143,14 @@ const AUDIO = {
     } else if (type === 'psychic') {
       this.tone(620, 0.28, 'sine', 0.12, 1240);
       this.tone(440, 0.25, 'triangle', 0.09, 880, 0.05);
+    } else if (type === 'electric') {
+      this.tone(880, 0.09, 'sawtooth', 0.11, 2100);
+      this.noise(0.16, 3600, 0.18, 2.2, 1200);
+      this.tone(540, 0.14, 'square', 0.07, 1400, 0.06);
+    } else if (type === 'metal') {
+      this.tone(920, 0.22, 'triangle', 0.16, 340);
+      this.tone(1380, 0.18, 'square', 0.07, 680, 0.02);
+      this.noise(0.12, 2800, 0.15, 1.8, 900);
     } else {
       this.tone(190, 0.2, 'square', 0.08, 62);
       this.noise(0.14, 2400, 0.14, 1.4, 700);
@@ -1912,6 +2270,8 @@ const VFX = {
       fighting: ['#e07a3d', '#fae29c', '#ffffff'],
       psychic:  ['#c084fc', '#7dd3fc', '#ffffff'],
       dark:     ['#4f7a94', '#1e293b', '#c084fc'],
+      electric: ['#f2c94c', '#fff7ae', '#7dd3fc', '#ffffff'],
+      metal:    ['#cbd5e1', '#94a3b8', '#ffffff', '#f5d061'],
       normal:   ['#cbd5e1', '#fae29c', '#ffffff'],
       water:    ['#3ca9e2', '#b8ecff', '#ffffff']
     }[type] || [t.color, '#ffffff'];
@@ -2118,17 +2478,7 @@ function renderCardHTML(card, opts = {}) {
   const rarityCls = isGold ? 'r-gold' : card.rarity === 'rare' ? 'r-rare' : card.rarity === 'uncommon' ? 'r-uncommon' : 'r-common';
   let innerContent = '';
   const img = getCardImage(card);
-  if (card.kind === 'item' || card.kind === 'supporter') {
-    innerContent = `
-      <div class="trainer-face ${card.kind}">
-        <div class="trainer-top"><span>${card.kind === 'item' ? 'Objet' : 'Supporter'}</span><span>${card.num}</span></div>
-        <div class="trainer-art">${SVG.trainer(card.icon)}</div>
-        <div>
-          <div class="trainer-title">${esc(card.name)}</div>
-          <div class="trainer-desc">${esc(card.effectText)}</div>
-        </div>
-      </div>`;
-  } else if (card.isCustom) {
+  if (card.isCustom) {
     const t = TYPES[card.type] || TYPES.normal;
     innerContent = `
       <div class="custom-face" style="border-color:${t.color}">
@@ -2189,7 +2539,7 @@ function updateHud() {
   if (statsEl) {
     const ownedPoke = POKEPOTES.filter(c => (STATE.owned[c.id]?.count || 0) > 0).length;
     const ownedTrain = TRAINERS.filter(c => (STATE.owned[c.id]?.count || 0) > 0).length;
-    statsEl.textContent = `${ownedPoke}/24 PokéPotes · ${ownedTrain}/${TRAINERS.length} Dresseurs · ${STATE.opened} boosters ouverts · ${STATE.wins}V / ${STATE.losses}D`;
+    statsEl.textContent = `${ownedPoke}/${POKEPOTES.length} PokéPotes · ${ownedTrain}/${TRAINERS.length} Dresseurs · ${STATE.opened} boosters ouverts · ${STATE.wins}V / ${STATE.losses}D`;
   }
 }
 
@@ -2240,24 +2590,28 @@ function rollBooster(ed, godPack = false) {
     const arr = pool.filter(c => c.rarity === r);
     return arr.length ? arr : pool;
   };
+  const goldPool = () => {
+    const arr = pool.filter(c => c.canGold);
+    return arr.length ? arr : byR('rare');
+  };
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   const cards = [];
   for (let i = 0; i < 5; i++) {
     let card, gold = false;
     if (godPack) {
-      const rares = byR('rare');
-      card = pick(rares);
-      gold = i >= 3 || Math.random() < 0.45;
+      const wantGold = i >= 3 || Math.random() < 0.45;
+      card = pick(wantGold ? goldPool() : byR('rare'));
+      gold = wantGold && !!card.canGold;
     } else if (i < 3) {
       card = pick(Math.random() < 0.65 ? byR('common') : byR('uncommon'));
     } else if (i === 3) {
       const r = Math.random();
-      if (r < 0.05) { card = pick(byR('rare')); gold = true; }
+      if (r < 0.05) { card = pick(goldPool()); gold = !!card.canGold; }
       else if (r < 0.34) { card = pick(byR('rare')); }
       else { card = pick(byR('uncommon')); }
     } else {
       const r = Math.random();
-      if (r < 0.10) { card = pick(byR('rare')); gold = true; }
+      if (r < 0.10) { card = pick(goldPool()); gold = !!card.canGold; }
       else if (r < 0.58) { card = pick(byR('rare')); }
       else { card = pick(byR('uncommon')); }
     }
@@ -2513,7 +2867,7 @@ function renderDex() {
 
   // Type chips
   const chipsEl = document.getElementById('dex-type-chips');
-  const typeKeys = ['all', 'poison', 'normal', 'dark', 'psychic', 'fighting', 'grass', 'fire'];
+  const typeKeys = ['all', 'poison', 'normal', 'dark', 'psychic', 'fighting', 'grass', 'fire', 'electric', 'metal'];
   chipsEl.innerHTML = typeKeys.map(k => `
     <button class="chip ${dexType === k ? 'active' : ''}" data-type="${k}">
       ${k === 'all' ? 'Tous' : `${SVG.energy(k)}<span>${TYPES[k].label}</span>`}
@@ -2685,7 +3039,7 @@ function openInspector(cardId, preferGold = false) {
 }
 
 /* =====================================================================
-   BATTLE ENGINE (TCG POCKET RULES + STADIUMS + AI + DECK BUILDER)
+   BATTLE ENGINE — PHASE 1 (TCG POCKET RULES, 2-COL ARENA, STRICT EVOS)
    ===================================================================== */
 let BATTLE = null;
 
@@ -2699,7 +3053,11 @@ function makeMon(cardId) {
     maxHp: c.hp,
     prevHp: c.hp,
     energies: [],
-    status: { poison: false, confused: false, asleep: false, paralyzed: false, locked: false, immune: false, shield: 0, buff: 0, tookHitLast: false },
+    status: {
+      poison: false, burned: false, confused: false, asleep: false,
+      paralyzed: false, locked: false, immune: false, anchor: false,
+      shield: 0, buff: 0, tookHitLast: false
+    },
     playedTurn: BATTLE ? BATTLE.turn : 0
   };
 }
@@ -2713,13 +3071,73 @@ function shuffle(arr) {
   return a;
 }
 
-function renderBattleLobby() {
+function addBattleLog(text, kind = 'normal') {
+  if (!BATTLE) return;
+  BATTLE.log = text;
+  BATTLE.logs.unshift({ turn: BATTLE.turn, text, kind });
+  if (BATTLE.logs.length > 24) BATTLE.logs.pop();
+}
+
+function setBattleViewMode(inDuel) {
+  const sec = document.getElementById('view-battle');
   const root = document.getElementById('battle-root');
-  const hasCustom = (STATE.customDeck || []).length === 12;
+  if (sec) sec.classList.toggle('in-duel', !!inDuel);
+  if (root) root.className = inDuel ? 'battle-arena-wrap' : 'battle-lobby-wrap';
+}
+
+function validateDeckList(cardIds) {
+  const errors = [];
+  const invalidIds = new Set();
+  const counts = {};
+  cardIds.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+
+  if (cardIds.length !== 12) errors.push(`Il faut exactement 12 cartes (actuellement ${cardIds.length}).`);
+  const bases = cardIds.filter(id => {
+    const c = findCard(id);
+    return c && !c.kind && c.stage === 0;
+  }).length;
+  if (bases < 2) errors.push('Ajoute au moins 2 PokéPotes de Base.');
+
+  for (const [id, n] of Object.entries(counts)) {
+    const c = findCard(id);
+    if (!c) { errors.push(`Carte inconnue : ${id}`); invalidIds.add(id); continue; }
+    if (n > 2) { errors.push(`${c.name} dépasse la limite de 2 exemplaires.`); invalidIds.add(id); }
+    if (!c.kind && c.stage > 0) {
+      const prev = c.evolvesFrom ? findCard(c.evolvesFrom) : null;
+      if (!prev || !counts[prev.id]) {
+        errors.push(`${c.name} (Niv.${c.stage}) nécessite ${prev ? prev.name : 'son stade précédent'} dans le deck.`);
+        invalidIds.add(id);
+      } else if (c.stage === 2) {
+        const base = prev.evolvesFrom ? findCard(prev.evolvesFrom) : null;
+        if (!base || !counts[base.id]) {
+          errors.push(`${c.name} (Niv.2) nécessite aussi sa Base (${base ? base.name : '?'}) dans le deck.`);
+          invalidIds.add(id);
+        }
+      }
+    }
+  }
+  return { ok: errors.length === 0, errors, invalidIds };
+}
+
+function getDeckEnergyTypes(cardIds) {
+  const set = new Set();
+  for (const id of cardIds) {
+    const c = findCard(id);
+    if (!c || c.kind) continue;
+    if (c.type && c.type !== 'normal') set.add(c.type);
+    (c.attacks || []).forEach(a => (a.cost || []).forEach(t => { if (t !== 'normal') set.add(t); }));
+  }
+  return set.size ? [...set] : ['normal'];
+}
+
+function renderBattleLobby() {
+  setBattleViewMode(false);
+  const root = document.getElementById('battle-root');
+  const hasCustom = (STATE.customDeck || []).length === 12 && validateDeckList(STATE.customDeck).ok;
   const allDecks = [...PRESET_DECKS];
   if (hasCustom) {
-    const types = [...new Set(STATE.customDeck.map(id => findCard(id)?.type).filter(Boolean))].slice(0, 3);
-    allDecks.push({ id: 'custom', name: 'Mon Deck Perso', types: types.length ? types : ['normal'], desc: 'Ton deck 12 cartes sur mesure.', cards: STATE.customDeck });
+    const types = getDeckEnergyTypes(STATE.customDeck).slice(0, 3);
+    allDecks.push({ id: 'custom', name: 'Mon Deck Perso', types, desc: 'Ton deck 12 cartes sur mesure (lignées validées).', cards: STATE.customDeck });
   }
   if (!allDecks.some(d => d.id === STATE.selectedDeck)) STATE.selectedDeck = allDecks[0].id;
 
@@ -2727,7 +3145,7 @@ function renderBattleLobby() {
     <div class="sec-head">
       <div>
         <h1 class="sec-title">Arène PokéPote</h1>
-        <p class="sec-sub">Duel 3 points KO · Zone Énergie · Évolutions &amp; Stades</p>
+        <p class="sec-sub">Règles TCG Pocket · 3 pts KO · Initiative · Évolutions strictes · 44 cartes</p>
       </div>
       <button class="btn btn-ghost btn-sm" id="btn-open-db">Deck Perso</button>
     </div>
@@ -2744,8 +3162,8 @@ function renderBattleLobby() {
     </div>
     <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
       <div>
-        <div style="font-weight:800;font-size:14px">Récompense de victoire</div>
-        <div class="sec-sub">+1 Booster gratuit · +15 Points · +40 XP</div>
+        <div style="font-weight:800;font-size:14px">Règles du duel &amp; Récompense</div>
+        <div class="sec-sub">Tour 1 : pas d'Énergie ni d'attaque · Évolutions sur le stade précédent · Victoire = +1 Booster +15 pts</div>
       </div>
       <button class="btn btn-gold" id="btn-start-duel">${SVG.ui.battle} Lancer le duel</button>
     </div>`;
@@ -2757,20 +3175,15 @@ function renderBattleLobby() {
   document.getElementById('btn-start-duel').onclick = () => startBattle(allDecks.find(d => d.id === STATE.selectedDeck) || PRESET_DECKS[0]);
 }
 
-function getDeckEnergyTypes(cardIds) {
-  const ts = [...new Set(cardIds.map(id => findCard(id)?.type).filter(t => t && t !== 'normal'))];
-  return ts.length ? ts : ['normal'];
-}
-
 function drawGuaranteedBase(deck) {
   const hand = [];
-  const baseIdx = deck.findIndex(id => findCard(id)?.stage === 0);
+  const baseIdx = deck.findIndex(id => { const c = findCard(id); return c && !c.kind && c.stage === 0; });
   if (baseIdx >= 0) hand.push(deck.splice(baseIdx, 1)[0]);
-  while (hand.length < 4 && deck.length > 0) hand.push(deck.shift());
+  while (hand.length < 5 && deck.length > 0) hand.push(deck.shift());
   return hand;
 }
 
-function startBattle(playerDeckObj) {
+async function startBattle(playerDeckObj) {
   const oppChoices = PRESET_DECKS.filter(d => d.id !== playerDeckObj.id);
   const oppDeckObj = oppChoices[Math.floor(Math.random() * oppChoices.length)] || PRESET_DECKS[0];
 
@@ -2782,15 +3195,18 @@ function startBattle(playerDeckObj) {
   const pTypes = getDeckEnergyTypes(playerDeckObj.cards);
   const oTypes = getDeckEnergyTypes(oppDeckObj.cards);
 
-  // Place first Base automatically into Active for fast start
-  const pBaseI = pHand.findIndex(id => findCard(id)?.stage === 0);
-  const oBaseI = oHand.findIndex(id => findCard(id)?.stage === 0);
+  const pBaseI = pHand.findIndex(id => { const c = findCard(id); return c && !c.kind && c.stage === 0; });
+  const oBaseI = oHand.findIndex(id => { const c = findCard(id); return c && !c.kind && c.stage === 0; });
 
   BATTLE = {
     turn: 1,
+    isFirstTurnOfMatch: true,
+    firstSide: 'player',
     who: 'player',
-    busy: false,
+    busy: true,
     over: false,
+    choosingReplacement: false,
+    pendingNextTurnSide: null,
     stadium: null,
     stadiumUsedThisTurn: false,
     supporterUsed: false,
@@ -2800,7 +3216,8 @@ function startBattle(playerDeckObj) {
     selectingEnergyTarget: false,
     selectedHandIdx: null,
     retreating: false,
-    log: 'Tour 1 — Attache ton Énergie, joue tes cartes ou attaque !',
+    log: 'Lancer de pièce pour déterminer qui commence...',
+    logs: [],
     player: {
       name: 'Toi', deck: pDeck, hand: pHand,
       active: null, bench: [null, null, null], pts: 0,
@@ -2815,12 +3232,25 @@ function startBattle(playerDeckObj) {
 
   if (pBaseI >= 0) BATTLE.player.active = makeMon(BATTLE.player.hand.splice(pBaseI, 1)[0]);
   if (oBaseI >= 0) BATTLE.opp.active = makeMon(BATTLE.opp.hand.splice(oBaseI, 1)[0]);
-  // Put 1 extra Base on AI bench if in hand
-  const oBenchI = BATTLE.opp.hand.findIndex(id => findCard(id)?.stage === 0);
+  const oBenchI = BATTLE.opp.hand.findIndex(id => { const c = findCard(id); return c && !c.kind && c.stage === 0; });
   if (oBenchI >= 0) BATTLE.opp.bench[0] = makeMon(BATTLE.opp.hand.splice(oBenchI, 1)[0]);
 
-  AUDIO.attach();
+  setBattleViewMode(true);
   renderArena();
+
+  const playerStarts = await flipCoin3D('Initiative : Face = Tu commences · Pile = IA commence');
+  if (!BATTLE) return;
+  BATTLE.firstSide = playerStarts ? 'player' : 'opp';
+  BATTLE.who = BATTLE.firstSide;
+  BATTLE.busy = false;
+  if (playerStarts) {
+    addBattleLog("FACE ! Tu commences (Tour 1 : pose ton Banc / Dresseurs, pas d'Énergie ni d'attaque).", 'evo');
+    renderArena();
+  } else {
+    addBattleLog(`PILE ! ${BATTLE.opp.name} commence (Tour 1 sans attaque).`, 'evo');
+    renderArena();
+    runAITurn();
+  }
 }
 
 function canPayCost(mon, cost) {
@@ -2836,24 +3266,106 @@ function canPayCost(mon, cost) {
   return pool.length >= wildNeed;
 }
 
-function canPlayHandCard(cardId) {
-  if (!BATTLE || BATTLE.who !== 'player' || BATTLE.busy) return false;
-  const c = findCard(cardId); if (!c) return false;
-  if (c.kind === 'item') return !!BATTLE.player.active;
-  if (c.kind === 'supporter') return !BATTLE.supporterUsed && !!BATTLE.player.active;
-  if (c.kind === 'stadium') return !BATTLE.stadiumUsedThisTurn;
-  if (c.stage === 0) return BATTLE.player.bench.some(s => !s) || !BATTLE.player.active;
-  // Evolution stage 1 or 2
+function getHandPlayability(cardId) {
+  if (!BATTLE || BATTLE.who !== 'player' || BATTLE.busy || BATTLE.over) {
+    return { ok: false, reason: 'Attends ton tour.' };
+  }
+  if (BATTLE.choosingReplacement) {
+    return { ok: false, reason: 'Choisis d’abord un remplaçant sur ton Banc.' };
+  }
+  const c = findCard(cardId);
+  if (!c) return { ok: false, reason: 'Carte introuvable.' };
+
+  if (c.kind === 'item') {
+    if (!BATTLE.player.active) return { ok: false, reason: 'Aucun PokéPote Actif.' };
+    return { ok: true, reason: 'Objet jouable immédiatement (illimité par tour).' };
+  }
+  if (c.kind === 'supporter') {
+    if (BATTLE.supporterUsed) return { ok: false, reason: 'Tu as déjà joué 1 Supporter ce tour.' };
+    if (!BATTLE.player.active) return { ok: false, reason: 'Aucun PokéPote Actif.' };
+    return { ok: true, reason: 'Supporter (1 par tour).' };
+  }
+  if (c.kind === 'stadium') {
+    if (BATTLE.stadiumUsedThisTurn) return { ok: false, reason: 'Tu as déjà posé ou utilisé un Stade ce tour.' };
+    if (BATTLE.stadium && BATTLE.stadium.id === c.id) return { ok: false, reason: 'Ce Stade est déjà actif en jeu.' };
+    return { ok: true, reason: 'Stade (remplace le Stade actif).' };
+  }
+  if (c.stage === 0) {
+    const freeBench = BATTLE.player.bench.some(s => !s);
+    if (!freeBench && BATTLE.player.active) return { ok: false, reason: 'Ton Banc est plein (3/3).' };
+    return { ok: true, reason: 'Clique une case vide de ton Banc pour poser cette Base.' };
+  }
+  const prev = c.evolvesFrom ? findCard(c.evolvesFrom) : null;
+  const prevName = prev ? prev.name : 'son stade précédent';
+  if (BATTLE.turn <= 1) {
+    return { ok: false, reason: `Impossible d'évoluer au Tour 1 (nécessite ${prevName} en jeu depuis 1 tour).` };
+  }
   const slots = [BATTLE.player.active, ...BATTLE.player.bench].filter(Boolean);
-  return slots.some(m => m.cardId === c.evolvesFrom && m.playedTurn < BATTLE.turn);
+  const matching = slots.filter(m => m.cardId === c.evolvesFrom);
+  if (!matching.length) {
+    return { ok: false, reason: `Évolution impossible : tu n'as pas ${prevName} en jeu.` };
+  }
+  const ready = matching.some(m => m.playedTurn < BATTLE.turn);
+  if (!ready) {
+    return { ok: false, reason: `${prevName} vient d'entrer/évoluer ce tour : attends le prochain tour.` };
+  }
+  return { ok: true, reason: `Clique sur ${prevName} sur le terrain pour évoluer en ${c.name}.` };
 }
 
-function flipCoin3D() {
+function canPlayHandCard(cardId) {
+  return getHandPlayability(cardId).ok;
+}
+
+function computeAttackPreview(atkMon, defMon, atk, side) {
+  const b = BATTLE;
+  const base = atk.dmg;
+  let dmg = base;
+  const tags = [];
+  const fx = atk.fx || {};
+
+  if (atkMon.status.buff > 0) { dmg += atkMon.status.buff; tags.push({ cls: 'boost', txt: `+${atkMon.status.buff} Buff` }); }
+  if (side === 'player' && b.tourneeBonus > 0) { dmg += b.tourneeBonus; tags.push({ cls: 'boost', txt: `+${b.tourneeBonus} Tournée` }); }
+  if (fx.revenge && atkMon.status.tookHitLast) { dmg += fx.revenge; tags.push({ cls: 'boost', txt: `+${fx.revenge} Riposte` }); }
+  if (fx.diffTypeBonus && defMon && atkMon.card.type !== defMon.card.type) { dmg += fx.diffTypeBonus; tags.push({ cls: 'boost', txt: `+${fx.diffTypeBonus}` }); }
+  const me = b[side], opp = b[side === 'player' ? 'opp' : 'player'];
+  if (fx.lateGameBonus && (me.pts >= 2 || opp.pts >= 2)) { dmg += fx.lateGameBonus; tags.push({ cls: 'boost', txt: `+${fx.lateGameBonus} Final` }); }
+  if (fx.bonusIfConfused && defMon && defMon.status.confused) { dmg += fx.bonusIfConfused; tags.push({ cls: 'boost', txt: `+${fx.bonusIfConfused} Confus` }); }
+  if (fx.stadiumBonus && b.stadium) { dmg += fx.stadiumBonus; tags.push({ cls: 'boost', txt: `+${fx.stadiumBonus} Stade` }); }
+  if (b.stadium && b.stadium.effect === 'stadiumLe32' && (atkMon.card.type === 'dark' || atkMon.card.type === 'electric')) {
+    dmg += 10; tags.push({ cls: 'boost', txt: '+10 Le 32' });
+  }
+
+  let kind = 'normal';
+  if (defMon) {
+    if (defMon.status.immune) {
+      dmg = 0; kind = 'resisted'; tags.push({ cls: 'resist', txt: 'Invulnérable' });
+    } else {
+      if (defMon.card.weakness === atkMon.card.type) {
+        dmg *= 2; kind = 'super'; tags.push({ cls: 'weak', txt: '×2 Faiblesse' });
+      }
+      if (defMon.card.resistance === atkMon.card.type) {
+        const rv = defMon.card.resistVal || 20;
+        dmg = Math.max(0, dmg - rv);
+        if (kind !== 'super') kind = 'resisted';
+        tags.push({ cls: 'resist', txt: `-${rv} Résist.` });
+      }
+      if (defMon.status.shield > 0) {
+        dmg = Math.max(0, dmg - defMon.status.shield);
+        if (kind !== 'super') kind = 'resisted';
+        tags.push({ cls: 'resist', txt: `-${defMon.status.shield} Bouclier` });
+      }
+    }
+  }
+  return { base, final: dmg, kind, tags };
+}
+
+function flipCoin3D(reason = 'Lancer de pièce') {
   return new Promise(resolve => {
     const heads = Math.random() < 0.5;
-    const modal = document.getElementById('coin-modal');
     const coin = document.getElementById('coin-el');
     const res = document.getElementById('coin-result');
+    const rEl = document.getElementById('coin-reason');
+    if (rEl) rEl.textContent = reason;
     res.textContent = '';
     coin.classList.remove('spin-heads', 'spin-tails');
     void coin.offsetWidth;
@@ -2863,11 +3375,11 @@ function flipCoin3D() {
     setTimeout(() => {
       res.textContent = heads ? 'FACE !' : 'PILE';
       if (heads) AUDIO.attach();
-    }, 1050);
+    }, 980);
     setTimeout(() => {
       closeModal('coin-modal');
       resolve(heads);
-    }, 1650);
+    }, 1520);
   });
 }
 
@@ -2881,17 +3393,20 @@ function renderSlotHTML(mon, role, idx, selectable) {
   const st = mon.status;
   const chips = [
     st.poison ? '<span class="status-chip st-poison">PSN</span>' : '',
+    st.burned ? '<span class="status-chip st-burned">BRÛL</span>' : '',
     st.confused ? '<span class="status-chip st-confused">CNF</span>' : '',
     st.asleep ? '<span class="status-chip st-asleep">ZZZ</span>' : '',
     st.paralyzed ? '<span class="status-chip st-paralyzed">PAR</span>' : '',
     st.locked ? '<span class="status-chip st-locked">BLK</span>' : '',
+    st.anchor ? '<span class="status-chip st-anchor">ANCR</span>' : '',
+    st.immune ? '<span class="status-chip st-immune">IMMUN</span>' : '',
     st.shield > 0 ? `<span class="status-chip st-shield">-${st.shield}</span>` : '',
     st.buff > 0 ? `<span class="status-chip st-buff">+${st.buff}</span>` : ''
   ].join('');
   return `
-    <div class="${cls} slot-filled ${selectable ? 'slot-selectable' : ''}" ${idAttr}>
+    <div class="${cls} slot-filled ${selectable ? 'slot-selectable' : ''}" ${idAttr} title="${esc(mon.card.name)} (${mon.hp}/${mon.maxHp} PV)">
       <img src="${getCardImage(mon.card)}" alt="${esc(mon.card.name)}">
-      <div class="energy-chips">${mon.energies.slice(0, 5).map(e => SVG.energy(e)).join('')}</div>
+      <div class="energy-chips">${mon.energies.slice(0, 6).map(e => SVG.energy(e)).join('')}</div>
       <div class="status-chips">${chips}</div>
       <div class="hp-bar-wrap">
         <div class="hp-trail" style="width:${prevPct}%"></div>
@@ -2903,17 +3418,24 @@ function renderSlotHTML(mon, role, idx, selectable) {
 
 function renderArena() {
   const root = document.getElementById('battle-root');
-  const b = BATTLE; if (!b) return renderBattleLobby();
+  const b = BATTLE;
+  if (!b) return renderBattleLobby();
+  setBattleViewMode(true);
 
   const selCard = b.selectedHandIdx != null ? findCard(b.player.hand[b.selectedHandIdx]) : null;
-  const isPlayerTurn = b.who === 'player' && !b.busy && !b.over;
+  const selPlay = selCard ? getHandPlayability(selCard.id) : null;
+  const isPlayerTurn = b.who === 'player' && !b.busy && !b.over && !b.choosingReplacement;
+  const isT1Locked = b.isFirstTurnOfMatch && b.who === b.firstSide;
 
   const isTargetable = (mon, isBench) => {
+    if (b.choosingReplacement) return isBench && !!mon;
     if (!isPlayerTurn) return false;
     if (b.selectingEnergyTarget) return !!mon;
     if (b.retreating) return isBench && !!mon;
-    if (selCard && selCard.stage === 0) return isBench && !mon;
-    if (selCard && selCard.stage > 0) return !!mon && mon.cardId === selCard.evolvesFrom && mon.playedTurn < b.turn;
+    if (selCard && !selCard.kind && selCard.stage === 0) return isBench && !mon;
+    if (selCard && !selCard.kind && selCard.stage > 0 && b.turn > 1) {
+      return !!mon && mon.cardId === selCard.evolvesFrom && mon.playedTurn < b.turn;
+    }
     return false;
   };
 
@@ -2921,10 +3443,11 @@ function renderArena() {
   const retreatCost = pActive ? (b.freeRetreatTurn ? 0 : pActive.card.retreat) : 99;
   const canRetreat = isPlayerTurn && pActive && !pActive.status.locked && !pActive.status.paralyzed && !pActive.status.asleep &&
     b.player.bench.some(Boolean) && pActive.energies.length >= retreatCost;
+  const canAttachEnergy = isPlayerTurn && !b.energyAttached && !isT1Locked;
 
   const stadiumBar = b.stadium ? `
-    <div style="display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:10px;background:rgba(229,184,75,0.12);border:1px solid var(--border-mid);margin:2px 0">
-      <img src="${getCardImage(b.stadium)}" alt="${esc(b.stadium.name)}" style="width:26px;aspect-ratio:var(--card-ratio);border-radius:4px;cursor:pointer" id="arena-stadium-img">
+    <div class="stadium-bar">
+      <img src="${getCardImage(b.stadium)}" alt="${esc(b.stadium.name)}" id="arena-stadium-img">
       <div style="flex:1;min-width:0">
         <div style="font-size:11px;font-weight:800;color:var(--gold-1)">Stade : ${esc(b.stadium.name)}</div>
         <div style="font-size:9.5px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.stadium.effectText)}</div>
@@ -2933,92 +3456,158 @@ function renderArena() {
         ? `<button class="btn btn-gold btn-sm" id="btn-use-stadium" style="padding:5px 8px;font-size:10.5px">Pinte +10</button>` : ''}
     </div>` : '';
 
+  let previewHtml = '';
+  if (b.choosingReplacement) {
+    previewHtml = `<div class="ko-banner">Ton Actif est K.O. ! Clique un PokéPote sur ton Banc pour le faire entrer.</div>`;
+  } else if (selCard) {
+    const isTrainer = !!selCard.kind;
+    const desc = isTrainer
+      ? selCard.effectText
+      : `${selCard.stage === 0 ? 'Base' : 'Niveau ' + selCard.stage} · ${selCard.hp} PV · ${(TYPES[selCard.type] || TYPES.normal).label}`;
+    previewHtml = `
+      <div class="sel-preview-box">
+        <img src="${getCardImage(selCard)}" alt="${esc(selCard.name)}" id="btn-inspect-sel" title="Inspecter en grand">
+        <div class="sel-preview-info">
+          <div class="sel-preview-name">${esc(selCard.name)}</div>
+          <div class="sel-preview-desc">${esc(desc)}</div>
+          <div class="${selPlay.ok ? 'sel-preview-desc' : 'sel-preview-warn'}">${esc(selPlay.reason)}</div>
+          <div class="sel-preview-acts">
+            ${isTrainer && selPlay.ok ? `<button class="btn btn-gold btn-sm" id="btn-confirm-play">Jouer cette carte</button>` : ''}
+            <button class="btn btn-ghost btn-sm" id="btn-inspect-sel-txt">Voir Lore</button>
+            <button class="btn btn-ghost btn-sm" id="btn-cancel-sel">Annuler</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  let phaseTxt = b.who === 'opp' ? `Tour de ${b.opp.name}...`
+    : b.choosingReplacement ? 'Choisis ton remplaçant sur le Banc'
+    : b.selectingEnergyTarget ? `Clique un de tes PokéPotes pour attacher l'Énergie`
+    : b.retreating ? 'Clique un PokéPote du Banc pour battre en retraite'
+    : isT1Locked ? "Tour 1 : pose ton Banc ou un Dresseur, puis termine ton tour"
+    : b.energyAttached ? 'Joue tes cartes, fais évoluer ou lance une attaque !'
+    : 'Attache ton Énergie, joue tes cartes ou attaque !';
+
+  let attacksHtml = '';
+  if (pActive && b.who === 'player' && !b.over && !b.choosingReplacement) {
+    attacksHtml = `
+      <div class="atk-panel">
+        ${pActive.card.attacks.map((atk, ai) => {
+          const paid = canPayCost(pActive, atk.cost);
+          let lockReason = '';
+          if (b.busy) lockReason = 'Action en cours...';
+          else if (isT1Locked) lockReason = "Pas d'attaque au Tour 1";
+          else if (pActive.status.asleep) lockReason = 'Endormi (ZZZ)';
+          else if (pActive.status.paralyzed) lockReason = 'Paralysé ce tour';
+          else if (!paid) lockReason = 'Énergie insuffisante';
+          const ok = !lockReason;
+          const proj = computeAttackPreview(pActive, b.opp.active, atk, 'player');
+          const dmgChanged = proj.final !== proj.base;
+          return `
+            <button class="atk-btn" data-atk="${ai}" ${ok ? '' : 'disabled'}>
+              <div class="atk-row">
+                <span class="atk-cost">${atk.cost.map(c => SVG.energy(c)).join('')}</span>
+                <span class="atk-dmg-wrap">
+                  ${dmgChanged ? `<span class="atk-dmg-base">${proj.base}</span>` : ''}
+                  <span class="atk-dmg-proj ${proj.kind}">${proj.final}</span>
+                  ${proj.tags.map(t => `<span class="atk-mod-tag ${t.cls}">${t.txt}</span>`).join('')}
+                </span>
+              </div>
+              <div style="font-size:12.5px;font-weight:800">${esc(atk.name)}</div>
+              <div class="atk-eff">${esc(atk.eff)}</div>
+              ${lockReason ? `<div class="atk-lock-reason">${lockReason}</div>` : ''}
+            </button>`;
+        }).join('')}
+      </div>`;
+  }
+
   root.innerHTML = `
     <div class="arena">
-      <div class="arena-mat">
-        <!-- OPPONENT -->
-        <div class="side-zone">
-          <div class="side-bar" style="width:100%">
-            <span class="side-label">${esc(b.opp.name)} · Main ${b.opp.hand.length}</span>
-            <div class="pts-dots">${[0,1,2].map(i => `<span class="pt-dot opp ${i < b.opp.pts ? 'filled' : ''}"></span>`).join('')}</div>
+      <div class="arena-board-col">
+        <div class="arena-mat">
+          <div class="side-zone">
+            <div class="side-bar" style="width:100%">
+              <span class="side-label">${esc(b.opp.name)} · Main ${b.opp.hand.length} · Deck ${b.opp.deck.length}</span>
+              <div class="pts-dots" title="Points KO adverses">${[0,1,2].map(i => `<span class="pt-dot opp ${i < b.opp.pts ? 'filled' : ''}"></span>`).join('')}</div>
+            </div>
+            <div class="bench-row">
+              ${b.opp.bench.map((m, i) => renderSlotHTML(m, 'opp-bench', i, false)).join('')}
+            </div>
+            <div class="battle-slot-row" style="margin-bottom:10px">
+              ${renderSlotHTML(b.opp.active, 'opp-active', 0, false)}
+            </div>
           </div>
-          <div class="bench-row">
-            ${b.opp.bench.map((m, i) => renderSlotHTML(m, 'opp-bench', i, false)).join('')}
+
+          <div class="arena-midline">
+            <span class="turn-pill">Tour ${b.turn} · ${b.who === 'player' ? 'À toi' : 'Adversaire'}</span>
           </div>
-          <div class="battle-slot-row" style="margin-bottom:10px">
-            ${renderSlotHTML(b.opp.active, 'opp-active', 0, false)}
+          ${stadiumBar}
+
+          <div class="side-zone">
+            <div class="battle-slot-row" style="margin-top:4px;margin-bottom:10px">
+              <div class="energy-zone" title="${isT1Locked ? "Pas d'Énergie au Tour 1" : b.energyAttached ? 'Énergie déjà attachée ce tour' : 'Clique pour attacher'}">
+                <span class="ez-label">${isT1Locked ? 'Tour 1' : b.energyAttached ? 'Attachée' : 'Énergie'}</span>
+                <button class="ez-orb ${b.selectingEnergyTarget ? 'active' : ''}" id="btn-ez" ${canAttachEnergy ? '' : 'disabled'}>
+                  ${SVG.energy(b.player.nextEnergy)}
+                </button>
+              </div>
+              ${renderSlotHTML(pActive, 'player-active', 0, isTargetable(pActive, false))}
+              <div style="width:54px;display:flex;flex-direction:column;align-items:center;gap:4px">
+                <span class="ez-label">Deck</span>
+                <span class="tag" style="font-size:11px;font-variant-numeric:tabular-nums">${b.player.deck.length}</span>
+              </div>
+            </div>
+            <div class="bench-row">
+              ${b.player.bench.map((m, i) => renderSlotHTML(m, 'player-bench', i, isTargetable(m, true))).join('')}
+            </div>
+            <div class="side-bar" style="width:100%;margin-top:6px">
+              <span class="side-label">Toi · Main ${b.player.hand.length}</span>
+              <div class="pts-dots" title="Tes Points KO (3 pour gagner)">${[0,1,2].map(i => `<span class="pt-dot ${i < b.player.pts ? 'filled' : ''}"></span>`).join('')}</div>
+            </div>
           </div>
         </div>
 
-        <div class="arena-midline"><span class="turn-pill">Tour ${b.turn} · ${b.who === 'player' ? 'À toi' : 'Adversaire'}</span></div>
-        ${stadiumBar}
-
-        <!-- PLAYER -->
-        <div class="side-zone">
-          <div class="battle-slot-row" style="margin-top:4px;margin-bottom:10px">
-            <div class="energy-zone">
-              <span class="ez-label">Énergie</span>
-              <button class="ez-orb ${b.selectingEnergyTarget ? 'active' : ''}" id="btn-ez" ${(!isPlayerTurn || b.energyAttached) ? 'disabled' : ''}>
-                ${SVG.energy(b.player.nextEnergy)}
-              </button>
-            </div>
-            ${renderSlotHTML(pActive, 'player-active', 0, isTargetable(pActive, false))}
-            <div style="width:56px;display:flex;flex-direction:column;gap:5px">
-              <button class="btn btn-ghost btn-sm" id="btn-retreat" style="padding:6px;font-size:10px" ${canRetreat ? '' : 'disabled'}>Retraite (${retreatCost})</button>
-              <button class="btn btn-danger btn-sm" id="btn-forfeit" style="padding:6px;font-size:10px">Quitter</button>
-            </div>
-          </div>
-          <div class="bench-row">
-            ${b.player.bench.map((m, i) => renderSlotHTML(m, 'player-bench', i, isTargetable(m, true))).join('')}
-          </div>
-          <div class="side-bar" style="width:100%;margin-top:8px">
-            <span class="side-label">Toi · Deck ${b.player.deck.length}</span>
-            <div class="pts-dots">${[0,1,2].map(i => `<span class="pt-dot ${i < b.player.pts ? 'filled' : ''}"></span>`).join('')}</div>
-          </div>
+        <div class="hand-bar">
+          ${b.player.hand.length ? b.player.hand.map((cid, hi) => {
+            const c = findCard(cid);
+            const playable = canPlayHandCard(cid);
+            const sel = b.selectedHandIdx === hi;
+            const badge = c.kind === 'stadium' ? 'STADE' : c.kind === 'supporter' ? 'SUPP' : c.kind === 'item' ? 'OBJ' : c.stage === 0 ? 'BASE' : `NIV ${c.stage}`;
+            return `<button class="hand-card ${playable ? 'playable' : 'not-playable'} ${sel ? 'selected' : ''}" data-hand="${hi}" title="${esc(c.name)}">
+              <img src="${getCardImage(c)}" alt="${esc(c.name)}">
+              <span class="hand-card-stage">${badge}</span>
+            </button>`;
+          }).join('') : '<span class="sec-sub" style="margin:auto">Main vide</span>'}
         </div>
       </div>
 
-      <div class="battle-log">${esc(b.log)}</div>
+      <div class="arena-side-col">
+        <div class="arena-top-strip">
+          <div class="arena-phase-txt">${esc(phaseTxt)}${isT1Locked ? '<span class="t1-badge">Règle T1</span>' : ''}</div>
+          <button class="btn btn-danger btn-sm" id="btn-forfeit" style="padding:5px 9px;font-size:10.5px;flex-shrink:0">Abandonner</button>
+        </div>
 
-      ${pActive && isPlayerTurn ? `
-        <div class="atk-panel">
-          ${pActive.card.attacks.map((atk, ai) => {
-            const ok = canPayCost(pActive, atk.cost) && !pActive.status.asleep && !pActive.status.paralyzed;
-            return `
-              <button class="atk-btn" data-atk="${ai}" ${ok ? '' : 'disabled'}>
-                <div class="atk-row">
-                  <span class="atk-cost">${atk.cost.map(c => SVG.energy(c)).join('')}</span>
-                  <span class="atk-dmg">${atk.dmg}</span>
-                </div>
-                <div style="font-size:12px;font-weight:800">${esc(atk.name)}</div>
-                <div class="atk-eff">${esc(atk.eff)}</div>
-              </button>`;
-          }).join('')}
-        </div>` : ''}
+        ${previewHtml}
+        ${attacksHtml}
 
-      <div class="hand-bar">
-        ${b.player.hand.map((cid, hi) => {
-          const c = findCard(cid);
-          const playable = canPlayHandCard(cid);
-          const sel = b.selectedHandIdx === hi;
-          return `<button class="hand-card ${playable ? 'playable' : ''} ${sel ? 'selected' : ''}" data-hand="${hi}" title="${esc(c.name)}">
-            <img src="${getCardImage(c)}" alt="${esc(c.name)}">
-          </button>`;
-        }).join('')}
-      </div>
+        <div class="tactical-bar">
+          <button class="btn btn-ghost btn-sm" id="btn-retreat" ${canRetreat ? '' : 'disabled'}>Retraite (${retreatCost})</button>
+          <button class="btn btn-gold btn-sm btn-end-main" id="btn-end-turn" ${isPlayerTurn ? '' : 'disabled'}>Fin du tour</button>
+        </div>
 
-      <div class="battle-controls">
-        <span class="sec-sub" style="margin:0;font-size:11px">${b.selectingEnergyTarget ? 'Clique un de tes PokéPotes pour attacher' : b.retreating ? 'Choisis le remplaçant sur le Banc' : selCard ? `Sélectionné : ${selCard.name}` : 'Attache une Énergie ou joue une carte'}</span>
-        <button class="btn btn-gold btn-sm" id="btn-end-turn" ${isPlayerTurn ? '' : 'disabled'}>Fin du tour</button>
+        <div class="battle-log-list" id="battle-log-list">
+          ${b.logs.length ? b.logs.map((entry, idx) => `
+            <div class="log-entry ${idx === 0 ? 'latest' : ''} ${entry.kind}">
+              <span class="log-turn-tag">T${entry.turn}</span>${esc(entry.text)}
+            </div>`).join('') : `<div class="log-entry latest">${esc(b.log)}</div>`}
+        </div>
       </div>
     </div>`;
 
-  // Sync prevHp after paint so white HP trail animates smoothly
   requestAnimationFrame(() => {
     [b.player.active, ...b.player.bench, b.opp.active, ...b.opp.bench].filter(Boolean).forEach(m => { m.prevHp = m.hp; });
   });
 
-  // Bind arena interactions
   const ezBtn = document.getElementById('btn-ez');
   if (ezBtn) ezBtn.onclick = () => {
     b.selectingEnergyTarget = !b.selectingEnergyTarget;
@@ -3031,7 +3620,11 @@ function renderArena() {
     b.selectingEnergyTarget = false; b.selectedHandIdx = null;
     renderArena();
   };
-  document.getElementById('btn-forfeit').onclick = () => { BATTLE = null; renderBattleLobby(); };
+  document.getElementById('btn-forfeit').onclick = () => {
+    if (!confirm('Abandonner ce duel en cours ?')) return;
+    BATTLE = null;
+    renderBattleLobby();
+  };
   document.getElementById('btn-end-turn').onclick = () => endTurn('player');
 
   const stImg = document.getElementById('arena-stadium-img');
@@ -3039,41 +3632,50 @@ function renderArena() {
   const stBtn = document.getElementById('btn-use-stadium');
   if (stBtn) stBtn.onclick = () => {
     if (!b.player.hand.length || !pActive) return;
-    b.player.hand.pop();
+    const dropped = findCard(b.player.hand.pop());
     pActive.hp = Math.min(pActive.maxHp, pActive.hp + 10);
     b.stadiumUsedThisTurn = true;
-    b.log = `L'O'Donnell's : 1 carte défaussée, ${pActive.card.name} récupère +10 PV !`;
+    addBattleLog(`L'O'Donnell's : ${dropped ? dropped.name : '1 carte'} défaussée, ${pActive.card.name} récupère +10 PV !`);
     AUDIO.attach();
     VFX.floatText(document.querySelector('[data-slot="player-active"]'), '+10 PV', 'heal');
     renderArena();
   };
 
+  const confirmPlayBtn = document.getElementById('btn-confirm-play');
+  if (confirmPlayBtn && b.selectedHandIdx != null) {
+    confirmPlayBtn.onclick = () => {
+      const idx = b.selectedHandIdx;
+      b.selectedHandIdx = null;
+      playTrainerCard('player', idx);
+    };
+  }
+  const cancelSelBtn = document.getElementById('btn-cancel-sel');
+  if (cancelSelBtn) cancelSelBtn.onclick = () => { b.selectedHandIdx = null; renderArena(); };
+  const inspSel = document.getElementById('btn-inspect-sel');
+  const inspSelTxt = document.getElementById('btn-inspect-sel-txt');
+  if (inspSel && selCard) inspSel.onclick = () => openInspector(selCard.id);
+  if (inspSelTxt && selCard) inspSelTxt.onclick = () => openInspector(selCard.id);
+
   root.querySelectorAll('[data-atk]').forEach(btn => {
     btn.onclick = () => executeAttack('player', Number(btn.dataset.atk));
   });
-
   root.querySelectorAll('[data-hand]').forEach(btn => {
     btn.onclick = () => onHandClick(Number(btn.dataset.hand));
   });
-
   root.querySelectorAll('[data-slot]').forEach(el => {
     el.onclick = () => onSlotClick(el.dataset.slot, Number(el.dataset.idx), el);
   });
 }
 
 function onHandClick(hi) {
-  const b = BATTLE; if (!b || b.who !== 'player' || b.busy) return;
-  const cid = b.player.hand[hi];
-  const card = findCard(cid);
-  if (!canPlayHandCard(cid)) { openInspector(cid); return; }
-
-  // Trainer / Stadium plays immediately
-  if (card.kind === 'item' || card.kind === 'supporter' || card.kind === 'stadium') {
-    playTrainerCard('player', hi);
+  const b = BATTLE; if (!b || b.busy || b.over) return;
+  if (b.who !== 'player' || b.choosingReplacement) {
+    openInspector(b.player.hand[hi]);
     return;
   }
-  b.selectingEnergyTarget = false; b.retreating = false;
-  b.selectedHandIdx = b.selectedHandIdx === hi ? null : hi;
+  b.selectingEnergyTarget = false;
+  b.retreating = false;
+  b.selectedHandIdx = (b.selectedHandIdx === hi) ? null : hi;
   renderArena();
 }
 
@@ -3081,12 +3683,13 @@ function playTrainerCard(side, handIdx) {
   const b = BATTLE;
   const me = b[side], opp = b[side === 'player' ? 'opp' : 'player'];
   const card = findCard(me.hand.splice(handIdx, 1)[0]);
+  if (!card) return;
   if (card.kind === 'supporter' && side === 'player') b.supporterUsed = true;
 
   if (card.kind === 'stadium') {
     b.stadium = card;
     b.stadiumUsedThisTurn = true;
-    b.log = `${me.name} pose le Stade ${card.name} !`;
+    addBattleLog(`${me.name} pose le Stade ${card.name} !`, 'evo');
     AUDIO.evolve();
     VFX.flash('#fae29c', 0.25, 140);
     renderArena();
@@ -3096,34 +3699,43 @@ function playTrainerCard(side, handIdx) {
   const activeEl = document.querySelector(`[data-slot="${side}-active"]`);
   if (card.effect === 'heal30' && me.active) {
     me.active.hp = Math.min(me.active.maxHp, me.active.hp + 30);
-    b.log = `${card.name} : ${me.active.card.name} récupère 30 PV !`;
+    addBattleLog(`${card.name} : ${me.active.card.name} récupère +30 PV !`);
     VFX.floatText(activeEl, '+30 PV', 'heal'); AUDIO.attach();
   } else if (card.effect === 'cleanse20' && me.active) {
-    me.active.status = { poison: false, confused: false, asleep: false, paralyzed: false, locked: false, immune: false, shield: me.active.status.shield, buff: me.active.status.buff, tookHitLast: false };
+    me.active.status = {
+      poison: false, burned: false, confused: false, asleep: false, paralyzed: false, locked: false,
+      immune: me.active.status.immune, anchor: me.active.status.anchor,
+      shield: me.active.status.shield, buff: me.active.status.buff, tookHitLast: false
+    };
     me.active.hp = Math.min(me.active.maxHp, me.active.hp + 20);
-    b.log = `${card.name} : statuts retirés et +20 PV !`;
+    addBattleLog(`${card.name} : statuts retirés et +20 PV sur ${me.active.card.name} !`);
     VFX.floatText(activeEl, '+20 PV', 'heal'); AUDIO.attach();
   } else if (card.effect === 'freeRetreat') {
     b.freeRetreatTurn = true;
-    b.log = `Uber de Retour : retraite gratuite ce tour !`;
+    addBattleLog(`Uber de Retour : retraite gratuite ce tour !`);
     AUDIO.attach();
   } else if (card.effect === 'boostEnergy' && me.active) {
     me.active.energies.push(me.nextEnergy);
     b.tourneeBonus += 10;
-    b.log = `Tournée Générale : +1 Énergie et +10 dégâts ce tour !`;
+    addBattleLog(`Tournée Générale : +1 Énergie et +10 dégâts ce tour !`, 'evo');
     VFX.floatText(activeEl, '+1 Énergie', 'info'); AUDIO.attach();
   } else if (card.effect === 'forceSwitch') {
-    const bi = opp.bench.findIndex(Boolean);
-    if (bi >= 0 && opp.active) {
-      const tmp = opp.active; opp.active = opp.bench[bi]; opp.bench[bi] = tmp;
-      b.log = `Videur du 32 : ${tmp.card.name} est viré sur le Banc !`;
-      AUDIO.hit('fighting'); VFX.shake('sm');
+    if (opp.active && opp.active.status.anchor) {
+      addBattleLog(`Videur du 32 bloqué : ${opp.active.card.name} est ancré au sol !`);
     } else {
-      b.log = `Videur du 32 : aucun remplaçant sur le Banc adverse.`;
+      const bi = opp.bench.findIndex(Boolean);
+      if (bi >= 0 && opp.active) {
+        const tmp = opp.active; opp.active = opp.bench[bi]; opp.bench[bi] = tmp;
+        addBattleLog(`Videur du 32 : ${tmp.card.name} est viré sur le Banc !`);
+        AUDIO.hit('fighting'); VFX.shake('sm');
+      } else {
+        addBattleLog(`Videur du 32 : aucun remplaçant sur le Banc adverse.`);
+      }
     }
   } else if (card.effect === 'draw2') {
-    for (let i = 0; i < 2; i++) if (me.deck.length) me.hand.push(me.deck.shift());
-    b.log = `After Improvisé : +2 cartes piochées !`;
+    let drawn = 0;
+    for (let i = 0; i < 2; i++) if (me.deck.length && me.hand.length < 8) { me.hand.push(me.deck.shift()); drawn++; }
+    addBattleLog(`After Improvisé : +${drawn} carte${drawn > 1 ? 's' : ''} piochée${drawn > 1 ? 's' : ''} !`);
     AUDIO.flip();
   }
   renderArena();
@@ -3135,12 +3747,28 @@ function onSlotClick(role, idx, el) {
     : role === 'player-bench' ? b.player.bench[idx]
     : role === 'opp-active' ? b.opp.active : b.opp.bench[idx];
 
+  if (b.choosingReplacement) {
+    if (role === 'player-bench' && mon) {
+      b.player.active = mon;
+      b.player.bench[idx] = null;
+      b.choosingReplacement = false;
+      addBattleLog(`${mon.card.name} entre en jeu comme nouveau PokéPote Actif !`, 'evo');
+      AUDIO.flip();
+      const resumeSide = b.pendingNextTurnSide;
+      b.pendingNextTurnSide = null;
+      renderArena();
+      if (resumeSide && !b.over) {
+        endTurn(resumeSide);
+      }
+    }
+    return;
+  }
+
   if (b.who !== 'player' || b.busy || role.startsWith('opp')) {
     if (mon) openInspector(mon.cardId);
     return;
   }
 
-  // 1. Attach energy
   if (b.selectingEnergyTarget && mon) {
     const ezEl = document.getElementById('btn-ez');
     if (ezEl) {
@@ -3150,47 +3778,47 @@ function onSlotClick(role, idx, el) {
     mon.energies.push(b.player.nextEnergy);
     b.energyAttached = true;
     b.selectingEnergyTarget = false;
-    b.log = `Énergie ${TYPES[b.player.nextEnergy].label} attachée à ${mon.card.name}.`;
+    addBattleLog(`Énergie ${(TYPES[b.player.nextEnergy]||TYPES.normal).label} attachée à ${mon.card.name}.`);
     AUDIO.attach();
     renderArena();
     return;
   }
 
-  // 2. Retreat swap
   if (b.retreating && role === 'player-bench' && mon) {
     const cost = b.freeRetreatTurn ? 0 : b.player.active.card.retreat;
     b.player.active.energies.splice(0, cost);
     const old = b.player.active;
+    old.status.poison = false; old.status.burned = false; old.status.confused = false;
     b.player.active = mon;
     b.player.bench[idx] = old;
     b.retreating = false;
-    b.log = `${old.card.name} bat en retraite. ${mon.card.name} passe Actif !`;
+    addBattleLog(`${old.card.name} bat en retraite. ${mon.card.name} passe Actif !`);
     AUDIO.flip();
     renderArena();
     return;
   }
 
-  // 3. Play Base or Evolve from hand
   if (b.selectedHandIdx != null) {
     const card = findCard(b.player.hand[b.selectedHandIdx]);
-    if (card.stage === 0 && role === 'player-bench' && !mon) {
+    if (card && !card.kind && card.stage === 0 && role === 'player-bench' && !mon) {
       b.player.hand.splice(b.selectedHandIdx, 1);
       b.player.bench[idx] = makeMon(card.id);
       b.selectedHandIdx = null;
-      b.log = `${card.name} rejoint ton Banc.`;
+      addBattleLog(`${card.name} rejoint ton Banc.`);
       AUDIO.flip();
       renderArena();
       return;
     }
-    if (card.stage > 0 && mon && mon.cardId === card.evolvesFrom && mon.playedTurn < b.turn) {
+    if (card && !card.kind && card.stage > 0 && b.turn > 1 && mon && mon.cardId === card.evolvesFrom && mon.playedTurn < b.turn) {
       b.player.hand.splice(b.selectedHandIdx, 1);
       const dmgTaken = mon.maxHp - mon.hp;
       mon.cardId = card.id; mon.card = card;
       mon.maxHp = card.hp; mon.hp = Math.max(10, card.hp - dmgTaken); mon.prevHp = mon.hp;
       mon.playedTurn = b.turn;
-      mon.status.poison = false; mon.status.confused = false; mon.status.asleep = false; mon.status.paralyzed = false;
+      mon.status.poison = false; mon.status.burned = false; mon.status.confused = false;
+      mon.status.asleep = false; mon.status.paralyzed = false; mon.status.locked = false;
       b.selectedHandIdx = null;
-      b.log = `Évolution ! ${card.name} entre en scène !`;
+      addBattleLog(`Évolution ! ${card.name} (Niv.${card.stage}) entre en scène !`, 'evo');
       VFX.evolveFX(el);
       renderArena();
       return;
@@ -3202,131 +3830,149 @@ function onSlotClick(role, idx, el) {
 
 async function executeAttack(side, atkIdx) {
   const b = BATTLE; if (!b || b.busy || b.over) return;
+  if (b.isFirstTurnOfMatch && side === b.firstSide) return;
   b.busy = true;
-  const me = b[side], opp = b[side === 'player' ? 'opp' : 'player'];
-  const atkMon = me.active, defMon = opp.active;
-  if (!atkMon || !defMon) { b.busy = false; return; }
-  const atk = atkMon.card.attacks[atkIdx];
-  const fromEl = document.querySelector(`[data-slot="${side}-active"]`);
-  const toEl = document.querySelector(`[data-slot="${side === 'player' ? 'opp' : 'player'}-active"]`);
+  try {
+    const me = b[side], opp = b[side === 'player' ? 'opp' : 'player'];
+    const atkMon = me.active, defMon = opp.active;
+    if (!atkMon || !defMon) return;
+    const atk = atkMon.card.attacks[atkIdx];
+    const fromEl = document.querySelector(`[data-slot="${side}-active"]`);
+    const toEl = document.querySelector(`[data-slot="${side === 'player' ? 'opp' : 'player'}-active"]`);
 
-  // Confusion check
-  if (atkMon.status.confused) {
-    const ok = side === 'player' ? await flipCoin3D() : Math.random() < 0.5;
-    if (!ok) {
-      atkMon.hp = Math.max(0, atkMon.hp - 20);
-      b.log = `${atkMon.card.name} est Confus et s'inflige 20 dégâts !`;
-      VFX.floatText(fromEl, '-20', 'dmg'); AUDIO.hit('normal');
-      renderArena();
-      await wait(550);
-      await checkKO(side);
-      b.busy = false;
-      if (!b.over) endTurn(side);
-      return;
+    if (atkMon.status.confused) {
+      const ok = side === 'player'
+        ? await flipCoin3D(`Confusion — ${atkMon.card.name} (Face = attaque)`)
+        : Math.random() < 0.5;
+      if (!BATTLE || b.over) return;
+      if (!ok) {
+        atkMon.hp = Math.max(0, atkMon.hp - 20);
+        addBattleLog(`${atkMon.card.name} est Confus et s'inflige 20 dégâts !`);
+        VFX.floatText(fromEl, '-20', 'dmg'); AUDIO.hit('normal');
+        renderArena();
+        await wait(520);
+        await checkKO(side, side);
+        if (!b.over && !b.choosingReplacement) endTurn(side);
+        return;
+      }
     }
-  }
 
-  // Lunge animation + VFX
-  if (fromEl) {
-    fromEl.classList.add(side === 'player' ? 'slot-lunge-up' : 'slot-lunge-down');
-    setTimeout(() => fromEl.classList.remove('slot-lunge-up', 'slot-lunge-down'), 420);
-  }
-  VFX.attackFX(atkMon.card.type, fromEl, toEl);
-
-  let dmg = atk.dmg;
-  const fx = atk.fx || {};
-
-  // Bonus & coin effects
-  if (atkMon.status.buff > 0) { dmg += atkMon.status.buff; atkMon.status.buff = 0; }
-  if (side === 'player' && b.tourneeBonus > 0) dmg += b.tourneeBonus;
-  if (fx.revenge && atkMon.status.tookHitLast) dmg += fx.revenge;
-  if (fx.diffTypeBonus && atkMon.card.type !== defMon.card.type) dmg += fx.diffTypeBonus;
-  if (fx.lateGameBonus && (me.pts >= 2 || opp.pts >= 2)) dmg += fx.lateGameBonus;
-
-  // Stadium Le 32 bonus (+10 for Obscurité / Feu)
-  if (b.stadium && b.stadium.effect === 'stadiumLe32' && (atkMon.card.type === 'dark' || atkMon.card.type === 'fire')) {
-    dmg += 10;
-  }
-
-  // Coin flips
-  let coinRes = null;
-  if (fx.coinBonus || fx.coinBonusOrConfuse || fx.coinConfuse || fx.coinParalyze || fx.coinSleepShield || fx.coinStealEnergy || fx.coinBench) {
-    coinRes = side === 'player' ? await flipCoin3D() : Math.random() < 0.5;
-    if (fx.coinBonus && coinRes) dmg += fx.coinBonus;
-    if (fx.coinBonusOrConfuse) { if (coinRes) dmg += fx.coinBonusOrConfuse; else atkMon.status.confused = true; }
-    if (fx.coinConfuse && coinRes) defMon.status.confused = true;
-    if (fx.coinParalyze && coinRes) defMon.status.paralyzed = true;
-    if (fx.coinSleepShield && coinRes) { atkMon.status.asleep = true; atkMon.status.immune = true; }
-    if (fx.coinStealEnergy && coinRes && defMon.energies.length) atkMon.energies.push(defMon.energies.pop());
-    if (fx.coinBench && coinRes) {
-      opp.bench.filter(Boolean).forEach(bm => { bm.hp = Math.max(0, bm.hp - fx.coinBench); });
+    if (fromEl) {
+      fromEl.classList.add(side === 'player' ? 'slot-lunge-up' : 'slot-lunge-down');
+      setTimeout(() => fromEl.classList.remove('slot-lunge-up', 'slot-lunge-down'), 420);
     }
-  }
+    VFX.attackFX(atkMon.card.type, fromEl, toEl);
 
-  // Weakness / Resistance / Immunity / Shield
-  if (defMon.status.immune) {
-    dmg = 0;
-    b.log = `${defMon.card.name} dort imperturbablement et ignore les dégâts !`;
-  } else {
-    if (defMon.card.weakness === atkMon.card.type) dmg *= 2;
-    if (defMon.card.resistance === atkMon.card.type) dmg = Math.max(0, dmg - (defMon.card.resistVal || 20));
-    if (defMon.status.shield > 0) dmg = Math.max(0, dmg - defMon.status.shield);
-    defMon.hp = Math.max(0, defMon.hp - dmg);
-    defMon.status.tookHitLast = dmg > 0;
-    b.log = `${atkMon.card.name} utilise ${atk.name} (${dmg} dégâts) !`;
-  }
+    const preview = computeAttackPreview(atkMon, defMon, atk, side);
+    let dmg = preview.final;
+    const fx = atk.fx || {};
+    if (atkMon.status.buff > 0) atkMon.status.buff = 0;
 
-  if (toEl && dmg > 0) {
-    toEl.classList.add('slot-hit');
-    setTimeout(() => toEl.classList.remove('slot-hit'), 350);
-    VFX.floatText(toEl, `-${dmg}`, 'dmg');
-  } else if (toEl && dmg === 0) {
-    VFX.floatText(toEl, 'BLOQUÉ', 'info');
-  }
+    if (fx.coinBonus || fx.coinBonusOrConfuse || fx.coinConfuse || fx.coinParalyze || fx.coinSleepShield || fx.coinStealEnergy || fx.coinBench) {
+      const coinRes = side === 'player'
+        ? await flipCoin3D(`${atk.name} — Effet sur Face`)
+        : Math.random() < 0.5;
+      if (!BATTLE || b.over) return;
+      if (fx.coinBonus && coinRes && !defMon.status.immune) {
+        dmg += (defMon.card.weakness === atkMon.card.type ? fx.coinBonus * 2 : fx.coinBonus);
+      }
+      if (fx.coinBonusOrConfuse) {
+        if (coinRes && !defMon.status.immune) dmg += (defMon.card.weakness === atkMon.card.type ? fx.coinBonusOrConfuse * 2 : fx.coinBonusOrConfuse);
+        else if (!coinRes) atkMon.status.confused = true;
+      }
+      if (fx.coinConfuse && coinRes) defMon.status.confused = true;
+      if (fx.coinParalyze && coinRes) defMon.status.paralyzed = true;
+      if (fx.coinSleepShield && coinRes) { atkMon.status.asleep = true; atkMon.status.immune = true; }
+      if (fx.coinStealEnergy && coinRes && defMon.energies.length) atkMon.energies.push(defMon.energies.pop());
+      if (fx.coinBench && coinRes) {
+        opp.bench.filter(Boolean).forEach(bm => { bm.hp = Math.max(0, bm.hp - fx.coinBench); });
+      }
+    }
 
-  // Secondary effects
-  if (fx.poison) defMon.status.poison = true;
-  if (fx.selfPoison) atkMon.status.poison = true;
-  if (fx.confuse) defMon.status.confused = true;
-  if (fx.selfConfuse) atkMon.status.confused = true;
-  if (fx.paralyze) defMon.status.paralyzed = true;
-  if (fx.lock) defMon.status.locked = true;
-  if (fx.selfSleep) atkMon.status.asleep = true;
-  if (fx.immune) atkMon.status.immune = true;
-  if (fx.shield) atkMon.status.shield = Math.max(atkMon.status.shield, fx.shield);
-  if (fx.buffNext) atkMon.status.buff += fx.buffNext;
-  if (fx.heal) { atkMon.hp = Math.min(atkMon.maxHp, atkMon.hp + fx.heal); VFX.floatText(fromEl, `+${fx.heal}`, 'heal'); }
-  if (fx.fullHeal) { atkMon.hp = atkMon.maxHp; VFX.floatText(fromEl, 'SOIN MAX', 'heal'); }
-  if (fx.recoil) { atkMon.hp = Math.max(0, atkMon.hp - fx.recoil); VFX.floatText(fromEl, `-${fx.recoil}`, 'dmg'); }
-  if (fx.discardSelf) atkMon.energies.splice(0, fx.discardSelf);
-  if (fx.discardOppHand && opp.hand.length) opp.hand.splice(Math.floor(Math.random() * opp.hand.length), 1);
-  if (fx.draw) { for (let i = 0; i < fx.draw; i++) if (me.deck.length) me.hand.push(me.deck.shift()); }
-  if (fx.benchDmg) {
-    opp.bench.forEach((bm, bi) => {
-      if (!bm) return;
-      bm.hp = Math.max(0, bm.hp - fx.benchDmg);
-      const bel = document.querySelector(`[data-slot="${side === 'player' ? 'opp' : 'player'}-bench"][data-idx="${bi}"]`);
-      if (bel) VFX.floatText(bel, `-${fx.benchDmg}`, 'dmg');
-    });
-  }
+    if (defMon.status.immune) {
+      dmg = 0;
+      addBattleLog(`${defMon.card.name} est invulnérable et bloque ${atk.name} !`);
+    } else {
+      defMon.hp = Math.max(0, defMon.hp - dmg);
+      defMon.status.tookHitLast = dmg > 0;
+      const weakTxt = defMon.card.weakness === atkMon.card.type ? ' (Faiblesse ×2 !)' : '';
+      addBattleLog(`${atkMon.card.name} utilise ${atk.name} : ${dmg} dégâts${weakTxt} !`);
+    }
 
-  renderArena();
-  await wait(620);
-  await checkKO(side === 'player' ? 'opp' : 'player');
-  await checkKO(side);
-  b.busy = false;
-  if (!b.over) endTurn(side);
+    if (toEl && dmg > 0) {
+      toEl.classList.add('slot-hit');
+      setTimeout(() => toEl.classList.remove('slot-hit'), 350);
+      VFX.floatText(toEl, `-${dmg}`, 'dmg');
+    } else if (toEl && dmg === 0) {
+      VFX.floatText(toEl, 'BLOQUÉ', 'info');
+    }
+
+    if (fx.poison) defMon.status.poison = true;
+    if (fx.burn) defMon.status.burned = true;
+    if (fx.selfPoison) atkMon.status.poison = true;
+    if (fx.allPoison) {
+      [me.active, ...me.bench, opp.active, ...opp.bench].filter(Boolean).forEach(m => { m.status.poison = true; });
+    }
+    if (fx.confuse) defMon.status.confused = true;
+    if (fx.selfConfuse) atkMon.status.confused = true;
+    if (fx.sleepOpp) defMon.status.asleep = true;
+    if (fx.paralyze) defMon.status.paralyzed = true;
+    if (fx.lock) defMon.status.locked = true;
+    if (fx.anchor) atkMon.status.anchor = true;
+    if (fx.selfSleep) atkMon.status.asleep = true;
+    if (fx.immune) atkMon.status.immune = true;
+    if (fx.shield) atkMon.status.shield = Math.max(atkMon.status.shield, fx.shield);
+    if (fx.buffNext) atkMon.status.buff += fx.buffNext;
+    if (fx.heal) { atkMon.hp = Math.min(atkMon.maxHp, atkMon.hp + fx.heal); VFX.floatText(fromEl, `+${fx.heal}`, 'heal'); }
+    if (fx.fullHeal) { atkMon.hp = atkMon.maxHp; VFX.floatText(fromEl, 'SOIN MAX', 'heal'); }
+    if (fx.recoil) { atkMon.hp = Math.max(0, atkMon.hp - fx.recoil); VFX.floatText(fromEl, `-${fx.recoil}`, 'dmg'); }
+    if (fx.discardSelf) atkMon.energies.splice(0, fx.discardSelf);
+    if (fx.discardOppHand && opp.hand.length) opp.hand.splice(Math.floor(Math.random() * opp.hand.length), 1);
+    if (fx.draw) { for (let i = 0; i < fx.draw; i++) if (me.deck.length && me.hand.length < 8) me.hand.push(me.deck.shift()); }
+    if (fx.benchDmg) {
+      opp.bench.forEach((bm, bi) => {
+        if (!bm) return;
+        bm.hp = Math.max(0, bm.hp - fx.benchDmg);
+        const bel = document.querySelector(`[data-slot="${side === 'player' ? 'opp' : 'player'}-bench"][data-idx="${bi}"]`);
+        if (bel) VFX.floatText(bel, `-${fx.benchDmg}`, 'dmg');
+      });
+    }
+    if (fx.snipeBench) {
+      const targetBi = opp.bench.findIndex(Boolean);
+      if (targetBi >= 0) {
+        opp.bench[targetBi].hp = Math.max(0, opp.bench[targetBi].hp - fx.snipeBench);
+        const bel = document.querySelector(`[data-slot="${side === 'player' ? 'opp' : 'player'}-bench"][data-idx="${targetBi}"]`);
+        if (bel) VFX.floatText(bel, `-${fx.snipeBench}`, 'dmg');
+      }
+    }
+    if (fx.forceSwitchOpp && defMon.hp > 0 && !defMon.status.anchor) {
+      const bi = opp.bench.findIndex(Boolean);
+      if (bi >= 0) {
+        const tmp = opp.active; opp.active = opp.bench[bi]; opp.bench[bi] = tmp;
+        addBattleLog(`${tmp.card.name} est renvoyé sur le Banc par la force de l'impact !`);
+      }
+    }
+
+    renderArena();
+    await wait(580);
+    await checkKO(side === 'player' ? 'opp' : 'player', side);
+    if (!b.over) await checkKO(side, side);
+    if (!b.over && !b.choosingReplacement) endTurn(side);
+  } finally {
+    if (BATTLE) BATTLE.busy = false;
+  }
 }
 
-async function checkKO(victimSide) {
+async function checkKO(victimSide, activeTurnSide) {
   const b = BATTLE; if (!b || b.over) return;
   const victim = b[victimSide];
   const killer = b[victimSide === 'player' ? 'opp' : 'player'];
 
-  // Bench KOs first
   victim.bench.forEach((m, i) => {
     if (m && m.hp <= 0) {
-      killer.pts += m.card.stage === 2 ? 2 : 1;
+      const pts = m.card.stage === 2 ? 2 : 1;
+      killer.pts += pts;
+      addBattleLog(`${m.card.name} (Banc) est K.O. ! (+${pts} pt${pts > 1 ? 's' : ''})`, 'ko');
       victim.bench[i] = null;
       AUDIO.ko();
     }
@@ -3335,16 +3981,26 @@ async function checkKO(victimSide) {
   if (victim.active && victim.active.hp <= 0) {
     const pts = victim.active.card.stage === 2 ? 2 : 1;
     killer.pts += pts;
-    b.log = `${victim.active.card.name} est K.O. ! (+${pts} pt${pts > 1 ? 's' : ''})`;
+    addBattleLog(`${victim.active.card.name} est K.O. ! (+${pts} pt${pts > 1 ? 's' : ''})`, 'ko');
     AUDIO.ko(); VFX.shake('lg');
     victim.active = null;
-    const nextI = victim.bench.findIndex(Boolean);
-    if (nextI >= 0) {
+
+    const benchIndices = victim.bench.map((m, i) => m ? i : -1).filter(i => i >= 0);
+    if (killer.pts >= 3 || benchIndices.length === 0) {
+      // Match ends immediately below
+    } else if (victimSide === 'player' && benchIndices.length >= 2) {
+      b.choosingReplacement = true;
+      b.pendingNextTurnSide = activeTurnSide;
+      renderArena();
+      return;
+    } else {
+      const nextI = benchIndices[0];
       victim.active = victim.bench[nextI];
       victim.bench[nextI] = null;
+      addBattleLog(`${victim.active.card.name} prend le relais en Actif.`);
     }
     renderArena();
-    await wait(450);
+    await wait(420);
   }
 
   if (killer.pts >= 3 || !victim.active) {
@@ -3367,33 +4023,63 @@ async function checkKO(victimSide) {
   }
 }
 
+function startTurnCleanup(side) {
+  const b = BATTLE; if (!b) return;
+  const actor = b[side];
+  [actor.active, ...actor.bench].filter(Boolean).forEach(m => {
+    m.status.shield = 0;
+    m.status.immune = false;
+    m.status.anchor = false;
+  });
+}
+
 async function endTurn(side) {
-  const b = BATTLE; if (!b || b.over) return;
+  const b = BATTLE; if (!b || b.over || b.choosingReplacement) return;
   const me = b[side];
 
-  // Between-turn poison & status ticks
   if (me.active) {
     if (me.active.status.poison) {
       me.active.hp = Math.max(0, me.active.hp - 10);
       const el = document.querySelector(`[data-slot="${side}-active"]`);
       VFX.floatText(el, '-10 PSN', 'dmg');
-      await checkKO(side);
-      if (b.over) return;
+      addBattleLog(`Poison : ${me.active.card.name} perd 10 PV.`);
+      await checkKO(side, side);
+      if (b.over || b.choosingReplacement) return;
     }
-    if (me.active && me.active.status.asleep && Math.random() < 0.5) {
-      me.active.status.asleep = false;
+    if (me.active && me.active.status.burned) {
+      me.active.hp = Math.max(0, me.active.hp - 20);
+      const el = document.querySelector(`[data-slot="${side}-active"]`);
+      VFX.floatText(el, '-20 BRÛL', 'dmg');
+      const cured = side === 'player'
+        ? await flipCoin3D(`Brûlure — ${me.active.card.name} (Face = guéri)`)
+        : Math.random() < 0.5;
+      if (!BATTLE || b.over) return;
+      if (cured) {
+        me.active.status.burned = false;
+        addBattleLog(`${me.active.card.name} guérit de sa Brûlure !`);
+      } else {
+        addBattleLog(`Brûlure : ${me.active.card.name} perd 20 PV.`);
+      }
+      await checkKO(side, side);
+      if (b.over || b.choosingReplacement) return;
+    }
+    if (me.active && me.active.status.asleep) {
+      if (Math.random() < 0.5) {
+        me.active.status.asleep = false;
+        addBattleLog(`${me.active.card.name} se réveille !`);
+      }
     }
     if (me.active) {
       me.active.status.paralyzed = false;
       me.active.status.locked = false;
-      me.active.status.immune = false;
-      me.active.status.shield = 0;
     }
   }
 
+  b.isFirstTurnOfMatch = false;
   const next = side === 'player' ? 'opp' : 'player';
   b.who = next;
-  if (next === 'player') b.turn += 1;
+  if (next === b.firstSide) b.turn += 1;
+
   b.energyAttached = false;
   b.selectingEnergyTarget = false;
   b.selectedHandIdx = null;
@@ -3403,9 +4089,10 @@ async function endTurn(side) {
   b.freeRetreatTurn = false;
   b.tourneeBonus = 0;
 
-  // Draw 1 card + roll next energy
+  startTurnCleanup(next);
+
   const actor = b[next];
-  if (actor.deck.length && actor.hand.length < 7) actor.hand.push(actor.deck.shift());
+  if (actor.deck.length && actor.hand.length < 8) actor.hand.push(actor.deck.shift());
   actor.nextEnergy = actor.energyTypes[Math.floor(Math.random() * actor.energyTypes.length)];
   renderArena();
 
@@ -3415,74 +4102,86 @@ async function endTurn(side) {
 async function runAITurn() {
   const b = BATTLE; if (!b || b.over) return;
   b.busy = true;
-  await wait(550);
-  const ai = b.opp;
+  try {
+    await wait(520);
+    if (!BATTLE || b.over) return;
+    const ai = b.opp;
+    const isT1Locked = b.isFirstTurnOfMatch && b.firstSide === 'opp';
 
-  // 1. Place Base on bench if free
-  for (let i = ai.hand.length - 1; i >= 0; i--) {
-    const c = findCard(ai.hand[i]);
-    if (c && c.stage === 0) {
-      const bi = ai.bench.findIndex(s => !s);
-      if (bi >= 0) { ai.bench[bi] = makeMon(ai.hand.splice(i, 1)[0]); }
+    for (let i = ai.hand.length - 1; i >= 0; i--) {
+      const c = findCard(ai.hand[i]);
+      if (c && !c.kind && c.stage === 0) {
+        const bi = ai.bench.findIndex(s => !s);
+        if (bi >= 0) {
+          ai.bench[bi] = makeMon(ai.hand.splice(i, 1)[0]);
+          addBattleLog(`${ai.name} pose ${c.name} sur son Banc.`);
+        }
+      }
     }
-  }
 
-  // 2. Evolve Active or Bench if possible
-  for (let i = ai.hand.length - 1; i >= 0; i--) {
-    const c = findCard(ai.hand[i]);
-    if (!c || c.stage === 0 || c.kind) continue;
-    const targets = [ai.active, ...ai.bench].filter(Boolean);
-    const t = targets.find(m => m.cardId === c.evolvesFrom && m.playedTurn < b.turn);
-    if (t) {
-      ai.hand.splice(i, 1);
-      const dmg = t.maxHp - t.hp;
-      t.cardId = c.id; t.card = c; t.maxHp = c.hp; t.hp = Math.max(10, c.hp - dmg); t.prevHp = t.hp;
-      t.playedTurn = b.turn;
-      b.log = `L'adversaire fait évoluer en ${c.name} !`;
-      VFX.evolveFX(document.querySelector('[data-slot="opp-active"]'));
-      renderArena();
-      await wait(450);
+    if (b.turn > 1) {
+      for (let i = ai.hand.length - 1; i >= 0; i--) {
+        const c = findCard(ai.hand[i]);
+        if (!c || c.kind || c.stage === 0) continue;
+        const targets = [ai.active, ...ai.bench].filter(Boolean);
+        const t = targets.find(m => m.cardId === c.evolvesFrom && m.playedTurn < b.turn);
+        if (t) {
+          ai.hand.splice(i, 1);
+          const dmg = t.maxHp - t.hp;
+          t.cardId = c.id; t.card = c; t.maxHp = c.hp; t.hp = Math.max(10, c.hp - dmg); t.prevHp = t.hp;
+          t.playedTurn = b.turn;
+          t.status.poison = false; t.status.burned = false; t.status.confused = false;
+          t.status.asleep = false; t.status.paralyzed = false;
+          addBattleLog(`${ai.name} fait évoluer en ${c.name} !`, 'evo');
+          VFX.evolveFX(document.querySelector('[data-slot="opp-active"]'));
+          renderArena();
+          await wait(420);
+        }
+      }
     }
-  }
 
-  // 3. Play 1 Trainer/Stadium if useful
-  const trIdx = ai.hand.findIndex(id => {
-    const c = findCard(id);
-    if (!c || !c.kind) return false;
-    if (c.effect === 'heal30' || c.effect === 'cleanse20') return ai.active && ai.active.hp <= ai.active.maxHp - 20;
-    return c.kind === 'stadium' || c.effect === 'draw2' || c.effect === 'boostEnergy';
-  });
-  if (trIdx >= 0) {
-    playTrainerCard('opp', trIdx);
-    await wait(450);
-  }
-
-  // 4. Attach Energy to Active
-  if (ai.active) {
-    ai.active.energies.push(ai.nextEnergy);
-    AUDIO.attach();
-    renderArena();
-    await wait(400);
-  }
-
-  // 5. Attack with strongest affordable move
-  b.busy = false;
-  if (ai.active && !ai.active.status.asleep && !ai.active.status.paralyzed) {
-    let best = -1, bestDmg = -1;
-    ai.active.card.attacks.forEach((a, idx) => {
-      if (canPayCost(ai.active, a.cost) && a.dmg >= bestDmg) { best = idx; bestDmg = a.dmg; }
+    const trIdx = ai.hand.findIndex(id => {
+      const c = findCard(id);
+      if (!c || !c.kind) return false;
+      if (c.effect === 'heal30' || c.effect === 'cleanse20') return ai.active && ai.active.hp <= ai.active.maxHp - 20;
+      if (c.kind === 'stadium') return !b.stadium || b.stadium.id !== c.id;
+      return c.effect === 'draw2' || (!isT1Locked && c.effect === 'boostEnergy');
     });
-    if (best >= 0) { await executeAttack('opp', best); return; }
+    if (trIdx >= 0) {
+      playTrainerCard('opp', trIdx);
+      await wait(420);
+    }
+
+    if (!isT1Locked && ai.active) {
+      ai.active.energies.push(ai.nextEnergy);
+      addBattleLog(`${ai.name} attache 1 Énergie ${(TYPES[ai.nextEnergy]||TYPES.normal).label} à ${ai.active.card.name}.`);
+      AUDIO.attach();
+      renderArena();
+      await wait(380);
+    }
+
+    b.busy = false;
+    if (!isT1Locked && ai.active && !ai.active.status.asleep && !ai.active.status.paralyzed) {
+      let best = -1, bestScore = -1;
+      ai.active.card.attacks.forEach((a, idx) => {
+        if (!canPayCost(ai.active, a.cost)) return;
+        const proj = computeAttackPreview(ai.active, b.player.active, a, 'opp');
+        if (proj.final >= bestScore) { best = idx; bestScore = proj.final; }
+      });
+      if (best >= 0) { await executeAttack('opp', best); return; }
+    }
+    addBattleLog(`${ai.name} termine son tour.`);
+    renderArena();
+    await wait(380);
+    endTurn('opp');
+  } finally {
+    if (BATTLE && BATTLE.who === 'opp') BATTLE.busy = false;
   }
-  b.log = `${ai.name} passe son tour.`;
-  renderArena();
-  await wait(450);
-  endTurn('opp');
 }
 
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-/* ----- DECK BUILDER (12 cartes) ----- */
+/* ----- DECK BUILDER (12 cartes + validation stricte des évolutions) ----- */
 let draftDeck = [];
 function openDeckBuilder() {
   draftDeck = [...(STATE.customDeck || [])];
@@ -3494,14 +4193,22 @@ function renderDeckBuilder() {
   const cards = allCards();
   const counts = {};
   draftDeck.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+  const check = validateDeckList(draftDeck);
+
+  const banner = check.ok
+    ? `<div class="db-validation ok">Deck valide (12/12, lignées d'évolution complètes).</div>`
+    : `<div class="db-validation">${check.errors.slice(0, 3).map(e => `• ${esc(e)}`).join('<br>')}</div>`;
 
   document.getElementById('db-content').innerHTML = `
+    ${banner}
     <div class="db-grid">
       ${cards.map(c => {
         const n = counts[c.id] || 0;
-        return `<div class="db-item ${n ? 'picked' : ''}" data-db-id="${c.id}" title="${esc(c.name)}">
+        const badEvo = check.invalidIds.has(c.id);
+        return `<div class="db-item ${n ? 'picked' : ''} ${badEvo ? 'invalid-evo' : ''}" data-db-id="${c.id}" title="${esc(c.name)}">
           <img src="${getCardImage(c)}" alt="${esc(c.name)}" loading="lazy">
           ${n ? `<span class="db-count">${n}</span>` : ''}
+          ${badEvo ? `<span class="db-evo-tag">Pré-évo !</span>` : ''}
         </div>`;
       }).join('')}
     </div>`;
@@ -3692,9 +4399,8 @@ async function boot() {
   // Deck builder buttons
   document.getElementById('db-clear').onclick = () => { draftDeck = []; renderDeckBuilder(); };
   document.getElementById('db-save').onclick = () => {
-    if (draftDeck.length !== 12) { toast('Il faut exactement 12 cartes.'); return; }
-    const bases = draftDeck.filter(id => findCard(id)?.stage === 0).length;
-    if (bases < 2) { toast('Ajoute au moins 2 PokéPotes de Base.'); return; }
+    const v = validateDeckList(draftDeck);
+    if (!v.ok) { toast(v.errors[0]); renderDeckBuilder(); return; }
     STATE.customDeck = [...draftDeck];
     STATE.selectedDeck = 'custom';
     saveState(); closeModal('deck-modal');

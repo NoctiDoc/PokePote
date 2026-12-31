@@ -1,5 +1,5 @@
-/* PokéPote Service Worker — cache offline PWA */
-const CACHE_NAME = 'pokepote-v3-01';
+/* PokéPote Service Worker — cache offline PWA (v4 Phase 1 — 44 cartes) */
+const CACHE_NAME = 'pokepote-v4-p1';
 const ASSETS = [
   "./",
   "./index.html",
@@ -28,6 +28,26 @@ const ASSETS = [
   "./cards/22-flageobeuf.webp",
   "./cards/23-daubuff.webp",
   "./cards/24-uptembeuf.webp",
+  "./cards/25-jeregourdin.webp",
+  "./cards/26-jereconda.webp",
+  "./cards/27-jerecolosse.webp",
+  "./cards/28-chloedrame.webp",
+  "./cards/29-dramachloe.webp",
+  "./cards/30-apocachloe.webp",
+  "./cards/31-alexcasque.webp",
+  "./cards/32-casquexandre.webp",
+  "./cards/33-alexcasko.webp",
+  "./cards/34-axelmode.webp",
+  "./cards/35-axeltempo.webp",
+  "./cards/36-uptempaxelle.webp",
+  "./cards/s07-odonnells.webp",
+  "./cards/s08-le32.webp",
+  "./cards/t01-doliprane.webp",
+  "./cards/t02-kebab.webp",
+  "./cards/t03-uber.webp",
+  "./cards/t04-tournee.webp",
+  "./cards/t05-videur.webp",
+  "./cards/t06-after.webp",
   "./icons/apple-touch-icon.png",
   "./icons/emblem.webp",
   "./icons/favicon-32.png",
@@ -43,9 +63,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
 
