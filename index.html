@@ -1375,6 +1375,403 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
   background: var(--bg-surface); border: 1px dashed var(--border-mid);
   color: var(--text-dim); font-size: 13px; line-height: 1.5;
 }
+
+
+/* ===== PHASE 5: IPHONE PWA FIXES, 3D MILLED COIN, PLAYMAT & GESTURES ===== */
+html, body {
+  height: 100%;
+  height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+}
+#app { height: 100%; height: 100dvh; }
+
+/* Fix #1: Dynamic Island safe-area topbar height */
+.topbar {
+  height: calc(var(--top-h) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 14px 0;
+}
+
+/* Fix #2: Prevent Safari iOS auto-zoom on form inputs (<16px triggers zoom) */
+.search-input,
+.field input,
+.field select,
+.field textarea {
+  font-size: 16px !important;
+}
+
+/* Fix #3: Apple HIG >= 44px touch targets & readable battle typography */
+.icon-btn {
+  min-width: 40px; min-height: 40px;
+}
+@media (max-width: 959px) {
+  .icon-btn { min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
+  .btn-sm { min-height: 40px; }
+  .tactical-bar .btn { min-height: 44px; font-size: 13px; }
+  .ez-orb { width: 44px; height: 44px; }
+  .ez-orb svg { width: 26px; height: 26px; }
+}
+.hp-bar-wrap { height: 14px; bottom: -16px; border-radius: 6px; }
+.hp-txt { font-size: 10px; letter-spacing: 0.02em; }
+.status-chip { font-size: 8.5px; padding: 1.5px 5px; }
+.hand-card-stage { font-size: 8.5px; }
+
+/* Fix #4: GPU optimization during active animations on iPhone */
+body.perf-animating .topbar,
+body.perf-animating .bottom-nav,
+body.perf-animating .modal,
+body.perf-animating #cine-banner {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Fix #5: Mobile Fullscreen Duel Mode (+126px vertical space on iPhone) */
+@media (max-width: 959px) {
+  body.duel-fullscreen .topbar,
+  body.duel-fullscreen .bottom-nav {
+    display: none !important;
+  }
+  body.duel-fullscreen #view-battle.in-duel {
+    padding: calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom));
+    overflow: hidden;
+    height: 100dvh;
+  }
+  body.duel-fullscreen .arena {
+    height: 100%;
+    min-height: 0;
+    gap: 5px;
+  }
+  body.duel-fullscreen .arena-board-col {
+    flex: 1; min-height: 0; gap: 4px;
+  }
+  body.duel-fullscreen .arena-mat {
+    flex: 1; min-height: 0;
+    padding: 6px 6px 10px;
+    gap: 4px;
+  }
+  body.duel-fullscreen .slot-active { width: clamp(74px, 21vw, 94px); }
+  body.duel-fullscreen .slot-bench { width: clamp(46px, 13.5vw, 58px); }
+  body.duel-fullscreen .hand-bar {
+    min-height: 76px; max-height: 90px; padding: 6px 6px 2px;
+  }
+  body.duel-fullscreen .hand-card { width: clamp(50px, 14vw, 60px); }
+  body.duel-fullscreen .arena-side-col {
+    gap: 5px; padding: 0; background: none; border: 0;
+  }
+  body.duel-fullscreen .arena-top-strip { display: none; }
+  body.duel-fullscreen .battle-log-list { display: none; }
+  body.duel-fullscreen .atk-btn { padding: 7px 9px; gap: 2px; }
+  body.duel-fullscreen .atk-eff {
+    display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+  }
+}
+
+.duel-mobile-bar { display: none; }
+@media (max-width: 959px) {
+  body.duel-fullscreen .duel-mobile-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 4px 6px; border-radius: 11px; flex-shrink: 0;
+    background: rgba(11, 17, 32, 0.92); border: 1px solid var(--border-subtle);
+  }
+}
+.duel-m-btn {
+  min-width: 38px; min-height: 36px; padding: 0 9px; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+  font-size: 11px; font-weight: 800; color: var(--text);
+}
+.duel-m-btn svg { width: 15px; height: 15px; }
+.duel-m-btn.danger { border-color: rgba(224,83,83,0.45); color: #ff9c9c; }
+.duel-m-phase {
+  flex: 1; min-width: 0; text-align: center;
+  font-size: 11px; font-weight: 800; color: var(--gold-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+#landscape-guard { display: none; }
+@media (max-height: 460px) and (orientation: landscape) {
+  body.duel-fullscreen #landscape-guard {
+    position: fixed; inset: 0; z-index: 190;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: rgba(7, 11, 20, 0.96); text-align: center; padding: 20px;
+  }
+}
+
+/* Fix #6: Hand Bar Fan Layout */
+.hand-bar {
+  display: flex; align-items: flex-end; justify-content: safe center;
+  gap: 6px; padding: 8px 10px 4px; overflow-x: auto; min-height: 98px;
+  scrollbar-width: none; touch-action: pan-x;
+}
+.hand-bar::-webkit-scrollbar { display: none; }
+.hand-bar.fan-compact { gap: 0; }
+.hand-bar.fan-compact .hand-card + .hand-card { margin-left: -12px; }
+.hand-bar.fan-compact .hand-card.selected { margin-left: 4px; margin-right: 12px; }
+
+/* ===== NEOPRENE PLAYMAT + STADIUM AMBIANCE ===== */
+.arena-mat {
+  background-color: #0b1322;
+  background-image:
+    radial-gradient(rgba(255,255,255,0.032) 1px, transparent 1px),
+    radial-gradient(ellipse 85% 42% at 50% 50%, rgba(229,184,75,0.08), transparent 68%),
+    linear-gradient(180deg, #111c32 0%, #09101e 50%, #121e36 100%);
+  background-size: 8px 8px, 100% 100%, 100% 100%;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 0 42px rgba(0,0,0,0.55);
+  transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
+}
+.arena-mat.mat-odonnells {
+  border-color: rgba(82, 196, 107, 0.42);
+  background-image:
+    radial-gradient(rgba(250,226,156,0.04) 1px, transparent 1px),
+    radial-gradient(ellipse 88% 48% at 50% 50%, rgba(45, 138, 78, 0.22), transparent 70%),
+    linear-gradient(180deg, #10251c 0%, #081510 50%, #1a2417 100%);
+  box-shadow: inset 0 0 48px rgba(34, 118, 68, 0.28);
+}
+.arena-mat.mat-le32 {
+  border-color: rgba(192, 132, 252, 0.48);
+  background-image:
+    radial-gradient(rgba(242,201,76,0.045) 1px, transparent 1px),
+    radial-gradient(ellipse 88% 48% at 50% 50%, rgba(139, 92, 246, 0.24), transparent 70%),
+    linear-gradient(180deg, #1d1233 0%, #0b0818 50%, #261430 100%);
+  box-shadow: inset 0 0 48px rgba(139, 92, 246, 0.26);
+}
+.slot-active:not(.slot-filled)::after,
+.slot-bench:not(.slot-filled)::after {
+  content: attr(data-zone-lbl);
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(229, 184, 75, 0.28); pointer-events: none;
+}
+
+/* ===== 3D DECK STACK & CLICKABLE DISCARD PILE ===== */
+.piles-col {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  min-width: 58px;
+}
+.deck-stack-3d {
+  position: relative; width: 42px; aspect-ratio: var(--card-ratio);
+  border-radius: 5px;
+  box-shadow: 0 2px 0 #1f2b44, 0 4px 0 #0e1526, 0 6px 14px rgba(0,0,0,0.65);
+  border: 1px solid var(--border-gold);
+  overflow: hidden; background: #10192e;
+}
+.deck-stack-3d.thin { box-shadow: 0 1px 0 #1f2b44, 0 4px 10px rgba(0,0,0,0.55); }
+.deck-stack-3d.empty { opacity: 0.35; box-shadow: none; border-style: dashed; }
+.deck-stack-3d svg { width: 100%; height: 100%; display: block; }
+.pile-count-pill {
+  position: absolute; bottom: 2px; right: 2px;
+  padding: 1px 4px; border-radius: 4px;
+  background: rgba(7,11,20,0.9); border: 1px solid var(--border-mid);
+  font-size: 9px; font-weight: 900; color: var(--gold-1); font-variant-numeric: tabular-nums;
+}
+.discard-pile-btn {
+  position: relative; width: 42px; aspect-ratio: var(--card-ratio);
+  border-radius: 5px; overflow: hidden;
+  border: 1px dashed rgba(255,255,255,0.22);
+  background: rgba(7,11,20,0.55);
+  transition: transform 0.14s, border-color 0.2s;
+}
+.discard-pile-btn.has-cards {
+  border-style: solid; border-color: rgba(229,184,75,0.45);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+}
+.discard-pile-btn:active { transform: scale(0.94); }
+.discard-pile-btn img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.88; }
+.discard-empty-lbl {
+  font-size: 7.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-mute); display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+}
+
+.card-back-svg { width: 100%; height: 100%; display: block; }
+.flip-back { padding: 0; }
+.flip-back .card-back-svg { width: 100%; height: 100%; border-radius: inherit; }
+
+.pack-flap::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,0.28) 0 3px, rgba(255,255,255,0.24) 3px 6px);
+}
+.pack-body::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 6px);
+}
+
+/* ===== VRAIE PIÈCE 3D MÉTALLIQUE À TRANCHE CRANTÉE ===== */
+#coin-modal .coin-stage {
+  perspective: 950px;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 24px 20px; width: 100%; max-width: 360px;
+  touch-action: none;
+}
+.coin-arena-3d {
+  position: relative; width: 146px; height: 166px;
+  display: flex; align-items: center; justify-content: center;
+  perspective: 900px;
+}
+.coin-shadow {
+  position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+  width: 92px; height: 18px; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 72%);
+  filter: blur(4px);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.coin-shadow.jumping {
+  animation: coinShadowJump 1.25s cubic-bezier(.22,.82,.26,1.08) forwards;
+}
+@keyframes coinShadowJump {
+  0%   { transform: translateX(-50%) scale(1); opacity: 0.85; }
+  42%  { transform: translateX(-50%) scale(0.45); opacity: 0.3; }
+  78%  { transform: translateX(-50%) scale(1.06); opacity: 0.9; }
+  88%  { transform: translateX(-50%) scale(0.88); opacity: 0.7; }
+  100% { transform: translateX(-50%) scale(1); opacity: 0.88; }
+}
+.coin-3d {
+  width: 118px; height: 118px; position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(16deg) rotateY(-10deg);
+  cursor: grab;
+}
+.coin-3d.ready-float {
+  animation: coinReadyFloat 1.5s ease-in-out infinite alternate;
+}
+@keyframes coinReadyFloat {
+  from { transform: translateY(0) rotateX(18deg) rotateY(-12deg); }
+  to   { transform: translateY(-7px) rotateX(24deg) rotateY(12deg); }
+}
+.coin-3d.spin-heads { animation: realCoinHeads 1.25s cubic-bezier(.2,.84,.26,1.06) forwards; }
+.coin-3d.spin-tails { animation: realCoinTails 1.25s cubic-bezier(.2,.84,.26,1.06) forwards; }
+@keyframes realCoinHeads {
+  0%   { transform: translateY(0) rotateX(14deg) rotateY(0deg) scale(1); }
+  38%  { transform: translateY(-88px) rotateX(960deg) rotateY(18deg) scale(1.16); }
+  76%  { transform: translateY(6px) rotateX(1780deg) rotateY(-6deg) scale(0.98); }
+  88%  { transform: translateY(-14px) rotateX(1816deg) rotateY(4deg) scale(1.03); }
+  100% { transform: translateY(0) rotateX(1800deg) rotateY(0deg) scale(1); }
+}
+@keyframes realCoinTails {
+  0%   { transform: translateY(0) rotateX(14deg) rotateY(0deg) scale(1); }
+  38%  { transform: translateY(-88px) rotateX(1050deg) rotateY(-18deg) scale(1.16); }
+  76%  { transform: translateY(6px) rotateX(1960deg) rotateY(6deg) scale(0.98); }
+  88%  { transform: translateY(-14px) rotateX(1996deg) rotateY(-4deg) scale(1.03); }
+  100% { transform: translateY(0) rotateX(1980deg) rotateY(0deg) scale(1); }
+}
+.coin-slice {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: var(--coin-edge, conic-gradient(from 0deg, #9a6c16, #f7df8d, #7a500c, #fae8a8, #8c5e12, #f2cc63, #9a6c16));
+  border: 1px solid rgba(0,0,0,0.28);
+  pointer-events: none;
+}
+.coin-face {
+  position: absolute; inset: 0; border-radius: 50%;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; border: 0; padding: 0;
+  box-shadow: inset 0 0 14px rgba(0,0,0,0.38);
+}
+.coin-front { transform: translateZ(5.5px); }
+.coin-back  { transform: rotateX(180deg) translateZ(5.5px); }
+.coin-face svg { width: 100%; height: 100%; display: block; }
+.coin-flick-hint {
+  font-size: 12px; font-weight: 700; color: var(--gold-1);
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(229,184,75,0.14); border: 1px solid var(--border-mid);
+  animation: handlePulse 1.4s ease-in-out infinite;
+}
+.coin-flick-hint.hidden { opacity: 0; pointer-events: none; animation: none; }
+
+.coin-skin-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+}
+@media (min-width: 520px) { .coin-skin-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.coin-skin-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 8px; border-radius: 12px; text-align: center;
+  background: var(--bg-void); border: 1px solid var(--border-subtle);
+  transition: border-color 0.2s, background 0.2s, transform 0.14s;
+}
+.coin-skin-card.active {
+  border-color: var(--gold-2);
+  background: linear-gradient(155deg, rgba(229,184,75,0.16), var(--bg-void));
+}
+.coin-skin-card.locked { opacity: 0.48; }
+.coin-skin-preview { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; box-shadow: 0 6px 16px rgba(0,0,0,0.55); }
+.coin-skin-preview svg { width: 100%; height: 100%; display: block; }
+.coin-skin-name { font-size: 11px; font-weight: 800; color: var(--text); }
+.coin-skin-req { font-size: 9.5px; color: var(--text-dim); }
+
+/* ===== BOTTOM-SHEET MODALS ON MOBILE ===== */
+.sheet-handle {
+  display: none; width: 42px; height: 4px; border-radius: 999px;
+  background: rgba(255,255,255,0.26); margin: -4px auto 12px;
+}
+@media (max-width: 760px) {
+  .modal.sheet-modal { align-items: flex-end; padding: 0; }
+  .modal.sheet-modal .modal-box {
+    max-width: 100% !important; width: 100%;
+    border-radius: 22px 22px 0 0; border-bottom: 0;
+    padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+    max-height: 88dvh;
+    transform: translateY(28px);
+    transition: transform 0.26s cubic-bezier(.16,.9,.28,1.04);
+  }
+  .modal.sheet-modal.open .modal-box { transform: translateY(0); }
+  .modal.sheet-modal .sheet-handle { display: block; }
+}
+
+/* ===== DRAG & DROP GHOST + LONG-PRESS QUICK ZOOM ===== */
+#drag-ghost {
+  position: fixed; z-index: 160; pointer-events: none;
+  width: 74px; aspect-ratio: var(--card-ratio);
+  border-radius: 9px; overflow: hidden;
+  border: 2px solid var(--gold-1);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.78), 0 0 20px rgba(229,184,75,0.55);
+  transform: translate(-50%, -62%) scale(1.08) rotate(-3deg);
+  display: none;
+}
+#drag-ghost.energy-ghost {
+  width: 48px; height: 48px; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(250,226,156,0.35), rgba(7,11,20,0.85));
+  display: flex; align-items: center; justify-content: center;
+  transform: translate(-50%, -60%) scale(1.15);
+}
+#drag-ghost img, #drag-ghost svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.drop-hover {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 3px #fae29c, 0 0 28px rgba(250,226,156,0.9) !important;
+  transform: scale(1.08) !important;
+}
+
+#quick-zoom {
+  position: fixed; inset: 0; z-index: 170; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 20px; background: rgba(5, 8, 15, 0.82);
+  opacity: 0; transition: opacity 0.14s ease;
+}
+#quick-zoom.open { opacity: 1; }
+.qz-card {
+  width: min(74vw, 270px); aspect-ratio: var(--card-ratio);
+  border-radius: 14px; overflow: hidden;
+  border: 2px solid var(--gold-2);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.85);
+}
+.qz-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qz-info {
+  width: min(88vw, 320px); padding: 10px 12px; border-radius: 12px;
+  background: rgba(12, 18, 32, 0.96); border: 1px solid var(--border-mid);
+  font-size: 11.5px; line-height: 1.38; color: var(--text);
+}
+.qz-title { font-size: 14px; font-weight: 900; color: var(--gold-1); margin-bottom: 4px; display: flex; justify-content: space-between; }
+.qz-sub { color: var(--text-dim); font-size: 11px; }
+
+.discard-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px;
+  margin-top: 8px;
+}
+.discard-grid img {
+  width: 100%; aspect-ratio: var(--card-ratio); border-radius: 7px; object-fit: cover;
+  border: 1px solid rgba(255,255,255,0.18); cursor: pointer;
+}
 </style>
 </head>
 <body>
@@ -1537,6 +1934,15 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
         </div>
 
         <div class="panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+            <h3 style="margin:0">Pièce 3D Collector</h3>
+            <button class="btn btn-ghost btn-sm" id="btn-test-coin" type="button">Tester le lancer</button>
+          </div>
+          <p class="sec-sub" style="margin-bottom:10px">Choisis ta pièce métallique gravée pour les lancers en combat.</p>
+          <div class="coin-skin-grid" id="coin-skin-grid"></div>
+        </div>
+
+        <div class="panel">
           <h3>Sauvegarde &amp; Profil</h3>
           <p class="sec-sub" id="stats-summary" style="margin-bottom:10px"></p>
           <div class="row-actions">
@@ -1577,9 +1983,10 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
   </nav>
 </div>
 
-<!-- INSPECTOR MODAL -->
-<div class="modal" id="inspector-modal">
-  <div class="modal-box" style="max-width:400px;background:rgba(12,18,32,0.96)">
+<!-- INSPECTOR MODAL (Bottom-Sheet iOS) -->
+<div class="modal sheet-modal" id="inspector-modal">
+  <div class="modal-box" style="max-width:400px;background:rgba(12,18,32,0.98)">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
       <h2 class="modal-title" id="insp-title">Carte</h2>
       <button class="icon-btn" data-close="inspector-modal" aria-label="Fermer" id="insp-close"></button>
@@ -1588,9 +1995,10 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
   </div>
 </div>
 
-<!-- DECK BUILDER MODAL -->
-<div class="modal" id="deck-modal">
+<!-- DECK BUILDER MODAL (Bottom-Sheet iOS) -->
+<div class="modal sheet-modal" id="deck-modal">
   <div class="modal-box">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
       <h2 class="modal-title">Deck personnalisé (<span id="db-count-lbl">0</span>/12)</h2>
       <button class="icon-btn" data-close="deck-modal" aria-label="Fermer" id="db-close"></button>
@@ -1604,21 +2012,73 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
   </div>
 </div>
 
-<!-- COIN MODAL -->
-<div class="modal" id="coin-modal" style="background:rgba(4,7,14,0.72)">
-  <div class="coin-stage">
-    <div class="coin-reason" id="coin-reason">Lancer de pièce</div>
-    <div class="coin-3d" id="coin-el">
-      <div class="coin-face coin-front">FACE</div>
-      <div class="coin-face coin-back">PILE</div>
+<!-- DISCARD PILE MODAL (Bottom-Sheet iOS) -->
+<div class="modal sheet-modal" id="discard-modal">
+  <div class="modal-box">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h2 class="modal-title" id="discard-title">Défausse</h2>
+      <button class="icon-btn" data-close="discard-modal" aria-label="Fermer" id="discard-close"></button>
     </div>
+    <div id="discard-body"></div>
+  </div>
+</div>
+
+<!-- MOBILE LOG DRAWER MODAL (Bottom-Sheet iOS) -->
+<div class="modal sheet-modal" id="log-modal">
+  <div class="modal-box">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h2 class="modal-title">Journal du duel</h2>
+      <button class="icon-btn" data-close="log-modal" aria-label="Fermer" id="log-close"></button>
+    </div>
+    <div class="battle-log-list" id="log-modal-body" style="display:flex;max-height:56dvh;min-height:140px"></div>
+  </div>
+</div>
+
+<!-- CUSTOM CONFIRM MODAL -->
+<div class="modal sheet-modal" id="confirm-modal">
+  <div class="modal-box" style="max-width:380px">
+    <div class="sheet-handle"></div>
+    <h2 class="modal-title" id="cfm-title" style="margin-bottom:6px">Confirmer</h2>
+    <p class="sec-sub" id="cfm-msg" style="margin-bottom:16px;line-height:1.45"></p>
+    <div class="row-actions" style="justify-content:flex-end">
+      <button class="btn btn-ghost btn-sm" id="cfm-cancel">Annuler</button>
+      <button class="btn btn-danger btn-sm" id="cfm-ok">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- REAL 3D MILLED COIN MODAL -->
+<div class="modal" id="coin-modal" style="background:rgba(4,7,14,0.80)">
+  <div class="coin-stage" id="coin-stage">
+    <div class="coin-reason" id="coin-reason">Lancer de pièce</div>
+    <div class="coin-arena-3d">
+      <div class="coin-shadow" id="coin-shadow"></div>
+      <div class="coin-3d" id="coin-el">
+        <div class="coin-slice" style="transform:translateZ(-4.5px)"></div>
+        <div class="coin-slice" style="transform:translateZ(-3.5px)"></div>
+        <div class="coin-slice" style="transform:translateZ(-2.5px)"></div>
+        <div class="coin-slice" style="transform:translateZ(-1.5px)"></div>
+        <div class="coin-slice" style="transform:translateZ(-0.5px)"></div>
+        <div class="coin-slice" style="transform:translateZ(0.5px)"></div>
+        <div class="coin-slice" style="transform:translateZ(1.5px)"></div>
+        <div class="coin-slice" style="transform:translateZ(2.5px)"></div>
+        <div class="coin-slice" style="transform:translateZ(3.5px)"></div>
+        <div class="coin-slice" style="transform:translateZ(4.5px)"></div>
+        <div class="coin-face coin-front" id="coin-front-face"></div>
+        <div class="coin-face coin-back" id="coin-back-face"></div>
+      </div>
+    </div>
+    <div class="coin-flick-hint hidden" id="coin-flick-hint">Glisse vers le haut ou touche la pièce</div>
     <div class="coin-result" id="coin-result"></div>
   </div>
 </div>
 
 <!-- RESULT MODAL -->
-<div class="modal" id="result-modal">
+<div class="modal sheet-modal" id="result-modal">
   <div class="modal-box" style="text-align:center">
+    <div class="sheet-handle"></div>
     <h2 class="modal-title" id="res-title" style="font-size:24px;color:var(--gold-1);margin-bottom:6px">Victoire</h2>
     <p class="sec-sub" id="res-sub" style="margin-bottom:16px"></p>
     <div class="row-actions" style="justify-content:center">
@@ -1628,6 +2088,12 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
   </div>
 </div>
 
+<div id="drag-ghost"></div>
+<div id="quick-zoom" aria-hidden="true"></div>
+<div id="landscape-guard">
+  <div style="font-size:17px;font-weight:900;color:var(--gold-1)">Tourne ton iPhone en portrait</div>
+  <div class="sec-sub">L'arène PokéPote est optimisée pour le mode portrait plein écran.</div>
+</div>
 <div id="toasts"></div>
 
 
@@ -2187,7 +2653,9 @@ const SVG = {
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     flip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 0115-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 01-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>',
     scissors: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-12l5 4 4-6 4 6 5-4-2 10H5L3 6z"/></svg>'
+    crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-12l5 4 4-6 4 6 5-4-2 10H5L3 6z"/></svg>',
+    log: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h11l-2 4.5 2 4.5H5"/></svg>'
   },
   energy(type) {
     const t = TYPES[type] || TYPES.normal;
@@ -2203,7 +2671,25 @@ const SVG = {
       metal:    '<path d="M12 5.2l5.8 3.2v4.8c0 3-2.4 5.2-5.8 6.4-3.4-1.2-5.8-3.4-5.8-6.4V8.4L12 5.2zm0 2.5L8.6 9.6v3.1c0 1.8 1.3 3.2 3.4 4.1 2.1-.9 3.4-2.3 3.4-4.1V9.6L12 7.7z" fill="#0f172a"/>',
       water:    '<path d="M12 4.8s5.5 6 5.5 9.8a5.5 5.5 0 11-11 0C6.5 10.8 12 4.8 12 4.8z" fill="#fff"/>'
     }[type] || '';
-    return `<svg viewBox="0 0 24 24" aria-label="${t.label}"><circle cx="12" cy="12" r="10.5" fill="${t.color}" stroke="rgba(0,0,0,0.45)" stroke-width="1.2"/>${inner}</svg>`;
+    return `<svg viewBox="0 0 24 24" aria-label="${t.label}"><circle cx="12" cy="12" r="10.6" fill="${t.color}" stroke="rgba(0,0,0,0.55)" stroke-width="1.2"/><circle cx="12" cy="12" r="9.8" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.9"/><ellipse cx="9.2" cy="6.6" rx="4.6" ry="2.2" transform="rotate(-24 9.2 6.6)" fill="rgba(255,255,255,0.34)"/>${inner}</svg>`;
+  },
+  cardBack() {
+    return `<svg class="card-back-svg" viewBox="0 0 140 196" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cb-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#182747"/><stop offset="52%" stop-color="#0b1326"/><stop offset="100%" stop-color="#1d2d52"/></linearGradient>
+        <linearGradient id="cb-gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0b8"/><stop offset="50%" stop-color="#e5b84b"/><stop offset="100%" stop-color="#9e6d14"/></linearGradient>
+      </defs>
+      <rect x="0" y="0" width="140" height="196" rx="11" fill="url(#cb-bg)"/>
+      <rect x="6" y="6" width="128" height="184" rx="8" fill="none" stroke="url(#cb-gd)" stroke-width="2.2"/>
+      <rect x="12" y="12" width="116" height="172" rx="5" fill="none" stroke="rgba(250,226,156,0.32)" stroke-width="1" stroke-dasharray="3 3"/>
+      <path d="M70 22 L116 98 L70 174 L24 98 Z" fill="rgba(229,184,75,0.08)" stroke="rgba(250,226,156,0.35)" stroke-width="1.2"/>
+      <circle cx="70" cy="98" r="34" fill="#0d162c" stroke="url(#cb-gd)" stroke-width="2.4"/>
+      <circle cx="70" cy="98" r="26" fill="none" stroke="rgba(250,226,156,0.45)" stroke-width="1"/>
+      <path d="M40 98 H100" stroke="url(#cb-gd)" stroke-width="2.6"/>
+      <circle cx="70" cy="98" r="9" fill="url(#cb-gd)" stroke="#0b1326" stroke-width="2.5"/>
+      <circle cx="70" cy="98" r="3.2" fill="#0b1326"/>
+      <path d="M70 36 L74 44 L70 52 L66 44 Z M70 144 L74 152 L70 160 L66 152 Z" fill="url(#cb-gd)"/>
+    </svg>`;
   },
   trainer(icon) {
     const map = {
@@ -2367,8 +2853,10 @@ const AUDIO = {
     this.noise(0.24, 900, 0.09, 1.4, 2200, 0.02);
   },
   coin() {
-    this.tone(1920, 0.10, 'triangle', 0.09, 2250);
-    this.tone(2520, 0.14, 'sine', 0.08, 2040, 0.10);
+    this.noise(0.018, 4800, 0.24, 2.2, 2200);
+    this.tone(2640, 0.16, 'sine', 0.10, 2720);
+    this.tone(4180, 0.12, 'triangle', 0.055, 4020, 0.01);
+    this.tone(3120, 0.14, 'sine', 0.06, 2980, 0.09);
   },
   coinResult(heads) {
     if (heads) {
@@ -2986,6 +3474,7 @@ function defaultState() {
     claimedAchievements: {},
     matchHistory: [],
     aiLevel: 'tactique',
+    coinSkin: 'gold',
     muted: false
   };
 }
@@ -3096,6 +3585,162 @@ function claimAchievement(achId) {
   toast(`Défi validé : ${a.title} (${a.rewardLabel}) !`);
   if (!BATTLE) renderBattleLobby();
 }
+
+/* ----- REAL 3D COLLECTOR COIN SKINS (4 Pièces Métalliques Gravées) ----- */
+const COIN_SKINS = [
+  {
+    id: 'gold', name: 'Or Collector', reqText: 'Débloquée',
+    unlocked: () => true,
+    edge: 'conic-gradient(from 0deg, #8e6112, #fff0b8, #70490a, #f2cc63, #8e6112, #fae59c, #6e470a, #f7df8d, #8e6112)',
+    frontGrad: ['#fff4c4', '#e5b84b', '#9c6b12'],
+    backGrad: ['#324466', '#162138', '#0a1020'],
+    ringCol: '#fff3be', inkCol: '#241602', backInk: '#dbe8ff',
+    emblem: '<path d="M36 66h48v7H36v-7zm2-28l11 11 11-16 11 16 11-11-5 24H43l-5-24z" fill="currentColor"/><circle cx="60" cy="30" r="3.5" fill="currentColor"/><circle cx="38" cy="36" r="3" fill="currentColor"/><circle cx="82" cy="36" r="3" fill="currentColor"/>'
+  },
+  {
+    id: 'le32', name: 'Jeton du 32', reqText: '1 Victoire',
+    unlocked: s => (s.wins || 0) >= 1,
+    edge: 'conic-gradient(from 0deg, #4c1d95, #e9d5ff, #3b0764, #c084fc, #581c87, #f5d0fe, #3b0764, #c084fc, #4c1d95)',
+    frontGrad: ['#f5d0fe', '#a855f7', '#4c1d95'],
+    backGrad: ['#1e1b4b', '#0f0c29', '#070514'],
+    ringCol: '#fae8ff', inkCol: '#1f0738', backInk: '#e9d5ff',
+    emblem: '<text x="60" y="72" text-anchor="middle" font-size="38" font-weight="900" font-family="system-ui,sans-serif" fill="currentColor" letter-spacing="-1">32</text><path d="M34 36h52M34 84h52" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>'
+  },
+  {
+    id: 'odonnells', name: "Pinte O'Donnell's", reqText: '3 Victoires',
+    unlocked: s => (s.wins || 0) >= 3,
+    edge: 'conic-gradient(from 0deg, #14532d, #bbf7d0, #166534, #f5d061, #14532d, #86efac, #14532d, #fae29c, #14532d)',
+    frontGrad: ['#dcfce7', '#2fb86a', '#14532d'],
+    backGrad: ['#1c2e24', '#0d1a13', '#070f0b'],
+    ringCol: '#fae29c', inkCol: '#072614', backInk: '#a7f3d0',
+    emblem: '<path d="M44 36h26l-3 44H47l-3-44z" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round"/><path d="M70 44h8a6 6 0 010 16h-9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M44 46c4-6 10-7 14-3 4-4 10-3 12 3" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>'
+  },
+  {
+    id: 'casque', name: 'Casque Métal', reqText: 'Boss ou 5V',
+    unlocked: s => (s.bossWins || 0) >= 1 || (s.wins || 0) >= 5,
+    edge: 'conic-gradient(from 0deg, #475569, #f8fafc, #334155, #cbd5e1, #475569, #ffffff, #1e293b, #e2e8f0, #475569)',
+    frontGrad: ['#f8fafc', '#94a3b8', '#334155'],
+    backGrad: ['#1e293b', '#0f172a', '#060a14'],
+    ringCol: '#ffffff', inkCol: '#0f172a', backInk: '#cbd5e1',
+    emblem: '<path d="M36 62c0-15 11-26 24-26s24 11 24 26v12c0 4-3 7-8 7H44c-5 0-8-3-8-7V62z" fill="none" stroke="currentColor" stroke-width="4.2"/><path d="M43 56h34l-3 13H46l-3-13z" fill="currentColor"/><path d="M52 38l8-4 8 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
+  }
+];
+
+function getActiveCoinSkin() {
+  const found = COIN_SKINS.find(s => s.id === STATE.coinSkin && s.unlocked(STATE));
+  return found || COIN_SKINS[0];
+}
+
+function buildCoinFaceSVG(skin, side) {
+  const isFront = side === 'front';
+  const g = isFront ? skin.frontGrad : skin.backGrad;
+  const ink = isFront ? skin.inkCol : skin.backInk;
+  const uid = `cg-${skin.id}-${side}-${Math.random().toString(36).slice(2, 6)}`;
+  const motif = isFront
+    ? `<g color="${ink}">${skin.emblem}</g><text x="60" y="99" text-anchor="middle" font-size="11" font-weight="900" letter-spacing="2.4" fill="${ink}" opacity="0.86">FACE</text>`
+    : `<g color="${ink}" opacity="0.92"><path d="M60 32l7 19 20 7-20 7-7 19-7-19-20-7 20-7 7-19z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><circle cx="60" cy="58" r="5" fill="currentColor"/></g><text x="60" y="99" text-anchor="middle" font-size="11" font-weight="900" letter-spacing="2.4" fill="${ink}" opacity="0.85">PILE</text>`;
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="${uid}" x1="15%" y1="10%" x2="85%" y2="90%">
+        <stop offset="0%" stop-color="${g[0]}"/>
+        <stop offset="48%" stop-color="${g[1]}"/>
+        <stop offset="100%" stop-color="${g[2]}"/>
+      </linearGradient>
+      <linearGradient id="${uid}-s" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="rgba(255,255,255,0.52)"/>
+        <stop offset="35%" stop-color="rgba(255,255,255,0.06)"/>
+        <stop offset="70%" stop-color="rgba(0,0,0,0.0)"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.28)"/>
+      </linearGradient>
+    </defs>
+    <circle cx="60" cy="60" r="59" fill="url(#${uid})"/>
+    <circle cx="60" cy="60" r="55" fill="none" stroke="${skin.ringCol}" stroke-width="2.4" opacity="0.72"/>
+    <circle cx="60" cy="60" r="49" fill="none" stroke="${ink}" stroke-width="1.3" stroke-dasharray="3.5 3.5" opacity="0.45"/>
+    <circle cx="60" cy="60" r="45" fill="none" stroke="${skin.ringCol}" stroke-width="0.9" opacity="0.5"/>
+    ${motif}
+    <circle cx="60" cy="60" r="59" fill="url(#${uid}-s)" pointer-events="none"/>
+  </svg>`;
+}
+
+function renderCoinSkinsUI() {
+  const grid = document.getElementById('coin-skin-grid');
+  if (!grid) return;
+  const active = getActiveCoinSkin();
+  grid.innerHTML = COIN_SKINS.map(s => {
+    const ok = s.unlocked(STATE);
+    const isAct = active.id === s.id;
+    return `<button type="button" class="coin-skin-card ${isAct ? 'active' : ''} ${ok ? '' : 'locked'}" data-coin-skin="${s.id}" ${ok ? '' : 'disabled'}>
+      <div class="coin-skin-preview">${buildCoinFaceSVG(s, 'front')}</div>
+      <div class="coin-skin-name">${esc(s.name)}</div>
+      <div class="coin-skin-req">${isAct ? 'Équipée' : ok ? 'Choisir' : esc(s.reqText)}</div>
+    </button>`;
+  }).join('');
+  grid.querySelectorAll('[data-coin-skin]').forEach(b => {
+    b.onclick = () => {
+      STATE.coinSkin = b.dataset.coinSkin;
+      saveState();
+      AUDIO.coin();
+      renderCoinSkinsUI();
+      toast('Pièce 3D équipée !');
+    };
+  });
+}
+
+/* ----- CUSTOM BOTTOM-SHEET CONFIRMATION MODAL ----- */
+function askConfirm(title, message, okLabel = 'Confirmer', isDanger = true) {
+  return new Promise(resolve => {
+    const modal = document.getElementById('confirm-modal');
+    const tEl = document.getElementById('cfm-title');
+    const mEl = document.getElementById('cfm-msg');
+    const okBtn = document.getElementById('cfm-ok');
+    const cancelBtn = document.getElementById('cfm-cancel');
+    if (!modal) { resolve(false); return; }
+    tEl.textContent = title;
+    mEl.textContent = message;
+    okBtn.textContent = okLabel;
+    okBtn.className = isDanger ? 'btn btn-danger btn-sm' : 'btn btn-gold btn-sm';
+    const done = val => {
+      closeModal('confirm-modal');
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+      resolve(val);
+    };
+    okBtn.onclick = () => done(true);
+    cancelBtn.onclick = () => done(false);
+    openModal('confirm-modal');
+  });
+}
+
+/* ----- SWIPE-DOWN TO CLOSE BOTTOM-SHEETS ON IPHONE ----- */
+function bindSheetSwipes() {
+  document.querySelectorAll('.modal.sheet-modal .modal-box').forEach(box => {
+    if (box.dataset.swipeBound) return;
+    box.dataset.swipeBound = '1';
+    let startY = 0, dy = 0, tracking = false;
+    box.addEventListener('pointerdown', e => {
+      if (box.scrollTop > 4) return;
+      if (e.target.closest('button, input, select, textarea, a, label')) return;
+      tracking = true; startY = e.clientY; dy = 0;
+    });
+    box.addEventListener('pointermove', e => {
+      if (!tracking) return;
+      dy = Math.max(0, e.clientY - startY);
+      if (dy > 6) box.style.transform = `translateY(${dy}px)`;
+    });
+    const end = () => {
+      if (!tracking) return;
+      tracking = false;
+      box.style.transform = '';
+      if (dy > 85) {
+        box.closest('.modal')?.classList.remove('open');
+      }
+      dy = 0;
+    };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointercancel', end);
+  });
+}
+
 
 
 /* ----- 3D SPRING TILT & GYROSCOPE ----- */
@@ -3251,7 +3896,7 @@ function switchView(name) {
   if (name === 'collection') renderDex();
   if (name === 'battle' && !BATTLE) renderBattleLobby();
   if (name === 'boosters' && !revealState) renderPackStage();
-  if (name === 'atelier') updateHud();
+  if (name === 'atelier') { updateHud(); renderCoinSkinsUI(); }
 }
 
 /* ----- FREE PACK TIMER ----- */
@@ -3494,7 +4139,7 @@ function renderRevealStage() {
         <div class="reveal-slot ${flipped ? 'flipped' : ''}" id="reveal-slot">
           <div class="flip-inner">
             <div class="flip-face flip-back ${teaseCls}">
-              <img src="${assetUrl('emblem')}" alt="Dos PokéPote">
+              ${SVG.cardBack()}
             </div>
             <div class="flip-face flip-front">
               ${renderCardHTML(cur.card, { gold: cur.gold, hideCount: true })}
@@ -3799,6 +4444,7 @@ function addBattleLog(text, kind = 'normal') {
 function setBattleViewMode(inDuel) {
   const sec = document.getElementById('view-battle');
   const root = document.getElementById('battle-root');
+  document.body.classList.toggle('duel-fullscreen', !!inDuel);
   if (sec) sec.classList.toggle('in-duel', !!inDuel);
   if (root) root.className = inDuel ? 'battle-arena-wrap' : 'battle-lobby-wrap';
 }
@@ -4073,14 +4719,14 @@ async function startBattle(playerDeckObj) {
     log: 'Lancer de pièce pour déterminer qui commence...',
     logs: [],
     player: {
-      name: 'Toi', deck: pDeck, hand: pHand,
+      name: 'Toi', deck: pDeck, hand: pHand, discard: [],
       active: null, bench: [null, null, null], pts: 0,
       energyTypes: pTypes,
       nextEnergy: rollEnergyType(pTypes),
       upcomingEnergy: rollEnergyType(pTypes)
     },
     opp: {
-      name: oppDeckObj.name, deck: oDeck, hand: oHand,
+      name: oppDeckObj.name, deck: oDeck, hand: oHand, discard: [],
       active: null, bench: [null, null, null], pts: 0,
       energyTypes: oTypes,
       nextEnergy: rollEnergyType(oTypes),
@@ -4231,36 +4877,100 @@ function computeAttackPreview(atkMon, defMon, atk, side, opts = {}) {
   return { base, final: dmg, kind, tags };
 }
 
-function flipCoin3D(reason = 'Lancer de pièce', matchId = null) {
+function flipCoin3D(reason = 'Lancer de pièce', matchId = null, interactive = true) {
   return new Promise(resolve => {
     const heads = Math.random() < 0.5;
     const coin = document.getElementById('coin-el');
+    const stage = document.getElementById('coin-stage');
+    const shadow = document.getElementById('coin-shadow');
+    const frontFace = document.getElementById('coin-front-face');
+    const backFace = document.getElementById('coin-back-face');
+    const hint = document.getElementById('coin-flick-hint');
     const res = document.getElementById('coin-result');
     const rEl = document.getElementById('coin-reason');
+
+    const skin = getActiveCoinSkin();
+    coin.style.setProperty('--coin-edge', skin.edge);
+    if (frontFace) frontFace.innerHTML = buildCoinFaceSVG(skin, 'front');
+    if (backFace) backFace.innerHTML = buildCoinFaceSVG(skin, 'back');
     if (rEl) rEl.textContent = reason;
     res.textContent = '';
-    coin.classList.remove('spin-heads', 'spin-tails');
+
+    coin.classList.remove('spin-heads', 'spin-tails', 'ready-float');
+    if (shadow) shadow.classList.remove('jumping');
     void coin.offsetWidth;
+
+    document.body.classList.add('perf-animating');
     openModal('coin-modal');
-    AUDIO.coin();
-    coin.classList.add(heads ? 'spin-heads' : 'spin-tails');
-    setTimeout(() => {
-      if (matchId != null && !isMatchAlive(matchId)) { closeModal('coin-modal'); return; }
-      res.textContent = heads ? 'FACE !' : 'PILE';
-      AUDIO.coinResult(heads);
-      VFX.coinBurst(heads);
-    }, 960);
-    setTimeout(() => {
-      closeModal('coin-modal');
-      resolve(heads);
-    }, 1480);
+
+    let launched = false;
+    const cleanupListeners = () => {
+      if (!stage) return;
+      stage.onpointerdown = null;
+      stage.onpointermove = null;
+      stage.onpointerup = null;
+      stage.onpointercancel = null;
+    };
+
+    const launchSpin = () => {
+      if (launched) return;
+      launched = true;
+      cleanupListeners();
+      if (hint) hint.classList.add('hidden');
+      coin.classList.remove('ready-float');
+      void coin.offsetWidth;
+      AUDIO.coin();
+      coin.classList.add(heads ? 'spin-heads' : 'spin-tails');
+      if (shadow) shadow.classList.add('jumping');
+
+      setTimeout(() => {
+        if (matchId != null && !isMatchAlive(matchId)) {
+          document.body.classList.remove('perf-animating');
+          closeModal('coin-modal');
+          return;
+        }
+        res.textContent = heads ? 'FACE !' : 'PILE';
+        AUDIO.coinResult(heads);
+        VFX.coinBurst(heads);
+      }, 980);
+
+      setTimeout(() => {
+        document.body.classList.remove('perf-animating');
+        closeModal('coin-modal');
+        resolve(heads);
+      }, 1540);
+    };
+
+    if (interactive && stage) {
+      coin.classList.add('ready-float');
+      if (hint) hint.classList.remove('hidden');
+      let startY = null;
+      stage.onpointerdown = e => {
+        AUDIO.ensure();
+        startY = e.clientY;
+      };
+      stage.onpointermove = e => {
+        if (startY != null && startY - e.clientY > 24) {
+          startY = null;
+          launchSpin();
+        }
+      };
+      stage.onpointerup = () => {
+        if (startY != null) { startY = null; launchSpin(); }
+      };
+      stage.onpointercancel = () => { startY = null; };
+    } else {
+      if (hint) hint.classList.add('hidden');
+      launchSpin();
+    }
   });
 }
 
 function renderSlotHTML(mon, role, idx, selectable, snipeTarget = false) {
   const cls = role.includes('active') ? 'slot-active' : 'slot-bench';
   const idAttr = `data-slot="${role}" data-idx="${idx}"`;
-  if (!mon) return `<div class="${cls} ${selectable ? 'slot-selectable' : ''}" ${idAttr}></div>`;
+  const zoneLbl = role.includes('active') ? 'ACTIF' : 'BANC';
+  if (!mon) return `<div class="${cls} ${selectable ? 'slot-selectable' : ''}" ${idAttr} data-zone-lbl="${zoneLbl}"></div>`;
   const pct = Math.max(0, Math.round((mon.hp / mon.maxHp) * 100));
   const prevPct = Math.max(0, Math.round((mon.prevHp / mon.maxHp) * 100));
   const hpCls = pct <= 28 ? 'low' : pct <= 55 ? 'mid' : '';
@@ -4415,10 +5125,24 @@ function renderArena() {
       </div>`;
   }
 
+  const matTheme = b.stadium
+    ? (b.stadium.effect === 'stadiumOdonnells' ? 'mat-odonnells' : b.stadium.effect === 'stadiumLe32' ? 'mat-le32' : '')
+    : '';
+  const pDeckThin = b.player.deck.length <= 4 ? 'thin' : '';
+  const pDeckEmpty = b.player.deck.length === 0 ? 'empty' : '';
+  const pTopDiscard = b.player.discard.length ? findCard(b.player.discard[b.player.discard.length - 1]) : null;
+  const fanCls = b.player.hand.length >= 6 ? 'fan-compact' : '';
+
   root.innerHTML = `
     <div class="arena">
+      <div class="duel-mobile-bar">
+        <button class="duel-m-btn" id="btn-m-log" title="Journal">${SVG.ui.log}<span>Log</span></button>
+        <div class="duel-m-phase">${esc(phaseTxt)}</div>
+        <button class="duel-m-btn" id="btn-m-sound" aria-label="Audio">${STATE.muted ? SVG.ui.soundOff : SVG.ui.soundOn}</button>
+        <button class="duel-m-btn danger" id="btn-m-forfeit" title="Abandonner">${SVG.ui.flag}</button>
+      </div>
       <div class="arena-board-col">
-        <div class="arena-mat">
+        <div class="arena-mat ${matTheme}">
           <div class="side-zone">
             <div class="side-bar" style="width:100%">
               <span class="side-label">${esc(b.opp.name)} · <span class="ai-badge-pill">${esc(AI_LEVELS[b.aiLevel].label)}</span> · Main ${b.opp.hand.length} · Deck ${b.opp.deck.length}</span>
@@ -4450,9 +5174,14 @@ function renderArena() {
                 </div>
               </div>
               ${renderSlotHTML(pActive, 'player-active', 0, isTargetable(pActive, false))}
-              <div style="width:54px;display:flex;flex-direction:column;align-items:center;gap:4px">
-                <span class="ez-label">Deck</span>
-                <span class="tag" style="font-size:11px;font-variant-numeric:tabular-nums">${b.player.deck.length}</span>
+              <div class="piles-col">
+                <div class="deck-stack-3d ${pDeckThin} ${pDeckEmpty}" title="Deck : ${b.player.deck.length} carte${b.player.deck.length > 1 ? 's' : ''}">
+                  ${b.player.deck.length ? SVG.cardBack() : ''}
+                  <span class="pile-count-pill">${b.player.deck.length}</span>
+                </div>
+                <button class="discard-pile-btn ${pTopDiscard ? 'has-cards' : ''}" id="btn-player-discard" title="Défausse (${b.player.discard.length})">
+                  ${pTopDiscard ? `<img src="${getCardImage(pTopDiscard)}" alt="${esc(pTopDiscard.name)}"><span class="pile-count-pill">${b.player.discard.length}</span>` : `<span class="discard-empty-lbl">DÉF.</span>`}
+                </button>
               </div>
             </div>
             <div class="bench-row">
@@ -4465,7 +5194,7 @@ function renderArena() {
           </div>
         </div>
 
-        <div class="hand-bar">
+        <div class="hand-bar ${fanCls}">
           ${b.player.hand.length ? b.player.hand.map((cid, hi) => {
             const c = findCard(cid);
             const playable = canPlayHandCard(cid);
@@ -4519,12 +5248,32 @@ function renderArena() {
     b.selectingEnergyTarget = false; b.selectedHandIdx = null;
     renderArena();
   };
-  document.getElementById('btn-forfeit').onclick = () => {
-    if (!confirm('Abandonner ce duel en cours ?')) return;
+  const doForfeit = async () => {
+    const ok = await askConfirm('Abandonner le duel ?', 'La partie en cours sera perdue et tu reviendras au lobby.', 'Abandonner', true);
+    if (!ok) return;
     closeModal('coin-modal');
+    document.body.classList.remove('perf-animating');
     BATTLE = null;
     renderBattleLobby();
   };
+  document.getElementById('btn-forfeit').onclick = doForfeit;
+  const mForfeit = document.getElementById('btn-m-forfeit');
+  if (mForfeit) mForfeit.onclick = doForfeit;
+  const mSound = document.getElementById('btn-m-sound');
+  if (mSound) mSound.onclick = () => { STATE.muted = !STATE.muted; saveState(); renderArena(); };
+  const mLog = document.getElementById('btn-m-log');
+  if (mLog) mLog.onclick = () => {
+    const box = document.getElementById('log-modal-body');
+    if (box) {
+      box.innerHTML = b.logs.length ? b.logs.map((entry, idx) => `
+        <div class="log-entry ${idx === 0 ? 'latest' : ''} ${entry.kind}">
+          <span class="log-turn-tag">T${entry.turn}</span>${esc(entry.text)}
+        </div>`).join('') : `<div class="log-entry latest">${esc(b.log)}</div>`;
+    }
+    openModal('log-modal');
+  };
+  const discBtn = document.getElementById('btn-player-discard');
+  if (discBtn) discBtn.onclick = () => openDiscardModal('player');
   document.getElementById('btn-end-turn').onclick = () => endTurn('player', b.id);
 
   const stImg = document.getElementById('arena-stadium-img');
@@ -4564,14 +5313,199 @@ function renderArena() {
     btn.onclick = () => onHandClick(Number(btn.dataset.hand));
   });
   root.querySelectorAll('[data-slot]').forEach(el => {
-    el.onclick = () => onSlotClick(el.dataset.slot, Number(el.dataset.idx), el);
+    el.onclick = () => {
+      if (suppressNextClick) { suppressNextClick = false; return; }
+      onSlotClick(el.dataset.slot, Number(el.dataset.idx), el);
+    };
   });
+  bindArenaGestures(root);
+}
+
+/* ----- DISCARD PILE MODAL + DRAG & DROP + LONG-PRESS QUICK ZOOM ----- */
+let suppressNextClick = false;
+
+function openDiscardModal(side = 'player') {
+  const b = BATTLE; if (!b) return;
+  const list = b[side].discard || [];
+  document.getElementById('discard-title').textContent = `Défausse (${list.length})`;
+  const bodyEl = document.getElementById('discard-body');
+  if (!list.length) {
+    bodyEl.innerHTML = '<p class="sec-sub" style="text-align:center;padding:18px 0">Aucune carte dans la défausse pour le moment.</p>';
+  } else {
+    bodyEl.innerHTML = `<div class="discard-grid">${list.slice().reverse().map(cid => {
+      const c = findCard(cid);
+      return c ? `<img src="${getCardImage(c)}" alt="${esc(c.name)}" data-disc-card="${c.id}">` : '';
+    }).join('')}</div>`;
+    bodyEl.querySelectorAll('[data-disc-card]').forEach(img => {
+      img.onclick = () => { closeModal('discard-modal'); openInspector(img.dataset.discCard); };
+    });
+  }
+  openModal('discard-modal');
+}
+
+function showQuickZoom(card, mon = null) {
+  const qz = document.getElementById('quick-zoom');
+  if (!qz || !card) return;
+  const sub = mon
+    ? `${mon.hp}/${mon.maxHp} PV · ${mon.energies.length} Én.${mon.card.weakness ? ' · Faib. ' + (TYPES[mon.card.weakness]?.label || '') : ''}`
+    : card.kind ? (card.kind === 'stadium' ? 'Stade' : card.kind === 'supporter' ? 'Supporter' : 'Objet')
+    : `${card.stage === 0 ? 'Base' : 'Niveau ' + card.stage} · ${card.hp} PV`;
+  const details = card.attacks
+    ? card.attacks.map(a => `<div><strong>${esc(a.name)}</strong> (${a.dmg}) — <span class="qz-sub">${esc(a.eff)}</span></div>`).join('')
+    : `<div class="qz-sub">${esc(card.effectText || card.lore || '')}</div>`;
+  qz.innerHTML = `
+    <div class="qz-card"><img src="${getCardImage(card)}" alt="${esc(card.name)}"></div>
+    <div class="qz-info">
+      <div class="qz-title"><span>${esc(card.name)}</span><span class="qz-sub">${esc(sub)}</span></div>
+      ${details}
+    </div>`;
+  qz.classList.add('open');
+}
+
+function hideQuickZoom() {
+  document.getElementById('quick-zoom')?.classList.remove('open');
+}
+
+function bindArenaGestures(root) {
+  const b = BATTLE; if (!b) return;
+  const ghost = document.getElementById('drag-ghost');
+  let hoverSlot = null;
+
+  const clearHover = () => {
+    if (hoverSlot) { hoverSlot.classList.remove('drop-hover'); hoverSlot = null; }
+  };
+
+  root.querySelectorAll('[data-slot].slot-filled').forEach(slotEl => {
+    let lpTimer = null;
+    const role = slotEl.dataset.slot, idx = Number(slotEl.dataset.idx);
+    const mon = role === 'player-active' ? b.player.active
+      : role === 'player-bench' ? b.player.bench[idx]
+      : role === 'opp-active' ? b.opp.active : b.opp.bench[idx];
+    if (!mon) return;
+    slotEl.addEventListener('pointerdown', () => {
+      lpTimer = setTimeout(() => {
+        suppressNextClick = true;
+        showQuickZoom(mon.card, mon);
+      }, 340);
+    });
+    const endLP = () => { clearTimeout(lpTimer); hideQuickZoom(); };
+    slotEl.addEventListener('pointerup', endLP);
+    slotEl.addEventListener('pointercancel', endLP);
+    slotEl.addEventListener('pointerleave', endLP);
+  });
+
+  const isMain = b.who === 'player' && !b.busy && !b.over && b.phase === 'MAIN';
+  root.querySelectorAll('[data-hand]').forEach(btn => {
+    const hi = Number(btn.dataset.hand);
+    const cid = b.player.hand[hi];
+    const card = findCard(cid);
+    if (!card) return;
+    let startX = 0, startY = 0, dragging = false, lpTimer = null;
+    const canDrag = isMain && !card.kind && canPlayHandCard(cid);
+
+    btn.addEventListener('pointerdown', e => {
+      startX = e.clientX; startY = e.clientY; dragging = false;
+      lpTimer = setTimeout(() => {
+        if (!dragging) { suppressNextClick = true; showQuickZoom(card, null); }
+      }, 350);
+    });
+    btn.addEventListener('pointermove', e => {
+      const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+      if (dist > 14) { clearTimeout(lpTimer); hideQuickZoom(); }
+      if (!canDrag) return;
+      if (!dragging && dist > 18 && (startY - e.clientY) > 10) {
+        dragging = true; suppressNextClick = true;
+        b.selectedHandIdx = hi; b.selectingEnergyTarget = false; b.retreating = false;
+        ghost.className = '';
+        ghost.innerHTML = `<img src="${getCardImage(card)}" alt="">`;
+        ghost.style.display = 'block';
+        try { btn.setPointerCapture(e.pointerId); } catch {}
+      }
+      if (dragging) {
+        ghost.style.left = e.clientX + 'px';
+        ghost.style.top = e.clientY + 'px';
+        clearHover();
+        const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]');
+        if (under && isValidDropForCard(card, under.dataset.slot, Number(under.dataset.idx))) {
+          hoverSlot = under;
+          hoverSlot.classList.add('drop-hover');
+        }
+      }
+    });
+    const finishHand = () => {
+      clearTimeout(lpTimer); hideQuickZoom();
+      if (!dragging) return;
+      dragging = false;
+      ghost.style.display = 'none';
+      const target = hoverSlot;
+      clearHover();
+      if (target) {
+        onSlotClick(target.dataset.slot, Number(target.dataset.idx), target);
+      } else {
+        b.selectedHandIdx = null;
+        renderArena();
+      }
+    };
+    btn.addEventListener('pointerup', finishHand);
+    btn.addEventListener('pointercancel', finishHand);
+  });
+
+  const ezBtn = document.getElementById('btn-ez');
+  if (ezBtn && !ezBtn.disabled) {
+    let sx = 0, sy = 0, dragging = false;
+    ezBtn.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; dragging = false; });
+    ezBtn.addEventListener('pointermove', e => {
+      const dist = Math.hypot(e.clientX - sx, e.clientY - sy);
+      if (!dragging && dist > 14) {
+        dragging = true; suppressNextClick = true;
+        b.selectingEnergyTarget = true; b.selectedHandIdx = null; b.retreating = false;
+        ghost.className = 'energy-ghost';
+        ghost.innerHTML = SVG.energy(b.player.nextEnergy);
+        ghost.style.display = 'flex';
+        try { ezBtn.setPointerCapture(e.pointerId); } catch {}
+      }
+      if (dragging) {
+        ghost.style.left = e.clientX + 'px';
+        ghost.style.top = e.clientY + 'px';
+        clearHover();
+        const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot].slot-filled');
+        if (under && under.dataset.slot.startsWith('player-')) {
+          hoverSlot = under;
+          hoverSlot.classList.add('drop-hover');
+        }
+      }
+    });
+    const finishEz = () => {
+      if (!dragging) return;
+      dragging = false;
+      ghost.style.display = 'none';
+      const target = hoverSlot;
+      clearHover();
+      if (target) {
+        onSlotClick(target.dataset.slot, Number(target.dataset.idx), target);
+      } else {
+        b.selectingEnergyTarget = false;
+        renderArena();
+      }
+    };
+    ezBtn.addEventListener('pointerup', finishEz);
+    ezBtn.addEventListener('pointercancel', finishEz);
+  }
+}
+
+function isValidDropForCard(card, role, idx) {
+  const b = BATTLE; if (!b || !card || card.kind) return false;
+  if (card.stage === 0) return role === 'player-bench' && !b.player.bench[idx];
+  if (b.turn <= 1) return false;
+  const mon = role === 'player-active' ? b.player.active : role === 'player-bench' ? b.player.bench[idx] : null;
+  return !!mon && mon.cardId === card.evolvesFrom && mon.playedTurn < b.turn;
 }
 
 function onHandClick(hi) {
+  if (suppressNextClick) { suppressNextClick = false; return; }
   const b = BATTLE; if (!b || b.busy || b.over) return;
   if (b.phase === 'CHOOSING_DISCARD') {
-    const dropped = findCard(b.player.hand.splice(hi, 1)[0]);
+    const droppedId = b.player.hand.splice(hi, 1)[0]; if (droppedId) b.player.discard.push(droppedId); const dropped = findCard(droppedId);
     if (b.player.active) {
       b.player.active.hp = Math.min(b.player.active.maxHp, b.player.active.hp + 10);
       addBattleLog(`L'O'Donnell's : ${dropped ? dropped.name : '1 carte'} défaussée, ${b.player.active.card.name} récupère +10 PV !`);
@@ -4598,8 +5532,14 @@ function onHandClick(hi) {
 function playTrainerCard(side, handIdx) {
   const b = BATTLE; if (!b) return;
   const me = b[side], opp = b[side === 'player' ? 'opp' : 'player'];
-  const card = findCard(me.hand.splice(handIdx, 1)[0]);
+  const cid = me.hand.splice(handIdx, 1)[0];
+  const card = findCard(cid);
   if (!card) return;
+  if (card.kind === 'stadium') {
+    if (b.stadium) me.discard.push(b.stadium.id);
+  } else {
+    me.discard.push(cid);
+  }
   if (card.kind === 'supporter') b.supporterUsed = true;
 
   if (card.kind === 'stadium') {
@@ -5006,7 +5946,7 @@ async function resolveAllKOs(resumeSpec) {
         const pts = m.card.stage === 2 ? 2 : 1;
         killer.pts += pts;
         addBattleLog(`${m.card.name} (Banc) est K.O. ! (+${pts} pt${pts > 1 ? 's' : ''})`, 'ko');
-        victim.bench[i] = null;
+        victim.discard.push(m.cardId); victim.bench[i] = null;
         AUDIO.ko();
         anyKO = true;
       }
@@ -5020,7 +5960,7 @@ async function resolveAllKOs(resumeSpec) {
       AUDIO.ko();
       VFX.koFX(koEl);
       VFX.banner('K.O. !', `${koName} · +${pts} PT${pts > 1 ? 'S' : ''}`, '#ff6b6b', 'ko', '', 680);
-      victim.active = null;
+      victim.discard.push(victim.active.cardId); victim.active = null;
       anyKO = true;
     }
   }
@@ -5553,7 +6493,7 @@ async function runAITurn(matchId) {
         else if (c.effect === 'heal30' || c.effect === 'cleanse20' || c.effect === 'boostEnergy') val = 80;
         if (val < worstVal) { worstVal = val; dropI = idx; }
       });
-      const dropped = findCard(ai.hand.splice(dropI, 1)[0]);
+      const droppedId = ai.hand.splice(dropI, 1)[0]; if (droppedId) ai.discard.push(droppedId); const dropped = findCard(droppedId);
       ai.active.hp = Math.min(ai.active.maxHp, ai.active.hp + 10);
       b.stadiumUsedThisTurn = true;
       addBattleLog(`${ai.name} (L'O'Donnell's) défausse ${dropped ? dropped.name : '1 carte'} et soigne +10 PV !`);
@@ -5765,8 +6705,12 @@ function bindAtelier() {
     fr.readAsText(file);
   };
 
+  const testCoinBtn = document.getElementById('btn-test-coin');
+  if (testCoinBtn) testCoinBtn.onclick = () => flipCoin3D(`Test — ${getActiveCoinSkin().name}`, null, true);
+
   document.getElementById('btn-reset-all').onclick = async () => {
-    if (!confirm('Réinitialiser toute ta progression PokéPote ?')) return;
+    const ok = await askConfirm('Tout réinitialiser ?', 'Ta collection, tes boosters, tes défis et ton historique seront effacés définitivement.', 'Réinitialiser', true);
+    if (!ok) return;
     await IDB.clear();
     STATE = defaultState();
     saveState();
@@ -5807,6 +6751,9 @@ async function boot() {
   document.getElementById('btn-gyro').innerHTML = SVG.ui.gyro;
   document.getElementById('insp-close').innerHTML = SVG.ui.close;
   document.getElementById('db-close').innerHTML = SVG.ui.close;
+  const dc = document.getElementById('discard-close'); if (dc) dc.innerHTML = SVG.ui.close;
+  const lc = document.getElementById('log-close'); if (lc) lc.innerHTML = SVG.ui.close;
+  bindSheetSwipes();
   document.querySelector('#nav-boosters .nav-ic').innerHTML = SVG.ui.pack;
   document.querySelector('#nav-collection .nav-ic').innerHTML = SVG.ui.dex;
   document.querySelector('#nav-battle .nav-ic').innerHTML = SVG.ui.battle;
@@ -5878,6 +6825,7 @@ async function boot() {
   document.getElementById('res-rematch').onclick = () => { closeModal('result-modal'); BATTLE = null; renderBattleLobby(); };
 
   bindAtelier();
+  renderCoinSkinsUI();
   renderPackStage();
 
   // Hide splash
