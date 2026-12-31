@@ -1,18 +1,14 @@
-# PokéPote — Édition Loyale (v7 · Phase 1)
+# PokéPote — Édition Cloud Amis (v7 · Phase 2)
 
-Jeu de cartes TCG collector 100 % autonome (HTML/CSS/JS vanilla, zéro dépendance, zéro emoji, optimisé iPhone PWA & Desktop).
+## Mise en place du serveur Supabase (5 minutes, 100 % gratuit)
+1. Crée un compte gratuit sur **https://supabase.com** puis clique sur **New project** (région Europe `eu-west-3` Paris).
+2. Ouvre **SQL Editor**, colle tout le contenu de `supabase_schema.sql` et clique sur **Run**.
+3. Ouvre **Authentication → Providers → Email** et décoche **Confirm email** (création de compte instantanée pour les amis).
+4. Ouvre **Project Settings → API** et copie **Project URL** + **anon public key** dans `pokepote/config.js`.
+5. Déploie `pokepote/` sur **GitHub Pages**.
 
-## Nouveautés v7 — Phase 1 (Assainissement, Audit & Julien « Mama »)
-- **Mode 100 % Loyal (fin du God Mode)** : suppression du God Pack Démo, de l'import JSON falsifiable et des cartes custom hors-règles. Chaque deck personnel et chaque deck thématique requiert désormais de posséder réellement les cartes en collection, avec 1 **Escouade de Prêt** débutant toujours jouable.
-- **Nouvelle lignée officielle #37–#39 — Julien « Mama » (Combat)** : *Mamapétrin* (Base), *Mamagalère* (Niv.1) et *Mamalégende* (Niv.2 Holo), plus le 7e deck thématique *Road-Trip & Bar*.
-- **5 correctifs moteur & PWA** :
-  1. `fx.discardOppHand` ajoute bien la carte défaussée dans la pile Défausse adverse.
-  2. `defMon.status.immune` bloque aussi les statuts offensifs secondaires (Poison, Brûlure, Confusion, Paralysie, vol d'énergie, switch forcé).
-  3. `fx.forceSwitchOpp` nettoie les états spéciaux actifs du PokéPote renvoyé sur le Banc.
-  4. `fx.allPoison` n'empoisonne plus le Banc (zéro badge fantôme).
-  5. `sw.js` (`pokepote-v7-p1`) passe `index.html` en *Network-First* et exclut le trafic cross-origin en prévision de Supabase (Phase 2).
-- **Onglet Profil & Coffre** : réglage du pseudo dresseur prêt pour les comptes cloud (Phase 2), Pièce 3D Collector et taux de drop exacts synchronisés.
-
-## Déploiement
-- **En local** : double-clique sur `pokepote-autonome-v7-p1.html`.
-- **GitHub Pages / Netlify / iPhone PWA** : extrais `pokepote/` depuis `pokepote-github-v7-p1.zip`.
+## Nouveautés v7 — Phase 2
+- **Comptes individuels (Email + Mot de passe + Pseudo unique)** synchronisés sur iPhone et PC (client Supabase 100 % vanilla `fetch()`, zéro dépendance externe).
+- **Coffre Cloud anti-triche (`SECURITY DEFINER` RPC)** : ouverture des boosters, timer gratuit 4h (horloge serveur), forge en Points Booster, validation des decks possédés, défis (39 PokéPotes) et plafond **5 boosters/jour vs IA** vérifiés sur Postgres.
+- **Classement du Groupe** dans l'onglet **Profil**.
+- **Mode Hors-Ligne conservé** + configuration serveur testable directement depuis `pokepote-autonome-v7-p2.html`.

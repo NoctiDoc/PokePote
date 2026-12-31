@@ -1,8 +1,9 @@
-/* PokéPote Service Worker — v7-P1 Fair-Play & Audit (47 cartes) */
-const CACHE_NAME = 'pokepote-v7-p1';
+/* PokéPote Service Worker — v7-P2 Comptes Cloud Supabase (47 cartes) */
+const CACHE_NAME = 'pokepote-v7-p2';
 const ASSETS = [
   "./",
   "./index.html",
+  "./config.js",
   "./manifest.json",
   "./cards/01-gratteo.webp",
   "./cards/02-quaranteo.webp",
@@ -75,8 +76,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isHtml = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
-  if (isHtml) {
+  const isDynamic = event.request.mode === 'navigate'
+    || url.pathname.endsWith('/')
+    || url.pathname.endsWith('/index.html')
+    || url.pathname.endsWith('/config.js');
+
+  if (isDynamic) {
     event.respondWith(
       fetch(event.request).then(resp => {
         if (resp && resp.ok) {

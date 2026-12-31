@@ -2710,6 +2710,124 @@ body {
   font-size: 9.5px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
   background: rgba(56, 193, 114, 0.16); border: 1px solid rgba(56, 193, 114, 0.45); color: #7ef0ae;
 }
+
+
+/* =====================================================================
+   v7 PHASE 2 — COMPTES CLOUD SUPABASE, AUTH MODAL & CLASSEMENT DU GROUPE
+   ===================================================================== */
+.acct-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px;
+  background: linear-gradient(180deg, #172138 0%, #0d1424 100%);
+  border: 1px solid rgba(230, 184, 76, 0.34);
+  font-size: 11.5px; font-weight: 800; color: var(--brass-hi);
+  max-width: 122px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: border-color 0.2s, transform 0.14s;
+}
+.acct-pill:active { transform: scale(0.95); }
+.acct-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  background: #64738f;
+}
+.acct-dot.online {
+  background: #38c172;
+  box-shadow: 0 0 8px rgba(56, 193, 114, 0.85);
+}
+.acct-dot.ready {
+  background: #e5b84b;
+  box-shadow: 0 0 8px rgba(229, 184, 75, 0.75);
+}
+@media (max-width: 420px) {
+  .acct-pill { max-width: 84px; padding: 5px 8px; font-size: 10.5px; }
+}
+
+.cloud-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.cloud-chip.cloud {
+  background: rgba(56, 193, 114, 0.16); border: 1px solid rgba(56, 193, 114, 0.5); color: #7ef0ae;
+}
+.cloud-chip.local {
+  background: rgba(229, 184, 75, 0.14); border: 1px solid rgba(229, 184, 75, 0.4); color: var(--brass-hi);
+}
+
+.quota-bar-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; border-radius: 11px; margin-bottom: 12px;
+  background: rgba(7, 11, 20, 0.68); border: 1px solid rgba(230, 184, 76, 0.22);
+  font-size: 11.5px;
+}
+.quota-pips { display: flex; gap: 4px; }
+.quota-pip {
+  width: 14px; height: 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(230, 184, 76, 0.26);
+}
+.quota-pip.used {
+  background: linear-gradient(90deg, var(--brass-lo), var(--brass-hi));
+  border-color: var(--brass-hi);
+  box-shadow: 0 0 6px rgba(230, 184, 76, 0.55);
+}
+
+.lb-list { display: flex; flex-direction: column; gap: 7px; }
+.lb-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px;
+  background: rgba(7, 11, 20, 0.68); border: 1px solid rgba(230, 184, 76, 0.18);
+}
+.lb-row.me {
+  border-color: var(--brass-mid);
+  background: linear-gradient(155deg, rgba(229, 184, 75, 0.15), rgba(7, 11, 20, 0.8));
+}
+.lb-rank {
+  width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.06); color: var(--text-dim);
+}
+.lb-rank.r1 { background: linear-gradient(135deg, #fff3b8, #d99b26); color: #1a1102; }
+.lb-rank.r2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+.lb-rank.r3 { background: linear-gradient(135deg, #f3c19d, #b45309); color: #1a0c02; }
+.lb-main { flex: 1; min-width: 0; }
+.lb-name { font-size: 13.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-sub { font-size: 10.5px; color: var(--text-dim); margin-top: 1px; }
+.lb-dex {
+  text-align: right; flex-shrink: 0;
+  font-size: 13px; font-weight: 900; color: var(--brass-hi); font-variant-numeric: tabular-nums;
+}
+.lb-gold { font-size: 10px; color: var(--text-dim); display: block; }
+
+.auth-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
+  border-radius: 11px; background: var(--bg-void); border: 1px solid var(--border-subtle);
+  margin-bottom: 14px;
+}
+.auth-tabs button {
+  padding: 8px; border-radius: 8px; font-size: 12.5px; font-weight: 800; color: var(--text-dim);
+}
+.auth-tabs button.active {
+  background: var(--bg-elevated); color: var(--brass-hi);
+  box-shadow: inset 0 0 0 1px var(--border-mid);
+}
+.auth-err {
+  display: none; padding: 9px 11px; border-radius: 10px; margin-bottom: 10px;
+  font-size: 12px; font-weight: 700; line-height: 1.38;
+  background: rgba(224, 83, 83, 0.16); border: 1px solid rgba(224, 83, 83, 0.5); color: #ffb3b3;
+}
+.auth-err.show { display: block; }
+.auth-ok {
+  display: none; padding: 9px 11px; border-radius: 10px; margin-bottom: 10px;
+  font-size: 12px; font-weight: 700; line-height: 1.38;
+  background: rgba(56, 193, 114, 0.16); border: 1px solid rgba(56, 193, 114, 0.5); color: #8cf0b6;
+}
+.auth-ok.show { display: block; }
+.cfg-details {
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-subtle);
+}
+.cfg-details summary {
+  font-size: 11.5px; font-weight: 700; color: var(--text-dim); cursor: pointer;
+}
 </style>
 </head>
 <body>
@@ -2735,6 +2853,7 @@ body {
       </div>
     </div>
     <div class="hud-pills">
+      <button class="acct-pill" id="btn-account-pill" title="Compte Cloud Amis"><span class="acct-dot" id="acct-dot"></span><span id="acct-pill-lbl">Local</span></button>
       <div class="pill" title="Boosters en stock"><span id="ic-pack-pill"></span><span id="hud-packs">3</span></div>
       <div class="pill" title="Points Booster"><span id="ic-pts-pill"></span><span id="hud-pts">0</span></div>
       <button class="icon-btn" id="btn-gyro" title="Gyroscope (inclinaison 3D)" aria-label="Gyroscope"></button>
@@ -2806,14 +2925,15 @@ body {
       <div class="battle-lobby-wrap" id="battle-root"></div>
     </section>
 
-    <!-- VIEW 4: PROFIL & COFFRE (FAIR-PLAY) -->
+    <!-- VIEW 4: PROFIL, COFFRE CLOUD & CLASSEMENT -->
     <section class="view" id="view-atelier">
       <div class="view-narrow">
         <div class="sec-head">
           <div>
             <h1 class="sec-title">Profil &amp; Coffre</h1>
-            <p class="sec-sub">Identité dresseur, pièce 3D et progression loyale</p>
+            <p class="sec-sub">Compte amis synchronisé, classement et pièce 3D</p>
           </div>
+          <button class="btn btn-gold btn-sm" id="btn-prof-auth">Compte Cloud</button>
         </div>
 
         <div class="profile-banner">
@@ -2821,9 +2941,37 @@ body {
           <div class="profile-id-meta">
             <div class="profile-name-row">
               <span class="profile-pseudo" id="profile-pseudo-display">Dresseur</span>
-              <span class="fairplay-chip">Mode Loyal</span>
+              <span class="cloud-chip local" id="profile-cloud-chip">Mode Local</span>
             </div>
             <p class="sec-sub" id="stats-summary" style="margin-top:4px"></p>
+            <p class="sec-sub" id="profile-email-line" style="margin-top:2px;font-size:11px;color:var(--text-mute)"></p>
+          </div>
+        </div>
+
+        <div class="panel" id="cloud-actions-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <h3 style="margin:0">Coffre Cloud &amp; Synchronisation</h3>
+            <span class="sec-sub" id="ai-quota-lbl" style="margin:0;font-weight:800;color:var(--brass-hi)">IA : 0/5 boosters aujourd'hui</span>
+          </div>
+          <p class="sec-sub" id="cloud-panel-desc" style="margin-bottom:10px;line-height:1.45">
+            Connecte ton compte pour sauvegarder ta collection sur tous tes appareils, activer les tirages sécurisés côté serveur et préparer les échanges &amp; duels entre amis.
+          </p>
+          <div class="row-actions" style="margin-top:6px">
+            <button class="btn btn-gold btn-sm" id="btn-cloud-open-auth">Connexion / Inscription</button>
+            <button class="btn btn-ghost btn-sm" id="btn-cloud-sync" style="display:none">Synchroniser</button>
+            <button class="btn btn-danger btn-sm" id="btn-cloud-logout" style="display:none">Déconnexion</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+            <h3 style="margin:0">Classement du Groupe</h3>
+            <button class="btn btn-ghost btn-sm" id="btn-lb-refresh" type="button">Actualiser</button>
+          </div>
+          <div id="leaderboard-box">
+            <div class="empty-state" style="padding:18px 12px;font-size:12px">
+              Connecte un compte Cloud pour voir la progression de tous tes potes en temps réel.
+            </div>
           </div>
         </div>
 
@@ -2831,7 +2979,7 @@ body {
           <h3>Identité Dresseur</h3>
           <form id="profile-form" class="form-grid">
             <div class="field form-full">
-              <label for="prof-name">Ton pseudo (affiché en combat &amp; futur mode Amis)</label>
+              <label for="prof-name">Ton pseudo unique (affiché dans le classement, les échanges &amp; duels)</label>
               <input id="prof-name" required minlength="2" maxlength="18" placeholder="Ex: Alex, Julien, Chloé...">
             </div>
             <div class="form-full row-actions" style="margin-top:4px">
@@ -2853,17 +3001,16 @@ body {
           <h3>Taux de tirage &amp; Règles Fair-Play</h3>
           <p class="sec-sub" style="line-height:1.55">
             <strong>Boosters (5 cartes) :</strong> slots 1–3 Commune (65 %) / Peu commune (35 %) · Slot 4 : Peu commune (66 %) / Rare Holo (29 %) / Gold Foil (5 %) · Slot 5 : Peu commune (42 %) / Rare Holo (48 %) / Gold Foil (10 %).<br>
-            <strong>Decks :</strong> 1 <em>Escouade de Prêt</em> toujours jouable + decks construits uniquement avec tes cartes possédées.<br>
-            <strong>Combat :</strong> Base / Niv.1 = 1 pt KO · Niv.2 = 2 pts KO · Victoire à 3 pts = +1 Booster gratuit.
+            <strong>Quota loyal :</strong> 1 booster gratuit toutes les 4 h (horloge serveur) + 1 booster par victoire IA (plafond 5/jour UTC).<br>
+            <strong>Decks :</strong> 1 <em>Escouade de Prêt</em> + decks construits uniquement avec tes cartes possédées.
           </p>
         </div>
 
         <div class="panel">
-          <h3>Application &amp; Compte local</h3>
-          <p class="sec-sub" style="margin-bottom:10px">Ta collection est sauvegardée localement sur cet appareil en attendant la synchronisation cloud entre potes (Phase 2).</p>
-          <div class="row-actions">
+          <h3>Application &amp; Stockage local</h3>
+          <div class="row-actions" style="margin-top:4px">
             <button class="btn btn-ghost btn-sm" id="btn-install-pwa" style="display:none">Installer sur l'écran d'accueil</button>
-            <button class="btn btn-danger btn-sm" id="btn-reset-all">Réinitialiser le compte</button>
+            <button class="btn btn-danger btn-sm" id="btn-reset-all">Réinitialiser le cache local</button>
           </div>
         </div>
       </div>
@@ -3002,6 +3149,67 @@ body {
   </div>
 </div>
 
+<!-- ACCOUNT / CLOUD AUTH MODAL -->
+<div class="modal sheet-modal" id="auth-modal">
+  <div class="modal-box" style="max-width:420px">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h2 class="modal-title">Compte Cloud PokéPote</h2>
+      <button class="icon-btn" data-close="auth-modal" aria-label="Fermer" id="auth-close"></button>
+    </div>
+
+    <div id="auth-not-configured" style="display:none">
+      <p class="sec-sub" style="line-height:1.5;margin-bottom:12px">
+        Le serveur Supabase du groupe n'est pas encore configuré dans <code>config.js</code>. Colle tes 2 clés publiques ci-dessous (ou directement dans <code>config.js</code> sur GitHub Pages pour tous tes potes).
+      </p>
+    </div>
+
+    <div id="auth-forms-wrap">
+      <div class="auth-tabs" id="auth-tabs">
+        <button type="button" class="active" data-auth-mode="login">Connexion</button>
+        <button type="button" data-auth-mode="signup">Créer un compte</button>
+      </div>
+      <div class="auth-err" id="auth-err"></div>
+      <div class="auth-ok" id="auth-ok"></div>
+      <form id="auth-form" class="form-grid">
+        <div class="field form-full" id="auth-user-field" style="display:none">
+          <label for="auth-username">Pseudo unique dans le groupe</label>
+          <input id="auth-username" minlength="2" maxlength="18" autocomplete="username" placeholder="Ex: Alex, Mama, Chloé...">
+        </div>
+        <div class="field form-full">
+          <label for="auth-email">Adresse email</label>
+          <input id="auth-email" type="email" required autocomplete="email" placeholder="toi@exemple.fr">
+        </div>
+        <div class="field form-full">
+          <label for="auth-password">Mot de passe (6 caractères min.)</label>
+          <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <div class="form-full row-actions" style="margin-top:4px">
+          <button type="submit" class="btn btn-gold" id="auth-submit-btn" style="flex:1">Se connecter</button>
+        </div>
+      </form>
+    </div>
+
+    <details class="cfg-details" id="cloud-cfg-details">
+      <summary>Configuration serveur Supabase (Admin)</summary>
+      <form id="cloud-cfg-form" class="form-grid" style="margin-top:10px">
+        <div class="field form-full">
+          <label for="cfg-sb-url">Project URL (ex: https://xyz.supabase.co)</label>
+          <input id="cfg-sb-url" type="url" placeholder="https://votre-projet.supabase.co">
+        </div>
+        <div class="field form-full">
+          <label for="cfg-sb-key">Anon Public Key</label>
+          <input id="cfg-sb-key" type="text" placeholder="eyJhbGciOi...">
+        </div>
+        <div class="form-full row-actions" style="margin-top:2px">
+          <button type="submit" class="btn btn-ghost btn-sm">Enregistrer le serveur</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-cfg-clear">Effacer</button>
+        </div>
+      </form>
+    </details>
+  </div>
+</div>
+
 <div id="drag-ghost"></div>
 <div id="quick-zoom" aria-hidden="true"></div>
 <div id="landscape-guard">
@@ -3011,7 +3219,8 @@ body {
 <div id="toasts"></div>
 
 
-  <script>
+  <script src="./config.js"></script>
+<script>
 
 /* =====================================================================
    PokéPote V3 — Moteur complet Vanilla JS (Zero dépendances, Zero emoji)
@@ -4798,6 +5007,9 @@ const STORE_KEY = 'pokepote_save_v3';
 const FREE_PACK_MS = 4 * 60 * 60 * 1000; // 4h
 const CRAFT_COST = { common: 20, uncommon: 45, rare: 80, gold: 180 };
 
+const AI_PACK_DAILY_CAP = 5;
+function utcTodayKey() { return new Date().toISOString().slice(0, 10); }
+
 function defaultState() {
   return {
     playerName: 'Dresseur',
@@ -4815,6 +5027,8 @@ function defaultState() {
     evolutionsDone: 0,
     weakHits: 0,
     opened: 0,
+    aiPacksDate: utcTodayKey(),
+    aiPacksToday: 0,
     selectedDeck: 'loaner-starter',
     customDeck: [],
     claimedAchievements: {},
@@ -4840,7 +5054,9 @@ function loadState() {
   } catch { return defaultState(); }
 }
 function saveState() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(STATE)); } catch {}
+  if (!CLOUD.isLoggedIn()) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(STATE)); } catch {}
+  }
   updateHud();
 }
 
@@ -4857,6 +5073,345 @@ function deckOwnershipProgress(cardIds) {
   }
   return { have, total: cardIds.length, complete: have >= cardIds.length };
 }
+
+/* =====================================================================
+   v7 PHASE 2 — CLIENT CLOUD SUPABASE 100 % VANILLA (AUTH + RPC ATOMIQUES)
+   Zéro dépendance externe, compatible GitHub Pages & HTML autonome.
+   ===================================================================== */
+const CLOUD_CFG_KEY  = 'pokepote_cloud_cfg_v1';
+const CLOUD_AUTH_KEY = 'pokepote_auth_v1';
+let SERVER_TIME_OFFSET_MS = 0;
+let CLOUD_LEADERBOARD = [];
+let CLOUD_BUSY = false;
+
+const CLOUD = {
+  session: null,
+
+  getConfig() {
+    const g = (window.POKEPOTE_CLOUD && typeof window.POKEPOTE_CLOUD === 'object') ? window.POKEPOTE_CLOUD : {};
+    let local = {};
+    try { local = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}') || {}; } catch {}
+    const url = (local.url || g.url || '').trim().replace(/\/+$/, '');
+    const anonKey = (local.anonKey || g.anonKey || '').trim();
+    return { url, anonKey };
+  },
+
+  saveLocalConfig(url, anonKey) {
+    const cleanUrl = (url || '').trim().replace(/\/+$/, '');
+    const cleanKey = (anonKey || '').trim();
+    if (!cleanUrl || !cleanKey) {
+      localStorage.removeItem(CLOUD_CFG_KEY);
+    } else {
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url: cleanUrl, anonKey: cleanKey }));
+    }
+  },
+
+  isConfigured() {
+    const c = this.getConfig();
+    return Boolean(c.url && c.anonKey && c.url.startsWith('http'));
+  },
+
+  isLoggedIn() {
+    return Boolean(this.isConfigured() && this.session && this.session.access_token && this.session.user);
+  },
+
+  loadSession() {
+    try {
+      const raw = localStorage.getItem(CLOUD_AUTH_KEY);
+      this.session = raw ? JSON.parse(raw) : null;
+    } catch { this.session = null; }
+  },
+
+  saveSession(sess) {
+    this.session = sess;
+    if (sess) {
+      try { localStorage.setItem(CLOUD_AUTH_KEY, JSON.stringify(sess)); } catch {}
+    } else {
+      try { localStorage.removeItem(CLOUD_AUTH_KEY); } catch {}
+    }
+  },
+
+  now() { return Date.now() + SERVER_TIME_OFFSET_MS; },
+
+  friendlyError(msg) {
+    const m = String(msg || 'Erreur serveur');
+    if (/Invalid login credentials/i.test(m)) return 'Email ou mot de passe incorrect.';
+    if (/User already registered/i.test(m)) return 'Cet email possède déjà un compte.';
+    if (/Email not confirmed/i.test(m)) return "Email non confirmé (vérifie ta boîte ou désactive 'Confirm email' dans Supabase).";
+    if (/Password should be at least/i.test(m)) return 'Mot de passe trop court (6 caractères minimum).';
+    if (/Failed to fetch|NetworkError/i.test(m)) return 'Serveur injoignable (vérifie ta connexion ou l’URL Supabase).';
+    return m;
+  },
+
+  async authReq(path, payload, useBearer = false) {
+    const { url, anonKey } = this.getConfig();
+    if (!url || !anonKey) throw new Error('Serveur Supabase non configuré.');
+    const headers = { 'apikey': anonKey, 'Content-Type': 'application/json' };
+    if (useBearer && this.session?.access_token) headers['Authorization'] = `Bearer ${this.session.access_token}`;
+    const res = await fetch(`${url}${path}`, {
+      method: 'POST',
+      headers,
+      body: payload ? JSON.stringify(payload) : undefined
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch {}
+    if (!res.ok) {
+      throw new Error(this.friendlyError(data?.msg || data?.error_description || data?.message || `HTTP ${res.status}`));
+    }
+    return data;
+  },
+
+  async signUp(email, password, username) {
+    const data = await this.authReq('/auth/v1/signup', {
+      email: email.trim(),
+      password,
+      data: { username: username.trim() }
+    });
+    if (data && data.access_token && data.user) {
+      this.saveSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_at: Date.now() + ((data.expires_in || 3600) * 1000) - 30000,
+        user: data.user
+      });
+      await this.syncState(username.trim());
+      return { loggedIn: true };
+    }
+    return { loggedIn: false, confirmRequired: true };
+  },
+
+  async signIn(email, password) {
+    const data = await this.authReq('/auth/v1/token?grant_type=password', {
+      email: email.trim(),
+      password
+    });
+    if (!data?.access_token) throw new Error('Réponse de connexion invalide.');
+    this.saveSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: Date.now() + ((data.expires_in || 3600) * 1000) - 30000,
+      user: data.user
+    });
+    await this.syncState();
+    return true;
+  },
+
+  async refreshSession() {
+    if (!this.session?.refresh_token) return false;
+    try {
+      const data = await this.authReq('/auth/v1/token?grant_type=refresh_token', {
+        refresh_token: this.session.refresh_token
+      });
+      if (!data?.access_token) return false;
+      this.saveSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || this.session.refresh_token,
+        expires_at: Date.now() + ((data.expires_in || 3600) * 1000) - 30000,
+        user: data.user || this.session.user
+      });
+      return true;
+    } catch {
+      this.saveSession(null);
+      return false;
+    }
+  },
+
+  async signOut() {
+    if (this.session?.access_token) {
+      try { await this.authReq('/auth/v1/logout', null, true); } catch {}
+    }
+    this.saveSession(null);
+    SERVER_TIME_OFFSET_MS = 0;
+    CLOUD_LEADERBOARD = [];
+    STATE = loadState();
+    updateHud();
+    renderCloudUI();
+    renderPackStage();
+    renderDex();
+    if (!BATTLE) renderBattleLobby();
+    toast('Déconnecté — retour au mode local');
+  },
+
+  async rpc(fnName, params = {}, retried = false) {
+    if (!this.isLoggedIn()) throw new Error('Non connecté au Cloud');
+    if (this.session.expires_at && Date.now() > this.session.expires_at) {
+      const ok = await this.refreshSession();
+      if (!ok) throw new Error('Session expirée — reconnecte-toi.');
+    }
+    const { url, anonKey } = this.getConfig();
+    const res = await fetch(`${url}/rest/v1/rpc/${fnName}`, {
+      method: 'POST',
+      headers: {
+        'apikey': anonKey,
+        'Authorization': `Bearer ${this.session.access_token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    });
+    if (res.status === 401 && !retried) {
+      const ok = await this.refreshSession();
+      if (ok) return this.rpc(fnName, params, true);
+    }
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch {}
+    if (!res.ok) {
+      throw new Error(this.friendlyError(data?.message || data?.hint || data?.details || `Erreur RPC (${res.status})`));
+    }
+    return data;
+  },
+
+  applyServerState(payload) {
+    if (!payload || !payload.profile) return;
+    if (payload.server_now) {
+      const srvMs = Date.parse(payload.server_now);
+      if (!Number.isNaN(srvMs)) SERVER_TIME_OFFSET_MS = srvMs - Date.now();
+    }
+    const p = payload.profile;
+    const prevMuted = STATE.muted;
+    const prevAiLvl = STATE.aiLevel;
+    STATE = {
+      ...defaultState(),
+      playerName: p.playerName || 'Dresseur',
+      packs: Number(p.packs || 0),
+      nextFreePackAt: Number(p.nextFreePackAt || (this.now() + FREE_PACK_MS)),
+      points: Number(p.points || 0),
+      xp: Number(p.xp || 0),
+      wins: Number(p.wins || 0),
+      losses: Number(p.losses || 0),
+      draws: Number(p.draws || 0),
+      streak: Number(p.streak || 0),
+      bestStreak: Number(p.bestStreak || 0),
+      bossWins: Number(p.bossWins || 0),
+      evolutionsDone: Number(p.evolutionsDone || 0),
+      weakHits: Number(p.weakHits || 0),
+      opened: Number(p.opened || 0),
+      aiPacksDate: p.aiPacksDate || utcTodayKey(),
+      aiPacksToday: Number(p.aiPacksToday || 0),
+      selectedDeck: p.selectedDeck || 'loaner-starter',
+      customDeck: Array.isArray(p.customDeck) ? p.customDeck : [],
+      coinSkin: p.coinSkin || 'gold',
+      claimedAchievements: (p.claimedAchievements && typeof p.claimedAchievements === 'object') ? p.claimedAchievements : {},
+      owned: (payload.owned && typeof payload.owned === 'object') ? payload.owned : {},
+      matchHistory: Array.isArray(payload.matchHistory) ? payload.matchHistory : [],
+      muted: prevMuted,
+      aiLevel: prevAiLvl
+    };
+    updateHud();
+    tickFreePack();
+    renderCloudUI();
+  },
+
+  async syncState(fallbackUsername = null) {
+    const data = await this.rpc('rpc_get_my_state', { p_fallback_username: fallbackUsername });
+    this.applyServerState(data);
+    return data;
+  },
+
+  async fetchLeaderboard() {
+    if (!this.isLoggedIn()) { CLOUD_LEADERBOARD = []; renderLeaderboardUI(); return; }
+    try {
+      const list = await this.rpc('rpc_get_leaderboard', {});
+      CLOUD_LEADERBOARD = Array.isArray(list) ? list : [];
+    } catch (err) {
+      toast(err.message);
+    }
+    renderLeaderboardUI();
+  }
+};
+
+function getAiPacksToday() {
+  const today = utcTodayKey();
+  if (STATE.aiPacksDate !== today) {
+    STATE.aiPacksDate = today;
+    STATE.aiPacksToday = 0;
+  }
+  return Math.max(0, Number(STATE.aiPacksToday || 0));
+}
+
+function renderCloudUI() {
+  const online = CLOUD.isLoggedIn();
+  const configured = CLOUD.isConfigured();
+
+  const dot = document.getElementById('acct-dot');
+  const pillLbl = document.getElementById('acct-pill-lbl');
+  if (dot) dot.className = 'acct-dot ' + (online ? 'online' : configured ? 'ready' : '');
+  if (pillLbl) pillLbl.textContent = online ? (STATE.playerName || 'Compte') : configured ? 'Connexion' : 'Local';
+
+  const chip = document.getElementById('profile-cloud-chip');
+  if (chip) {
+    chip.className = 'cloud-chip ' + (online ? 'cloud' : 'local');
+    chip.textContent = online ? 'Cloud Vérifié' : 'Mode Local';
+  }
+  const emailLine = document.getElementById('profile-email-line');
+  if (emailLine) {
+    emailLine.textContent = online
+      ? `Connecté : ${CLOUD.session?.user?.email || ''}`
+      : configured
+        ? 'Serveur prêt — connecte-toi pour synchroniser ton compte.'
+        : 'Serveur Supabase non configuré (sauvegarde sur cet appareil uniquement).';
+  }
+
+  const aiUsed = getAiPacksToday();
+  const qLbl = document.getElementById('ai-quota-lbl');
+  if (qLbl) qLbl.textContent = `IA : ${aiUsed}/${AI_PACK_DAILY_CAP} boosters aujourd'hui`;
+
+  const btnAuth = document.getElementById('btn-cloud-open-auth');
+  const btnSync = document.getElementById('btn-cloud-sync');
+  const btnOut  = document.getElementById('btn-cloud-logout');
+  const btnTopAuth = document.getElementById('btn-prof-auth');
+  const desc = document.getElementById('cloud-panel-desc');
+  if (btnAuth) btnAuth.style.display = online ? 'none' : 'inline-flex';
+  if (btnSync) btnSync.style.display = online ? 'inline-flex' : 'none';
+  if (btnOut)  btnOut.style.display  = online ? 'inline-flex' : 'none';
+  if (btnTopAuth) btnTopAuth.textContent = online ? 'Synchro Cloud' : 'Connexion';
+  if (desc) {
+    desc.textContent = online
+      ? 'Ton coffre, tes boosters (timer 4h), tes forges et tes victoires sont sécurisés et validés côté serveur.'
+      : configured
+        ? 'Le serveur du groupe est prêt : crée ton compte ou connecte-toi pour jouer avec tes amis.'
+        : 'Configure Supabase (2 clés dans config.js) pour activer les comptes amis, les échanges et les duels PvP.';
+  }
+
+  renderLeaderboardUI();
+}
+
+function renderLeaderboardUI() {
+  const box = document.getElementById('leaderboard-box');
+  if (!box) return;
+  if (!CLOUD.isLoggedIn()) {
+    box.innerHTML = `<div class="empty-state" style="padding:18px 12px;font-size:12px">
+      Connecte un compte Cloud pour voir le classement et la collection de tous tes potes.
+    </div>`;
+    return;
+  }
+  if (!CLOUD_LEADERBOARD.length) {
+    box.innerHTML = `<div class="empty-state" style="padding:18px 12px;font-size:12px">
+      Aucun joueur chargé. Clique sur <strong>Actualiser</strong>.
+    </div>`;
+    return;
+  }
+  const myId = CLOUD.session?.user?.id;
+  box.innerHTML = `<div class="lb-list">${CLOUD_LEADERBOARD.map((p, idx) => {
+    const rank = idx + 1;
+    const lvl = Math.floor((p.xp || 0) / 120) + 1;
+    const rCls = rank === 1 ? 'r1' : rank === 2 ? 'r2' : rank === 3 ? 'r3' : '';
+    return `
+      <div class="lb-row ${p.id === myId ? 'me' : ''}">
+        <span class="lb-rank ${rCls}">${rank}</span>
+        <div class="lb-main">
+          <div class="lb-name">${esc(p.username)}${p.id === myId ? ' (Toi)' : ''}</div>
+          <div class="lb-sub">Niv. ${lvl} · ${p.wins}V / ${p.losses}D · Série ${p.bestStreak} · ${p.opened} boosters</div>
+        </div>
+        <div class="lb-dex">
+          ${p.uniquePokes}/${POKEPOTES.length}
+          <span class="lb-gold">${p.goldCount} Gold</span>
+        </div>
+      </div>`;
+  }).join('')}</div>`;
+}
+
 
 function levelInfo() {
   const lvl = Math.floor(STATE.xp / 120) + 1;
@@ -4905,13 +5460,13 @@ const ACHIEVEMENTS = [
     reward: { packs: 0, pts: 45, xp: 40 }, rewardLabel: '+45 pts · +40 XP'
   },
   {
-    id: 'dex-half', title: 'Collectionneur', desc: 'Débloquer 18 PokéPotes distincts dans le PotesDex.',
-    target: 18, getVal: s => POKEPOTES.filter(c => (s.owned?.[c.id]?.count || 0) > 0).length,
+    id: 'dex-half', title: 'Collectionneur', desc: 'Débloquer 20 PokéPotes distincts dans le PotesDex.',
+    target: 20, getVal: s => POKEPOTES.filter(c => (s.owned?.[c.id]?.count || 0) > 0).length,
     reward: { packs: 1, pts: 40, xp: 50 }, rewardLabel: '+1 Booster · +40 pts'
   },
   {
-    id: 'dex-full', title: 'PotesDex Complet', desc: 'Débloquer les 36 PokéPotes officiels.',
-    target: 36, getVal: s => POKEPOTES.filter(c => (s.owned?.[c.id]?.count || 0) > 0).length,
+    id: 'dex-full', title: 'PotesDex Complet', desc: 'Débloquer les 39 PokéPotes officiels.',
+    target: 39, getVal: s => POKEPOTES.filter(c => (s.owned?.[c.id]?.count || 0) > 0).length,
     reward: { packs: 3, pts: 100, xp: 120 }, rewardLabel: '+3 Boosters · +100 pts'
   },
   {
@@ -4931,16 +5486,30 @@ function countReadyAchievements() {
   return ACHIEVEMENTS.filter(a => !claimed[a.id] && a.getVal(STATE) >= a.target).length;
 }
 
-function claimAchievement(achId) {
+async function claimAchievement(achId) {
   const a = ACHIEVEMENTS.find(x => x.id === achId);
-  if (!a) return;
+  if (!a || CLOUD_BUSY) return;
   if (!STATE.claimedAchievements) STATE.claimedAchievements = {};
   if (STATE.claimedAchievements[a.id] || a.getVal(STATE) < a.target) return;
-  STATE.claimedAchievements[a.id] = Date.now();
-  STATE.packs += a.reward.packs || 0;
-  STATE.points += a.reward.pts || 0;
-  STATE.xp += a.reward.xp || 0;
-  saveState();
+
+  if (CLOUD.isLoggedIn()) {
+    CLOUD_BUSY = true;
+    try {
+      const data = await CLOUD.rpc('rpc_claim_achievement', { p_ach_id: a.id });
+      CLOUD.applyServerState(data);
+    } catch (err) {
+      toast(err.message);
+      return;
+    } finally {
+      CLOUD_BUSY = false;
+    }
+  } else {
+    STATE.claimedAchievements[a.id] = Date.now();
+    STATE.packs += a.reward.packs || 0;
+    STATE.points += a.reward.pts || 0;
+    STATE.xp += a.reward.xp || 0;
+    saveState();
+  }
   AUDIO.goldFanfare();
   VFX.packTearBurst(window.innerWidth / 2, window.innerHeight / 2, true);
   toast(`Défi validé : ${a.title} (${a.rewardLabel}) !`);
@@ -5037,9 +5606,12 @@ function renderCoinSkinsUI() {
     </button>`;
   }).join('');
   grid.querySelectorAll('[data-coin-skin]').forEach(b => {
-    b.onclick = () => {
+    b.onclick = async () => {
       STATE.coinSkin = b.dataset.coinSkin;
       saveState();
+      if (CLOUD.isLoggedIn()) {
+        try { await CLOUD.rpc('rpc_update_settings', { p_coin_skin: STATE.coinSkin }); } catch {}
+      }
       AUDIO.coin();
       renderCoinSkinsUI();
       toast('Pièce 3D équipée !');
@@ -5304,12 +5876,12 @@ function switchView(name) {
   if (name === 'collection') renderDex();
   if (name === 'battle' && !BATTLE) renderBattleLobby();
   if (name === 'boosters' && !revealState) renderPackStage();
-  if (name === 'atelier') { updateHud(); renderCoinSkinsUI(); }
+  if (name === 'atelier') { updateHud(); renderCoinSkinsUI(); renderCloudUI(); if (CLOUD.isLoggedIn()) CLOUD.fetchLeaderboard(); }
 }
 
 /* ----- FREE PACK TIMER ----- */
 function tickFreePack() {
-  const now = Date.now();
+  const now = CLOUD.now();
   const diff = (STATE.nextFreePackAt || 0) - now;
   const lbl = document.getElementById('free-pack-timer');
   const btn = document.getElementById('btn-claim-free');
@@ -5504,15 +6076,39 @@ function bindPackInteractions(canOpen) {
   track.addEventListener('pointercancel', endTear);
 }
 
-function triggerPackOpen() {
+async function triggerPackOpen() {
+  if (CLOUD_BUSY) return;
   if (STATE.packs <= 0) { toast('Aucun booster disponible'); return; }
-  STATE.packs -= 1;
   const p3d = document.getElementById('pack-3d');
   const r = p3d ? p3d.getBoundingClientRect() : { left: window.innerWidth/2, top: window.innerHeight/2, width: 0, height: 0 };
   const cx = r.left + r.width / 2, cy = r.top + 56;
-  const pull = rollBooster(curEdition);
-  const hasGold = pull.some(x => x.gold);
 
+  let pull;
+  if (CLOUD.isLoggedIn()) {
+    CLOUD_BUSY = true;
+    try {
+      const resp = await CLOUD.rpc('rpc_open_booster', { p_edition: curEdition });
+      if (!resp || !Array.isArray(resp.pull)) throw new Error('Réponse booster invalide');
+      CLOUD.applyServerState(resp.state);
+      pull = resp.pull.map(item => ({
+        card: findCard(item.cardId),
+        gold: !!item.gold,
+        isNew: !!item.isNew
+      })).filter(x => !!x.card);
+    } catch (err) {
+      toast(err.message);
+      CLOUD_BUSY = false;
+      renderPackStage();
+      return;
+    } finally {
+      CLOUD_BUSY = false;
+    }
+  } else {
+    STATE.packs -= 1;
+    pull = rollBooster(curEdition);
+  }
+
+  const hasGold = pull.some(x => x.gold);
   AUDIO.packTear();
   VFX.packTearBurst(cx, cy, hasGold);
   if (p3d) {
@@ -5845,12 +6441,21 @@ function openInspector(cardId, preferGold = false) {
       }
     };
   }
-  document.getElementById('insp-btn-craft').onclick = () => {
-    if (STATE.points < craftCost) return;
-    STATE.points -= craftCost;
-    const prev = STATE.owned[card.id] || { count: 0, gold: 0 };
-    STATE.owned[card.id] = { count: prev.count + 1, gold: prev.gold };
-    saveState();
+  document.getElementById('insp-btn-craft').onclick = async () => {
+    if (CLOUD_BUSY || STATE.points < craftCost) return;
+    if (CLOUD.isLoggedIn()) {
+      CLOUD_BUSY = true;
+      try {
+        const data = await CLOUD.rpc('rpc_craft_card', { p_card_id: card.id, p_gold: false });
+        CLOUD.applyServerState(data);
+      } catch (err) { toast(err.message); return; }
+      finally { CLOUD_BUSY = false; }
+    } else {
+      STATE.points -= craftCost;
+      const prev = STATE.owned[card.id] || { count: 0, gold: 0 };
+      STATE.owned[card.id] = { count: prev.count + 1, gold: prev.gold };
+      saveState();
+    }
     AUDIO.rareHolo();
     toast(`${card.name} ajoutée à ta collection !`);
     openInspector(card.id, preferGold);
@@ -5858,12 +6463,21 @@ function openInspector(cardId, preferGold = false) {
   };
   const gBtn = document.getElementById('insp-btn-gold');
   if (gBtn) {
-    gBtn.onclick = () => {
-      if (STATE.points < CRAFT_COST.gold) return;
-      STATE.points -= CRAFT_COST.gold;
-      const prev = STATE.owned[card.id] || { count: 0, gold: 0 };
-      STATE.owned[card.id] = { count: Math.max(1, prev.count + 1), gold: prev.gold + 1 };
-      saveState();
+    gBtn.onclick = async () => {
+      if (CLOUD_BUSY || STATE.points < CRAFT_COST.gold) return;
+      if (CLOUD.isLoggedIn()) {
+        CLOUD_BUSY = true;
+        try {
+          const data = await CLOUD.rpc('rpc_craft_card', { p_card_id: card.id, p_gold: true });
+          CLOUD.applyServerState(data);
+        } catch (err) { toast(err.message); return; }
+        finally { CLOUD_BUSY = false; }
+      } else {
+        STATE.points -= CRAFT_COST.gold;
+        const prev = STATE.owned[card.id] || { count: 0, gold: 0 };
+        STATE.owned[card.id] = { count: Math.max(1, prev.count + 1), gold: prev.gold + 1 };
+        saveState();
+      }
       AUDIO.goldFanfare();
       toast(`${card.name} Gold Foil débloquée !`);
       openInspector(card.id, true);
@@ -6131,10 +6745,19 @@ function renderBattleLobby() {
             </button>`;
         }).join('')}
       </div>
+      <div class="quota-bar-box">
+        <div>
+          <strong style="color:var(--brass-hi)">Boosters IA du jour : ${getAiPacksToday()} / ${AI_PACK_DAILY_CAP}</strong>
+          <span style="color:var(--text-dim);margin-left:6px">${getAiPacksToday() >= AI_PACK_DAILY_CAP ? 'Plafond atteint (Points & XP toujours actifs)' : 'Victoire = +1 Booster'}</span>
+        </div>
+        <div class="quota-pips">
+          ${Array.from({ length: AI_PACK_DAILY_CAP }, (_, i) => `<span class="quota-pip ${i < getAiPacksToday() ? 'used' : ''}"></span>`).join('')}
+        </div>
+      </div>
       <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <div>
           <div style="font-weight:800;font-size:14px">Règles du duel &amp; Récompense</div>
-          <div class="sec-sub">Mode Loyal · 7 decks adverses (13 lignées) · Tour 1 sans attaque · Victoire = +1 Booster +${aiMeta.winPts} pts</div>
+          <div class="sec-sub">Mode Loyal · 7 decks adverses (13 lignées) · Tour 1 sans attaque · Victoire = ${getAiPacksToday() < AI_PACK_DAILY_CAP ? '+1 Booster · ' : ''}+${aiMeta.winPts} pts</div>
         </div>
         <button class="btn btn-gold" id="btn-start-duel">${SVG.ui.battle} Lancer le duel</button>
       </div>`;
@@ -7715,50 +8338,88 @@ async function resumeAfterReplacement(resumeSpec) {
   }
 }
 
-function finishMatch(outcome) {
+async function finishMatch(outcome) {
   const b = BATTLE; if (!b || b.over) return;
   b.over = true;
   b.phase = 'GAME_OVER';
   b.busy = false;
   const aiMeta = AI_LEVELS[b.aiLevel] || AI_LEVELS.tactique;
   const prevReady = countReadyAchievements();
+  const st = b.stats || { pDmg: 0, pWeak: 0, pEvos: 0, pKOs: 0 };
+
+  let packGranted = false;
+  let aiPacksNow = getAiPacksToday();
+
+  if (CLOUD.isLoggedIn()) {
+    try {
+      const resp = await CLOUD.rpc('rpc_record_ai_match', {
+        p_outcome: outcome,
+        p_ai_level: b.aiLevel || 'tactique',
+        p_player_deck: b.playerDeckName || 'Deck Perso',
+        p_opp_deck: b.opp.name,
+        p_p_pts: b.player.pts,
+        p_o_pts: b.opp.pts,
+        p_turns: b.turn,
+        p_evos: st.pEvos || 0,
+        p_weak_hits: st.pWeak || 0
+      });
+      packGranted = !!resp.packGranted;
+      aiPacksNow = Number(resp.aiPacksToday || 0);
+      CLOUD.applyServerState(resp.state);
+    } catch (err) {
+      toast('Erreur synchro duel : ' + err.message);
+    }
+  } else {
+    if (outcome === 'win') {
+      STATE.wins += 1; STATE.points += aiMeta.winPts; STATE.xp += aiMeta.winXp;
+      if (aiPacksNow < AI_PACK_DAILY_CAP) {
+        STATE.packs += 1;
+        STATE.aiPacksDate = utcTodayKey();
+        STATE.aiPacksToday = aiPacksNow + 1;
+        aiPacksNow = STATE.aiPacksToday;
+        packGranted = true;
+      }
+      STATE.streak = (STATE.streak || 0) + 1;
+      STATE.bestStreak = Math.max(STATE.bestStreak || 0, STATE.streak);
+      if (b.aiLevel === 'boss') STATE.bossWins = (STATE.bossWins || 0) + 1;
+    } else if (outcome === 'draw') {
+      STATE.draws = (STATE.draws || 0) + 1; STATE.points += 10; STATE.xp += 20;
+    } else {
+      STATE.losses += 1; STATE.points += 5; STATE.xp += 15;
+      STATE.streak = 0;
+    }
+    const hist = Array.isArray(STATE.matchHistory) ? [...STATE.matchHistory] : [];
+    hist.unshift({
+      at: Date.now(),
+      outcome,
+      playerDeck: b.playerDeckName || 'Deck Perso',
+      oppDeck: b.opp.name,
+      aiLevel: b.aiLevel || 'tactique',
+      pPts: b.player.pts,
+      oPts: b.opp.pts,
+      turns: b.turn
+    });
+    STATE.matchHistory = hist.slice(0, 20);
+    saveState();
+  }
 
   if (outcome === 'win') {
-    STATE.wins += 1; STATE.packs += 1; STATE.points += aiMeta.winPts; STATE.xp += aiMeta.winXp;
-    STATE.streak = (STATE.streak || 0) + 1;
-    STATE.bestStreak = Math.max(STATE.bestStreak || 0, STATE.streak);
-    if (b.aiLevel === 'boss') STATE.bossWins = (STATE.bossWins || 0) + 1;
     AUDIO.win();
     VFX.packTearBurst(window.innerWidth / 2, window.innerHeight / 2, true);
     document.getElementById('res-title').textContent = 'Victoire !';
-    document.getElementById('res-sub').textContent = `+1 Booster gratuit · +${aiMeta.winPts} Points Booster · +${aiMeta.winXp} XP (${aiMeta.label})`;
+    const packTxt = packGranted
+      ? `+1 Booster (${aiPacksNow}/${AI_PACK_DAILY_CAP} jour)`
+      : `Quota IA ${AI_PACK_DAILY_CAP}/${AI_PACK_DAILY_CAP} atteint`;
+    document.getElementById('res-sub').textContent = `${packTxt} · +${aiMeta.winPts} pts · +${aiMeta.winXp} XP (${aiMeta.label})`;
   } else if (outcome === 'draw') {
-    STATE.draws = (STATE.draws || 0) + 1; STATE.points += 10; STATE.xp += 20;
     AUDIO.rareHolo();
     document.getElementById('res-title').textContent = 'Égalité !';
     document.getElementById('res-sub').textContent = 'Double K.O. simultané : +10 Points Booster · +20 XP.';
   } else {
-    STATE.losses += 1; STATE.points += 5; STATE.xp += 15;
-    STATE.streak = 0;
     AUDIO.lose();
     document.getElementById('res-title').textContent = 'Défaite';
     document.getElementById('res-sub').textContent = 'Tu repars avec +5 Points Booster et +15 XP.';
   }
-
-  const hist = Array.isArray(STATE.matchHistory) ? [...STATE.matchHistory] : [];
-  hist.unshift({
-    at: Date.now(),
-    outcome,
-    playerDeck: b.playerDeckName || 'Deck Perso',
-    oppDeck: b.opp.name,
-    aiLevel: b.aiLevel || 'tactique',
-    pPts: b.player.pts,
-    oPts: b.opp.pts,
-    turns: b.turn
-  });
-  STATE.matchHistory = hist.slice(0, 20);
-
-  saveState();
   if (countReadyAchievements() > prevReady) {
     toast('Nouveau défi prêt à réclamer dans Arène → Défis !');
   }
@@ -8381,17 +9042,167 @@ function renderDeckBuilder() {
 /* =====================================================================
    ATELIER : CUSTOM POKÉPOTE + SAVE EXPORT/IMPORT + PWA INSTALL
    ===================================================================== */
+let authMode = 'login';
+
+function openAuthModal(defaultMode = 'login') {
+  authMode = defaultMode;
+  const cfg = CLOUD.getConfig();
+  const configured = CLOUD.isConfigured();
+  const notCfg = document.getElementById('auth-not-configured');
+  const formsWrap = document.getElementById('auth-forms-wrap');
+  const cfgDetails = document.getElementById('cloud-cfg-details');
+  if (notCfg) notCfg.style.display = configured ? 'none' : 'block';
+  if (formsWrap) formsWrap.style.display = configured ? 'block' : 'none';
+  if (cfgDetails && !configured) cfgDetails.open = true;
+
+  const urlIn = document.getElementById('cfg-sb-url');
+  const keyIn = document.getElementById('cfg-sb-key');
+  if (urlIn) urlIn.value = cfg.url;
+  if (keyIn) keyIn.value = cfg.anonKey;
+
+  setAuthMode(authMode);
+  setAuthMsg('', '');
+  openModal('auth-modal');
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  document.querySelectorAll('#auth-tabs button').forEach(b => b.classList.toggle('active', b.dataset.authMode === mode));
+  const uField = document.getElementById('auth-user-field');
+  const uInput = document.getElementById('auth-username');
+  const submit = document.getElementById('auth-submit-btn');
+  const pwd = document.getElementById('auth-password');
+  if (uField) uField.style.display = mode === 'signup' ? 'flex' : 'none';
+  if (uInput) uInput.required = (mode === 'signup');
+  if (submit) submit.textContent = mode === 'signup' ? 'Créer mon compte' : 'Se connecter';
+  if (pwd) pwd.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+}
+
+function setAuthMsg(errTxt, okTxt) {
+  const e = document.getElementById('auth-err');
+  const o = document.getElementById('auth-ok');
+  if (e) { e.textContent = errTxt || ''; e.classList.toggle('show', !!errTxt); }
+  if (o) { o.textContent = okTxt || ''; o.classList.toggle('show', !!okTxt); }
+}
+
 function bindAtelier() {
   const form = document.getElementById('profile-form');
   if (form) {
-    form.onsubmit = e => {
+    form.onsubmit = async e => {
       e.preventDefault();
       const val = (document.getElementById('prof-name')?.value || '').trim().slice(0, 18);
       if (val.length < 2) { toast('Pseudo trop court (2 caractères minimum)'); return; }
-      STATE.playerName = val;
-      saveState();
+      if (CLOUD.isLoggedIn()) {
+        try {
+          const data = await CLOUD.rpc('rpc_update_settings', { p_username: val });
+          CLOUD.applyServerState(data);
+          CLOUD.fetchLeaderboard();
+        } catch (err) { toast(err.message); return; }
+      } else {
+        STATE.playerName = val;
+        saveState();
+      }
       AUDIO.attach();
       toast(`Pseudo enregistré : ${val}`);
+    };
+  }
+
+  const openAuth = () => {
+    if (CLOUD.isLoggedIn()) {
+      switchView('atelier');
+      CLOUD.syncState().then(() => { CLOUD.fetchLeaderboard(); toast('Coffre Cloud synchronisé !'); }).catch(err => toast(err.message));
+    } else {
+      openAuthModal('login');
+    }
+  };
+  document.getElementById('btn-account-pill').onclick = openAuth;
+  document.getElementById('btn-prof-auth').onclick = openAuth;
+  document.getElementById('btn-cloud-open-auth').onclick = () => openAuthModal('login');
+  document.getElementById('btn-cloud-sync').onclick = async () => {
+    try {
+      await CLOUD.syncState();
+      await CLOUD.fetchLeaderboard();
+      renderDex(); renderPackStage();
+      toast('Synchronisation Cloud effectuée !');
+    } catch (err) { toast(err.message); }
+  };
+  document.getElementById('btn-cloud-logout').onclick = async () => {
+    const ok = await askConfirm('Se déconnecter du Cloud ?', 'Tes données restent en sécurité sur le serveur. Tu pourras te reconnecter à tout moment.', 'Déconnexion', false);
+    if (ok) await CLOUD.signOut();
+  };
+  document.getElementById('btn-lb-refresh').onclick = () => CLOUD.fetchLeaderboard();
+
+  document.querySelectorAll('#auth-tabs button').forEach(b => {
+    b.onclick = () => { setAuthMode(b.dataset.authMode); setAuthMsg('', ''); };
+  });
+
+  const authForm = document.getElementById('auth-form');
+  if (authForm) {
+    authForm.onsubmit = async e => {
+      e.preventDefault();
+      if (CLOUD_BUSY) return;
+      const email = document.getElementById('auth-email').value.trim();
+      const pwd   = document.getElementById('auth-password').value;
+      const uname = document.getElementById('auth-username').value.trim();
+      const btn   = document.getElementById('auth-submit-btn');
+      setAuthMsg('', '');
+      CLOUD_BUSY = true;
+      if (btn) btn.disabled = true;
+      try {
+        if (authMode === 'signup') {
+          if (uname.length < 2) throw new Error('Choisis un pseudo de 2 à 18 caractères.');
+          const res = await CLOUD.signUp(email, pwd, uname);
+          if (res.loggedIn) {
+            closeModal('auth-modal');
+            AUDIO.goldFanfare();
+            toast(`Bienvenue ${STATE.playerName} ! Compte Cloud actif.`);
+            CLOUD.fetchLeaderboard();
+            renderPackStage(); renderDex(); if (!BATTLE) renderBattleLobby();
+          } else {
+            setAuthMsg('', "Compte créé ! Vérifie tes emails (ou désactive 'Confirm email' dans Supabase), puis connecte-toi.");
+            setAuthMode('login');
+          }
+        } else {
+          await CLOUD.signIn(email, pwd);
+          closeModal('auth-modal');
+          AUDIO.rareHolo();
+          toast(`Connecté : ${STATE.playerName}`);
+          CLOUD.fetchLeaderboard();
+          renderPackStage(); renderDex(); if (!BATTLE) renderBattleLobby();
+        }
+      } catch (err) {
+        setAuthMsg(err.message, '');
+      } finally {
+        CLOUD_BUSY = false;
+        if (btn) btn.disabled = false;
+      }
+    };
+  }
+
+  const cfgForm = document.getElementById('cloud-cfg-form');
+  if (cfgForm) {
+    cfgForm.onsubmit = e => {
+      e.preventDefault();
+      const u = document.getElementById('cfg-sb-url').value.trim();
+      const k = document.getElementById('cfg-sb-key').value.trim();
+      if (!u.startsWith('http') || k.length < 20) {
+        setAuthMsg('URL Supabase ou clé Anon invalide.', '');
+        return;
+      }
+      CLOUD.saveLocalConfig(u, k);
+      renderCloudUI();
+      openAuthModal(authMode);
+      setAuthMsg('', 'Serveur Supabase enregistré ! Connecte-toi ou crée ton compte.');
+    };
+  }
+  const cfgClear = document.getElementById('btn-cfg-clear');
+  if (cfgClear) {
+    cfgClear.onclick = () => {
+      CLOUD.saveLocalConfig('', '');
+      CLOUD.saveSession(null);
+      renderCloudUI();
+      openAuthModal('login');
+      toast('Configuration serveur locale effacée');
     };
   }
 
@@ -8401,13 +9212,16 @@ function bindAtelier() {
   const resetBtn = document.getElementById('btn-reset-all');
   if (resetBtn) {
     resetBtn.onclick = async () => {
-      const ok = await askConfirm('Réinitialiser le compte local ?', 'Ta collection, tes boosters, tes défis et ton historique seront effacés définitivement.', 'Réinitialiser', true);
+      const ok = await askConfirm('Réinitialiser le cache local ?', 'Seules les données hors-ligne de cet appareil seront effacées (ton compte Cloud n’est pas supprimé).', 'Réinitialiser', true);
       if (!ok) return;
       try { await IDB.clear(); } catch {}
-      STATE = defaultState();
-      saveState();
+      localStorage.removeItem(STORE_KEY);
+      if (!CLOUD.isLoggedIn()) {
+        STATE = defaultState();
+        saveState();
+      }
       BATTLE = null; revealState = null;
-      toast('Compte local réinitialisé');
+      toast('Cache local réinitialisé');
       switchView('boosters');
     };
   }
@@ -8446,6 +9260,7 @@ async function boot() {
   document.getElementById('db-close').innerHTML = SVG.ui.close;
   const dc = document.getElementById('discard-close'); if (dc) dc.innerHTML = SVG.ui.close;
   const lc = document.getElementById('log-close'); if (lc) lc.innerHTML = SVG.ui.close;
+  const ac = document.getElementById('auth-close'); if (ac) ac.innerHTML = SVG.ui.close;
   bindSheetSwipes();
   document.querySelector('#nav-boosters .nav-ic').innerHTML = SVG.ui.pack;
   document.querySelector('#nav-collection .nav-ic').innerHTML = SVG.ui.dex;
@@ -8480,10 +9295,20 @@ async function boot() {
       if (!revealState) renderPackStage();
     };
   });
-  document.getElementById('btn-claim-free').onclick = () => {
-    STATE.packs += 1;
-    STATE.nextFreePackAt = Date.now() + FREE_PACK_MS;
-    saveState(); tickFreePack();
+  document.getElementById('btn-claim-free').onclick = async () => {
+    if (CLOUD_BUSY) return;
+    if (CLOUD.isLoggedIn()) {
+      CLOUD_BUSY = true;
+      try {
+        const data = await CLOUD.rpc('rpc_claim_free_pack', {});
+        CLOUD.applyServerState(data);
+      } catch (err) { toast(err.message); return; }
+      finally { CLOUD_BUSY = false; }
+    } else {
+      STATE.packs += 1;
+      STATE.nextFreePackAt = Date.now() + FREE_PACK_MS;
+      saveState(); tickFreePack();
+    }
     AUDIO.rareHolo(); toast('+1 Booster gratuit ajouté !');
     if (!revealState) renderPackStage();
   };
@@ -8503,12 +9328,23 @@ async function boot() {
 
   // Deck builder buttons
   document.getElementById('db-clear').onclick = () => { draftDeck = []; renderDeckBuilder(); };
-  document.getElementById('db-save').onclick = () => {
-    const v = validateDeckList(draftDeck);
+  document.getElementById('db-save').onclick = async () => {
+    const v = validateDeckList(draftDeck, { requireOwned: true });
     if (!v.ok) { toast(v.errors[0]); renderDeckBuilder(); return; }
-    STATE.customDeck = [...draftDeck];
-    STATE.selectedDeck = 'custom';
-    saveState(); closeModal('deck-modal');
+    if (CLOUD.isLoggedIn()) {
+      try {
+        const data = await CLOUD.rpc('rpc_update_settings', {
+          p_custom_deck: [...draftDeck],
+          p_selected_deck: 'custom'
+        });
+        CLOUD.applyServerState(data);
+      } catch (err) { toast(err.message); return; }
+    } else {
+      STATE.customDeck = [...draftDeck];
+      STATE.selectedDeck = 'custom';
+      saveState();
+    }
+    closeModal('deck-modal');
     toast('Deck personnalisé enregistré !');
     renderBattleLobby();
   };
@@ -8518,8 +9354,21 @@ async function boot() {
   document.getElementById('res-rematch').onclick = () => { closeModal('result-modal'); BATTLE = null; renderBattleLobby(); };
 
   bindAtelier();
+  CLOUD.loadSession();
+  renderCloudUI();
   renderCoinSkinsUI();
   renderPackStage();
+
+  if (CLOUD.isLoggedIn()) {
+    CLOUD.syncState().then(() => {
+      renderCoinSkinsUI();
+      if (!revealState) renderPackStage();
+      CLOUD.fetchLeaderboard();
+    }).catch(() => {
+      CLOUD.saveSession(null);
+      renderCloudUI();
+    });
+  }
 
   // Hide splash
   setTimeout(() => { document.getElementById('splash')?.classList.add('hide'); }, 520);
