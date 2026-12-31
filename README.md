@@ -1,17 +1,18 @@
-# PokéPote — Édition Studio Pro Complète (v6 · Phases A + B + C)
+# PokéPote — Édition Loyale (v7 · Phase 1)
 
 Jeu de cartes TCG collector 100 % autonome (HTML/CSS/JS vanilla, zéro dépendance, zéro emoji, optimisé iPhone PWA & Desktop).
 
-## Nouveautés v6 — Phase C (Finale Studio Pro)
-- **Vols Physiques de Cartes 3D (`VFX.flyCard`)** : trajectoires de Bézier GPU avec arc d'élévation, traînée de diamants et bruitage d'air WebAudio (`AUDIO.cardWhoosh`) pour chaque action de plateau :
-  - Pioche **Deck → Main** (avec retournement 3D en plein vol),
-  - Pose **Main → Banc** (joueur & IA) avec amorti d'atterrissage,
-  - Lancement des **Dresseurs & Stades** au centre du tapis,
-  - Échange physique croisé sur **Retraite**,
-  - **K.O. en éclats incandescents (`VFX.shatterCard`)** : fracturation réelle de la carte K.O. en 12 fragments 3D brûlants + son de bris cristallin.
-- **Pilier d'Évolution Volumétrique (`VFX.evoPillar`)** : colonne lumineuse verticale de la couleur du type, anneaux d'énergie ascendants, pluie de diamants montants, flash d'ascension sur le slot et crescendo harmonique WebAudio renforcé au Niveau 2.
-- **Ambiance Live Canvas (`#ambient-canvas`)** : fond atmosphérique réactif en temps réel selon le **Stade actif** (*L'O'Donnell's* en bulles ambrées & brume émeraude ; *Le 32* en faisceaux laser doux & bokeh néon) ou le **type du PokéPote Actif** (braises Feu, étincelles Électrik, bulles Poison, spores Plante, orbes Psy, éclats Acier, etc.).
+## Nouveautés v7 — Phase 1 (Assainissement, Audit & Julien « Mama »)
+- **Mode 100 % Loyal (fin du God Mode)** : suppression du God Pack Démo, de l'import JSON falsifiable et des cartes custom hors-règles. Chaque deck personnel et chaque deck thématique requiert désormais de posséder réellement les cartes en collection, avec 1 **Escouade de Prêt** débutant toujours jouable.
+- **Nouvelle lignée officielle #37–#39 — Julien « Mama » (Combat)** : *Mamapétrin* (Base), *Mamagalère* (Niv.1) et *Mamalégende* (Niv.2 Holo), plus le 7e deck thématique *Road-Trip & Bar*.
+- **5 correctifs moteur & PWA** :
+  1. `fx.discardOppHand` ajoute bien la carte défaussée dans la pile Défausse adverse.
+  2. `defMon.status.immune` bloque aussi les statuts offensifs secondaires (Poison, Brûlure, Confusion, Paralysie, vol d'énergie, switch forcé).
+  3. `fx.forceSwitchOpp` nettoie les états spéciaux actifs du PokéPote renvoyé sur le Banc.
+  4. `fx.allPoison` n'empoisonne plus le Banc (zéro badge fantôme).
+  5. `sw.js` (`pokepote-v7-p1`) passe `index.html` en *Network-First* et exclut le trafic cross-origin en prévision de Supabase (Phase 2).
+- **Onglet Profil & Coffre** : réglage du pseudo dresseur prêt pour les comptes cloud (Phase 2), Pièce 3D Collector et taux de drop exacts synchronisés.
 
 ## Déploiement
-- **En local** : double-clique sur `pokepote-autonome-v6-c.html`.
-- **GitHub Pages / Netlify / iPhone PWA** : extrais `pokepote/` depuis `pokepote-github-v6-c.zip` (Service Worker `pokepote-v6-c`).
+- **En local** : double-clique sur `pokepote-autonome-v7-p1.html`.
+- **GitHub Pages / Netlify / iPhone PWA** : extrais `pokepote/` depuis `pokepote-github-v7-p1.zip`.

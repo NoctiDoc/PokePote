@@ -1,5 +1,5 @@
-/* PokéPote Service Worker — cache offline PWA (v6-C Studio Pro Complete — 44 cartes) */
-const CACHE_NAME = 'pokepote-v6-c';
+/* PokéPote Service Worker — v7-P1 Fair-Play & Audit (47 cartes) */
+const CACHE_NAME = 'pokepote-v7-p1';
 const ASSETS = [
   "./",
   "./index.html",
@@ -40,6 +40,9 @@ const ASSETS = [
   "./cards/34-axelmode.webp",
   "./cards/35-axeltempo.webp",
   "./cards/36-uptempaxelle.webp",
+  "./cards/37-mamapetrin.webp",
+  "./cards/38-mamagalere.webp",
+  "./cards/39-mamalegende.webp",
   "./cards/s07-odonnells.webp",
   "./cards/s08-le32.webp",
   "./cards/t01-doliprane.webp",
@@ -69,6 +72,23 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isHtml = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  if (isHtml) {
+    event.respondWith(
+      fetch(event.request).then(resp => {
+        if (resp && resp.ok) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return resp;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then(cached => {
       const network = fetch(event.request).then(resp => {

@@ -2637,6 +2637,79 @@ body {
   65%  { transform: scale(0.97) translateY(1px); filter: brightness(1.05); }
   100% { transform: scale(1) translateY(0); filter: brightness(1); }
 }
+
+
+/* =====================================================================
+   v7 PHASE 1 — FAIR-PLAY DECK LOCKS, LOANER BADGE & PROFIL COFFRE
+   ===================================================================== */
+.deck-card.locked-deck {
+  opacity: 0.62;
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.deck-card.locked-deck:hover {
+  background: var(--bg-surface);
+  border-color: rgba(230, 184, 76, 0.34);
+}
+.deck-status-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  margin-top: 9px; padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 10.5px; font-weight: 800;
+}
+.deck-badge-loaner {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+  background: rgba(72, 184, 230, 0.18); border: 1px solid rgba(72, 184, 230, 0.5); color: #8adfff;
+}
+.deck-badge-ready {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+  background: rgba(56, 193, 114, 0.16); border: 1px solid rgba(56, 193, 114, 0.45); color: #7ef0ae;
+}
+.deck-badge-lock {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 800;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--text-dim);
+}
+.deck-badge-lock svg { width: 11px; height: 11px; }
+
+.db-item.unowned {
+  opacity: 0.34;
+  filter: grayscale(0.95);
+  cursor: not-allowed;
+}
+.db-owned-cap {
+  position: absolute; bottom: 2px; right: 2px;
+  padding: 1px 4px; border-radius: 4px;
+  background: rgba(7, 11, 20, 0.88); border: 1px solid rgba(230, 184, 76, 0.3);
+  font-size: 8.5px; font-weight: 800; color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.profile-banner {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px; border-radius: 16px; margin-bottom: 14px;
+  background: linear-gradient(155deg, rgba(24, 35, 58, 0.96), rgba(10, 15, 27, 0.98));
+  border: 1.5px solid rgba(230, 184, 76, 0.32);
+  box-shadow: var(--bevel-top), 0 14px 32px rgba(0, 0, 0, 0.5);
+}
+.profile-avatar {
+  width: 58px; height: 58px; border-radius: 16px; object-fit: cover; flex-shrink: 0;
+  border: 1.5px solid var(--brass-mid);
+  box-shadow: 0 6px 18px rgba(230, 184, 76, 0.25);
+}
+.profile-id-meta { flex: 1; min-width: 0; }
+.profile-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.profile-pseudo { font-size: 18px; font-weight: 900; color: var(--brass-hi); }
+.fairplay-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+  background: rgba(56, 193, 114, 0.16); border: 1px solid rgba(56, 193, 114, 0.45); color: #7ef0ae;
+}
 </style>
 </head>
 <body>
@@ -2697,7 +2770,7 @@ body {
         <div class="sec-head">
           <div>
             <h1 class="sec-title">PotesDex</h1>
-            <p class="sec-sub" id="dex-sub">12 lignées complètes (36 PokéPotes) et 8 cartes tactiques</p>
+            <p class="sec-sub" id="dex-sub">13 lignées complètes (39 PokéPotes) et 8 cartes tactiques</p>
           </div>
           <div class="seg" id="dex-view-seg">
             <button class="active" data-mode="grid">Grille</button>
@@ -2708,7 +2781,7 @@ body {
         <div class="progress-card">
           <div class="progress-row">
             <span class="sec-sub" style="margin:0">Progression PokéPotes</span>
-            <span class="progress-num" id="dex-progress-txt">0 / 36</span>
+            <span class="progress-num" id="dex-progress-txt">0 / 39</span>
           </div>
           <div class="progress-bar"><div class="progress-fill" id="dex-progress-fill"></div></div>
         </div>
@@ -2733,67 +2806,36 @@ body {
       <div class="battle-lobby-wrap" id="battle-root"></div>
     </section>
 
-    <!-- VIEW 4: ATELIER & PARAMÈTRES -->
+    <!-- VIEW 4: PROFIL & COFFRE (FAIR-PLAY) -->
     <section class="view" id="view-atelier">
       <div class="view-narrow">
         <div class="sec-head">
           <div>
-            <h1 class="sec-title">Atelier &amp; Coffre</h1>
-            <p class="sec-sub">Ajoute des potes, sauvegarde ou installe l'app</p>
+            <h1 class="sec-title">Profil &amp; Coffre</h1>
+            <p class="sec-sub">Identité dresseur, pièce 3D et progression loyale</p>
+          </div>
+        </div>
+
+        <div class="profile-banner">
+          <img class="profile-avatar" data-asset="emblem" src="./icons/emblem.webp" alt="Profil">
+          <div class="profile-id-meta">
+            <div class="profile-name-row">
+              <span class="profile-pseudo" id="profile-pseudo-display">Dresseur</span>
+              <span class="fairplay-chip">Mode Loyal</span>
+            </div>
+            <p class="sec-sub" id="stats-summary" style="margin-top:4px"></p>
           </div>
         </div>
 
         <div class="panel">
-          <h3>Nouvelle carte PokéPote</h3>
-          <form id="atelier-form" class="form-grid">
-            <div class="field">
-              <label for="at-name">Nom du Pokémon</label>
-              <input id="at-name" required maxlength="20" placeholder="Ex: Bibinoss">
-            </div>
-            <div class="field">
-              <label for="at-friend">Pote inspiré</label>
-              <input id="at-friend" required maxlength="20" placeholder="Ex: Antoine">
-            </div>
-            <div class="field">
-              <label for="at-type">Type</label>
-              <select id="at-type">
-                <option value="poison">Poison</option>
-                <option value="fire">Feu</option>
-                <option value="grass">Plante</option>
-                <option value="fighting">Combat</option>
-                <option value="psychic">Psy</option>
-                <option value="dark">Obscurité</option>
-                <option value="electric">Électrik</option>
-                <option value="metal">Métal</option>
-                <option value="normal">Incolore</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="at-stage">Stade</label>
-              <select id="at-stage">
-                <option value="0">Base (60 PV)</option>
-                <option value="1">Niveau 1 (100 PV)</option>
-                <option value="2">Niveau 2 (150 PV)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="at-atk1">Attaque 1</label>
-              <input id="at-atk1" required maxlength="24" placeholder="Ex: Retour de soirée">
-            </div>
-            <div class="field">
-              <label for="at-dmg1">Dégâts</label>
-              <input id="at-dmg1" type="number" min="10" max="160" step="10" value="30">
-            </div>
+          <h3>Identité Dresseur</h3>
+          <form id="profile-form" class="form-grid">
             <div class="field form-full">
-              <label for="at-lore">Lore PotesDex</label>
-              <textarea id="at-lore" rows="2" maxlength="160" placeholder="Anecdote courte..."></textarea>
+              <label for="prof-name">Ton pseudo (affiché en combat &amp; futur mode Amis)</label>
+              <input id="prof-name" required minlength="2" maxlength="18" placeholder="Ex: Alex, Julien, Chloé...">
             </div>
-            <div class="field form-full">
-              <label for="at-img">Illustration (sauvegardée en local)</label>
-              <input id="at-img" type="file" accept="image/*">
-            </div>
-            <div class="form-full row-actions">
-              <button type="submit" class="btn btn-gold">Ajouter au PotesDex</button>
+            <div class="form-full row-actions" style="margin-top:4px">
+              <button type="submit" class="btn btn-gold btn-sm">Enregistrer le pseudo</button>
             </div>
           </form>
         </div>
@@ -2808,23 +2850,21 @@ body {
         </div>
 
         <div class="panel">
-          <h3>Sauvegarde &amp; Profil</h3>
-          <p class="sec-sub" id="stats-summary" style="margin-bottom:10px"></p>
-          <div class="row-actions">
-            <button class="btn btn-ghost btn-sm" id="btn-export-save">Exporter sauvegarde (.json)</button>
-            <label class="btn btn-ghost btn-sm" for="input-import-save" style="cursor:pointer">Importer sauvegarde</label>
-            <input type="file" id="input-import-save" accept=".json,application/json" class="sr-only">
-            <button class="btn btn-ghost btn-sm" id="btn-install-pwa" style="display:none">Installer sur l'écran d'accueil</button>
-            <button class="btn btn-danger btn-sm" id="btn-reset-all">Réinitialiser</button>
-          </div>
+          <h3>Taux de tirage &amp; Règles Fair-Play</h3>
+          <p class="sec-sub" style="line-height:1.55">
+            <strong>Boosters (5 cartes) :</strong> slots 1–3 Commune (65 %) / Peu commune (35 %) · Slot 4 : Peu commune (66 %) / Rare Holo (29 %) / Gold Foil (5 %) · Slot 5 : Peu commune (42 %) / Rare Holo (48 %) / Gold Foil (10 %).<br>
+            <strong>Decks :</strong> 1 <em>Escouade de Prêt</em> toujours jouable + decks construits uniquement avec tes cartes possédées.<br>
+            <strong>Combat :</strong> Base / Niv.1 = 1 pt KO · Niv.2 = 2 pts KO · Victoire à 3 pts = +1 Booster gratuit.
+          </p>
         </div>
 
         <div class="panel">
-          <h3>Équipes rapides &amp; Rareté</h3>
-          <p class="sec-sub" style="line-height:1.5">
-            Taux de tirage : slots 1–3 Commune (65%) / Peu commune (35%). Slot 4 : Peu commune (68%) / Rare Holo (28%) / Gold Foil (4%). Slot 5 : Peu commune (45%) / Rare Holo (47%) / Gold Foil (8%).<br>
-            Poids combat : Base / Niv.1 = 1 pt KO · Niv.2 = 2 pts KO · Victoire à 3 pts = +1 Booster gratuit.
-          </p>
+          <h3>Application &amp; Compte local</h3>
+          <p class="sec-sub" style="margin-bottom:10px">Ta collection est sauvegardée localement sur cet appareil en attendant la synchronisation cloud entre potes (Phase 2).</p>
+          <div class="row-actions">
+            <button class="btn btn-ghost btn-sm" id="btn-install-pwa" style="display:none">Installer sur l'écran d'accueil</button>
+            <button class="btn btn-danger btn-sm" id="btn-reset-all">Réinitialiser le compte</button>
+          </div>
         </div>
       </div>
     </section>
@@ -2842,7 +2882,7 @@ body {
         <span class="nav-ic"></span><span>Combat</span><span class="nav-badge" id="nav-battle-badge" style="display:none">0</span>
       </button>
       <button class="nav-btn" data-view="atelier" id="nav-atelier">
-        <span class="nav-ic"></span><span>Atelier</span>
+        <span class="nav-ic"></span><span>Profil</span>
       </button>
     </div>
   </nav>
@@ -2868,7 +2908,7 @@ body {
       <h2 class="modal-title">Deck personnalisé (<span id="db-count-lbl">0</span>/12)</h2>
       <button class="icon-btn" data-close="deck-modal" aria-label="Fermer" id="db-close"></button>
     </div>
-    <p class="sec-sub" style="margin-top:-6px">Choisis 12 cartes (max 2/carte, au moins 2 Base, et chaque Niv.1/Niv.2 exige son stade précédent).</p>
+    <p class="sec-sub" style="margin-top:-6px">Choisis 12 cartes parmi ta collection possédée (max 2/carte, au moins 2 Base, pré-évolutions requises).</p>
     <div id="db-content"></div>
     <div class="row-actions" style="justify-content:flex-end">
       <button class="btn btn-ghost btn-sm" id="db-clear">Vider</button>
@@ -3449,6 +3489,44 @@ const POKEPOTES = [
       { name: 'Fashion Week 250 BPM', cost: ['electric', 'electric'], dmg: 80, eff: 'Le Défenseur est Confus et Paralysé.', fx: { confuse: true, paralyze: true } },
       { name: 'Drip Électrique Ultime', cost: ['electric', 'electric', 'electric', 'normal'], dmg: 130, eff: 'Défausse 1 Énergie Électrik. 20 dégâts au Banc adverse.', fx: { discardSelf: 1, benchDmg: 20 } }
     ]
+  },
+
+  /* 13. JULIEN « MAMA » (Combat) */
+  {
+    id: '37-mamapetrin', num: '37', printedNum: '37', friend: 'Julien (Mama)', lineId: 'mama',
+    name: 'Mamapétrin', category: 'Pokémon Valise Perdue', stage: 0, evolvesFrom: null,
+    type: 'fighting', hp: 60, rarity: 'common', canGold: false, edition: 'night',
+    weakness: 'psychic', resistance: null, resistVal: 0, retreat: 1,
+    size: '0,7 m', weight: '19 kg',
+    lore: "À peine débarqué d'un avion à l'autre bout du globe, il trouve déjà le moyen de se lancer dans une soirée improbable.",
+    attacks: [
+      { name: 'Billet Dernière Minute', cost: ['fighting'], dmg: 20, eff: 'Piochez 1 carte.', fx: { draw: 1 } },
+      { name: 'Pétrin Express', cost: ['fighting', 'normal'], dmg: 30, eff: 'Lancez une pièce. Face : le Défenseur est Confus.', fx: { coinConfuse: true } }
+    ]
+  },
+  {
+    id: '38-mamagalere', num: '38', printedNum: '38', friend: 'Julien (Mama)', lineId: 'mama',
+    name: 'Mamagalère', category: 'Pokémon Pétrin Nocturne', stage: 1, evolvesFrom: '37-mamapetrin',
+    type: 'fighting', hp: 90, rarity: 'uncommon', canGold: false, edition: 'night',
+    weakness: 'psychic', resistance: null, resistVal: 0, retreat: 2,
+    size: '1,4 m', weight: '54 kg',
+    lore: "Personne ne comprend comment il a fini poursuivi par un videur à Bangkok sans chaussures, mais il a quand même ramené la meilleure histoire de l'année.",
+    attacks: [
+      { name: 'Raccourci Suspect', cost: ['fighting', 'normal'], dmg: 40, eff: 'Le Défenseur est Confus.', fx: { confuse: true } },
+      { name: 'Fuite en Tuk-Tuk', cost: ['fighting', 'fighting', 'normal'], dmg: 60, eff: 'Pièce : Face +30 dégâts, Pile 10 dégâts à Mamagalère.', fx: { coinBonusOrRecoil: { bonus: 30, recoil: 10 } } }
+    ]
+  },
+  {
+    id: '39-mamalegende', num: '39', printedNum: '39', friend: 'Julien (Mama)', lineId: 'mama',
+    name: 'Mamalégende', category: 'Pokémon Globetrotter Chaos', stage: 2, evolvesFrom: '38-mamagalere',
+    type: 'fighting', hp: 140, rarity: 'rare', canGold: true, edition: 'night',
+    weakness: 'psychic', resistance: null, resistVal: 0, retreat: 3,
+    size: '2,1 m', weight: '112 kg',
+    lore: "Nul ne sait comment il survit à ses propres voyages, mais chacun de ses pétrins en soirée devient une légende racontée pendant dix ans.",
+    attacks: [
+      { name: 'Anecdote Invraisemblable', cost: ['fighting', 'fighting', 'normal'], dmg: 70, eff: 'Le Défenseur est Confus. Piochez 2 cartes.', fx: { confuse: true, draw: 2 } },
+      { name: 'Odyssée de Fin de Nuit', cost: ['fighting', 'fighting', 'normal'], dmg: 120, eff: 'Pièce : Face +40 dégâts, Pile 20 dégâts au Banc adverse.', fx: { coinBonusOrBench: { bonus: 40, bench: 20 } } }
+    ]
   }
 ];
 
@@ -3502,13 +3580,28 @@ const PRESET_DECKS = [
     id: 'nuit-blanche', name: 'Nuit Blanche', types: ['normal', 'psychic'],
     desc: 'Tankiness Sommeil/Invulnérable avec Benoît et illusions dévastatrices de Romain.',
     cards: ['04-benchuin','04-benchuin','05-benouxor','06-chui-titan','10-prestidigeo','10-prestidigeo','11-magi-bourre','12-ko-cadabra','t01-doliprane','t03-uber','t06-after','s07-odonnells']
+  },
+  {
+    id: 'road-trip-bar', name: 'Road-Trip & Bar', types: ['fighting', 'dark'],
+    desc: 'Pétrins internationaux de Julien (Mama) avec pioche/confusion et arnaques du Voleur de Ricard.',
+    cards: ['37-mamapetrin','37-mamapetrin','38-mamagalere','39-mamalegende','07-volanis','07-volanis','08-ricarnaque','09-pastisscroc','t01-doliprane','t02-kebab','t06-after','s07-odonnells']
   }
 ];
 
+/* Deck de Prêt débutant — seul deck jouable sans posséder les cartes */
+const LOANER_DECK = {
+  id: 'loaner-starter',
+  name: 'Escouade de Prêt',
+  isLoaner: true,
+  types: ['poison', 'fighting'],
+  desc: 'Deck équilibré prêté par le club (Base + Niv.1) pour lancer tes premiers duels et gagner des boosters.',
+  cards: ['01-gratteo','01-gratteo','02-quaranteo','37-mamapetrin','37-mamapetrin','38-mamagalere','04-benchuin','04-benchuin','t01-doliprane','t02-kebab','t03-uber','t06-after']
+};
+
 const EDITIONS = {
-  all:      { label: 'Complète',        sub: '36 PokéPotes + 8 Dresseurs & Stades', bg: 'linear-gradient(155deg,#172442 0%,#0b1222 50%,#1f2f52 100%)', ids: null },
+  all:      { label: 'Complète',        sub: '39 PokéPotes + 8 Dresseurs & Stades', bg: 'linear-gradient(155deg,#172442 0%,#0b1222 50%,#1f2f52 100%)', ids: null },
   festival: { label: 'Festival & Teuf', sub: 'Théo, Benoit, Morgan, Jules, Daubeuf, Axelle', bg: 'linear-gradient(155deg,#143025 0%,#0b131e 52%,#2a233d 100%)', ids: null },
-  night:    { label: 'Bar de Nuit',     sub: 'Voleur, Romain, Majid, Jérémy, Chloé, Alexandre', bg: 'linear-gradient(155deg,#381622 0%,#0d111e 52%,#16243d 100%)', ids: null }
+  night:    { label: 'Bar de Nuit',     sub: 'Voleur, Romain, Majid, Jérémy, Chloé, Alexandre, Mama', bg: 'linear-gradient(155deg,#381622 0%,#0d111e 52%,#16243d 100%)', ids: null }
 };
 
 /* ----- SVG ICON LIBRARY (100% vectoriel, zéro emoji) ----- */
@@ -3517,7 +3610,7 @@ const SVG = {
     pack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4l2-1h10l2 1v16l-2 1H7l-2-1V4z"/><path d="M5 8h14"/><path d="M12 11l2.2 3.2-2.2 2.8-2.2-2.8L12 11z"/></svg>',
     dex: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="10" rx="1.5"/><rect x="14" y="4" width="7" height="10" rx="1.5"/><rect x="3" y="17" width="7" height="4" rx="1"/><rect x="14" y="17" width="7" height="4" rx="1"/></svg>',
     battle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M9.5 6.5L21 18v3h-3L6.5 9.5"/><path d="M11 5L5 11"/></svg>',
-    tools: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>',
+    tools: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/></svg>',
     soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a9.5 9.5 0 010 14"/></svg>',
     soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
@@ -4706,8 +4799,8 @@ const FREE_PACK_MS = 4 * 60 * 60 * 1000; // 4h
 const CRAFT_COST = { common: 20, uncommon: 45, rare: 80, gold: 180 };
 
 function defaultState() {
-  // Offrir 1 Base de départ (Grattéo + Benchuin) + 3 boosters gratuits pour une expérience immédiate
   return {
+    playerName: 'Dresseur',
     owned: { '01-gratteo': { count: 1, gold: 0 }, '04-benchuin': { count: 1, gold: 0 }, 't01-doliprane': { count: 1, gold: 0 } },
     packs: 3,
     nextFreePackAt: Date.now() + FREE_PACK_MS,
@@ -4722,8 +4815,7 @@ function defaultState() {
     evolutionsDone: 0,
     weakHits: 0,
     opened: 0,
-    customCards: [],
-    selectedDeck: 'festival-toxique',
+    selectedDeck: 'loaner-starter',
     customDeck: [],
     claimedAchievements: {},
     matchHistory: [],
@@ -4739,7 +4831,12 @@ function loadState() {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed };
+    const merged = { ...defaultState(), ...parsed };
+    if (Array.isArray(merged.customDeck)) {
+      merged.customDeck = merged.customDeck.filter(id => POKEPOTES.some(c => c.id === id) || TRAINERS.some(c => c.id === id));
+    }
+    if (!merged.playerName || typeof merged.playerName !== 'string') merged.playerName = 'Dresseur';
+    return merged;
   } catch { return defaultState(); }
 }
 function saveState() {
@@ -4747,9 +4844,19 @@ function saveState() {
   updateHud();
 }
 
-function allPokemon() { return [...POKEPOTES, ...(STATE.customCards || [])]; }
-function allCards() { return [...allPokemon(), ...TRAINERS]; }
+function allPokemon() { return POKEPOTES; }
+function allCards() { return [...POKEPOTES, ...TRAINERS]; }
 function findCard(id) { return allCards().find(c => c.id === id) || null; }
+function ownedCountOf(id) { return Math.max(0, Number(STATE.owned?.[id]?.count || 0)); }
+function deckOwnershipProgress(cardIds) {
+  const need = {};
+  cardIds.forEach(id => { need[id] = (need[id] || 0) + 1; });
+  let have = 0;
+  for (const [id, n] of Object.entries(need)) {
+    have += Math.min(n, ownedCountOf(id));
+  }
+  return { have, total: cardIds.length, complete: have >= cardIds.length };
+}
 
 function levelInfo() {
   const lvl = Math.floor(STATE.xp / 120) + 1;
@@ -5179,11 +5286,15 @@ function updateHud() {
     soundBtn.innerHTML = STATE.muted ? SVG.ui.soundOff : SVG.ui.soundOn;
     soundBtn.classList.toggle('active', !STATE.muted);
   }
+  const profNameEl = document.getElementById('profile-pseudo-display');
+  if (profNameEl) profNameEl.textContent = STATE.playerName || 'Dresseur';
+  const profInput = document.getElementById('prof-name');
+  if (profInput && document.activeElement !== profInput) profInput.value = STATE.playerName || 'Dresseur';
   const statsEl = document.getElementById('stats-summary');
   if (statsEl) {
     const ownedPoke = POKEPOTES.filter(c => (STATE.owned[c.id]?.count || 0) > 0).length;
     const ownedTrain = TRAINERS.filter(c => (STATE.owned[c.id]?.count || 0) > 0).length;
-    statsEl.textContent = `${ownedPoke}/${POKEPOTES.length} PokéPotes · ${ownedTrain}/${TRAINERS.length} Dresseurs · ${STATE.opened} boosters ouverts · ${STATE.wins}V / ${STATE.losses}D${STATE.draws ? ` / ${STATE.draws}N` : ''}`;
+    statsEl.textContent = `${ownedPoke}/${POKEPOTES.length} PokéPotes · ${ownedTrain}/${TRAINERS.length} Tactiques · ${STATE.opened} boosters · ${STATE.wins}V / ${STATE.losses}D${STATE.draws ? ` / ${STATE.draws}N` : ''}`;
   }
 }
 
@@ -5224,11 +5335,11 @@ let revealState = null;
 function editionPool(ed) {
   const pokes = allPokemon();
   if (ed === 'all') return [...pokes, ...TRAINERS];
-  const filtered = pokes.filter(c => c.edition === ed || c.isCustom);
+  const filtered = pokes.filter(c => c.edition === ed);
   return [...filtered, ...TRAINERS];
 }
 
-function rollBooster(ed, godPack = false) {
+function rollBooster(ed) {
   const pool = editionPool(ed);
   const byR = r => {
     const arr = pool.filter(c => c.rarity === r);
@@ -5242,11 +5353,7 @@ function rollBooster(ed, godPack = false) {
   const cards = [];
   for (let i = 0; i < 5; i++) {
     let card, gold = false;
-    if (godPack) {
-      const wantGold = i >= 3 || Math.random() < 0.45;
-      card = pick(wantGold ? goldPool() : byR('rare'));
-      gold = wantGold && !!card.canGold;
-    } else if (i < 3) {
+    if (i < 3) {
       card = pick(Math.random() < 0.65 ? byR('common') : byR('uncommon'));
     } else if (i === 3) {
       const r = Math.random();
@@ -5265,8 +5372,8 @@ function rollBooster(ed, godPack = false) {
     cards.push({ card, gold, isNew });
   }
   STATE.opened += 1;
-  STATE.points += godPack ? 20 : 10;
-  STATE.xp += godPack ? 35 : 20;
+  STATE.points += 10;
+  STATE.xp += 20;
   saveState();
   return cards;
 }
@@ -5311,13 +5418,13 @@ function renderPackStage() {
       <div class="pack-hint">${canOpen ? 'Glisse la languette dorée de gauche à droite pour ouvrir le sceau' : 'Plus de boosters en stock — gagne un duel ou attends le timer !'}</div>
       <div class="pack-actions">
         <button class="btn btn-gold" id="btn-open-quick" ${canOpen ? '' : 'disabled'}>${SVG.ui.pack} Ouvrir (${STATE.packs})</button>
-        <button class="btn btn-ghost" id="btn-open-god">${SVG.ui.crown} God Pack Démo</button>
+        <button class="btn btn-ghost" id="btn-go-arena-packs">${SVG.ui.battle} Gagner des boosters</button>
       </div>
     </div>`;
 
   bindPackInteractions(canOpen);
-  document.getElementById('btn-open-quick').onclick = () => triggerPackOpen(false);
-  document.getElementById('btn-open-god').onclick = () => triggerPackOpen(true);
+  document.getElementById('btn-open-quick').onclick = () => triggerPackOpen();
+  document.getElementById('btn-go-arena-packs').onclick = () => switchView('battle');
 }
 
 function bindPackInteractions(canOpen) {
@@ -5350,7 +5457,7 @@ function bindPackInteractions(canOpen) {
 
   track.addEventListener('pointerdown', e => {
     if (!canOpen || opened) {
-      if (!canOpen) toast('Plus de boosters — gagne un duel ou teste le God Pack !');
+      if (!canOpen) toast('Plus de boosters — gagne un duel ou attends le timer !');
       return;
     }
     tearing = true; lastTickBucket = 0;
@@ -5380,7 +5487,7 @@ function bindPackInteractions(canOpen) {
     }
     if (pct >= 0.85) {
       tearing = false; opened = true;
-      triggerPackOpen(false);
+      triggerPackOpen();
     }
   });
 
@@ -5397,19 +5504,17 @@ function bindPackInteractions(canOpen) {
   track.addEventListener('pointercancel', endTear);
 }
 
-function triggerPackOpen(godPack) {
-  if (!godPack) {
-    if (STATE.packs <= 0) { toast('Aucun booster disponible'); return; }
-    STATE.packs -= 1;
-  }
+function triggerPackOpen() {
+  if (STATE.packs <= 0) { toast('Aucun booster disponible'); return; }
+  STATE.packs -= 1;
   const p3d = document.getElementById('pack-3d');
   const r = p3d ? p3d.getBoundingClientRect() : { left: window.innerWidth/2, top: window.innerHeight/2, width: 0, height: 0 };
   const cx = r.left + r.width / 2, cy = r.top + 56;
-  const pull = rollBooster(curEdition, godPack);
+  const pull = rollBooster(curEdition);
   const hasGold = pull.some(x => x.gold);
 
   AUDIO.packTear();
-  VFX.packTearBurst(cx, cy, hasGold || godPack);
+  VFX.packTearBurst(cx, cy, hasGold);
   if (p3d) {
     p3d.classList.add('torn');
     setTimeout(() => p3d.classList.add('opened'), 200);
@@ -5836,7 +5941,8 @@ function setBattleViewMode(inDuel) {
 }
 
 /* ----- STRICT DECK & EVOLUTION CHAIN VALIDATOR ----- */
-function validateDeckList(cardIds) {
+function validateDeckList(cardIds, opts = {}) {
+  const requireOwned = opts.requireOwned !== false;
   const errors = [];
   const invalidIds = new Set();
   const counts = {};
@@ -5853,6 +5959,10 @@ function validateDeckList(cardIds) {
     const c = findCard(id);
     if (!c) { errors.push(`Carte inconnue : ${id}`); invalidIds.add(id); continue; }
     if (n > 2) { errors.push(`${c.name} dépasse la limite de 2 exemplaires.`); invalidIds.add(id); }
+    if (requireOwned && n > ownedCountOf(id)) {
+      errors.push(`${c.name} : tu possèdes ${ownedCountOf(id)} exemplaire(s) sur ${n} requis.`);
+      invalidIds.add(id);
+    }
     if (!c.kind && c.stage > 0) {
       const prev = c.evolvesFrom ? findCard(c.evolvesFrom) : null;
       if (!prev || !counts[prev.id]) {
@@ -5900,13 +6010,18 @@ let lobbyTab = 'duel';
 function renderBattleLobby() {
   setBattleViewMode(false);
   const root = document.getElementById('battle-root');
-  const hasCustom = (STATE.customDeck || []).length === 12 && validateDeckList(STATE.customDeck).ok;
-  const allDecks = [...PRESET_DECKS];
+  const hasCustom = (STATE.customDeck || []).length === 12 && validateDeckList(STATE.customDeck, { requireOwned: true }).ok;
+  const allDecks = [LOANER_DECK];
   if (hasCustom) {
     const types = getDeckEnergyTypes(STATE.customDeck).slice(0, 3);
-    allDecks.push({ id: 'custom', name: 'Mon Deck Perso', types, desc: 'Ton deck 12 cartes sur mesure (lignées validées).', cards: STATE.customDeck });
+    allDecks.push({ id: 'custom', name: 'Mon Deck Perso', types, desc: 'Ton deck 12 cartes issu de ta vraie collection.', cards: STATE.customDeck, unlocked: true });
   }
-  if (!allDecks.some(d => d.id === STATE.selectedDeck)) STATE.selectedDeck = allDecks[0].id;
+  PRESET_DECKS.forEach(d => {
+    const prog = deckOwnershipProgress(d.cards);
+    allDecks.push({ ...d, ownedProg: prog, unlocked: prog.complete });
+  });
+  const playableDecks = allDecks.filter(d => d.isLoaner || d.unlocked);
+  if (!playableDecks.some(d => d.id === STATE.selectedDeck)) STATE.selectedDeck = playableDecks[0].id;
   const aiKey = AI_LEVELS[STATE.aiLevel] ? STATE.aiLevel : 'tactique';
   const aiMeta = AI_LEVELS[aiKey];
   const readyCount = countReadyAchievements();
@@ -5999,18 +6114,27 @@ function renderBattleLobby() {
       <div class="lobby-decks">
         ${allDecks.map(d => {
           const thumbs = [...new Set(d.cards)].slice(0, 4).map(id => findCard(id)).filter(Boolean);
+          const isPlayable = !!(d.isLoaner || d.unlocked);
+          const statusHtml = d.isLoaner
+            ? `<span class="deck-badge-loaner">Deck de Prêt</span><span style="color:var(--text-dim)">Toujours dispo</span>`
+            : d.id === 'custom'
+              ? `<span class="deck-badge-ready">Ta Collection</span><span style="color:var(--brass-hi)">12/12</span>`
+              : d.unlocked
+                ? `<span class="deck-badge-ready">Débloqué</span><span style="color:var(--brass-hi)">12/12</span>`
+                : `<span class="deck-badge-lock">${SVG.ui.lock} Verrouillé</span><span style="color:var(--text-dim)">${d.ownedProg.have}/${d.ownedProg.total} cartes</span>`;
           return `
-            <button class="deck-card ${STATE.selectedDeck === d.id ? 'active' : ''}" data-deck="${d.id}">
+            <button class="deck-card ${STATE.selectedDeck === d.id ? 'active' : ''} ${isPlayable ? '' : 'locked-deck'}" data-deck="${d.id}" data-locked="${isPlayable ? '0' : '1'}">
               <div class="deck-name"><span>${esc(d.name)}</span><span class="deck-types">${d.types.map(t => SVG.energy(t)).join('')}</span></div>
               <p class="deck-desc">${esc(d.desc)}</p>
               <div class="deck-preview">${thumbs.map(c => `<img src="${getCardImage(c)}" alt="${esc(c.name)}">`).join('')}</div>
+              <div class="deck-status-row">${statusHtml}</div>
             </button>`;
         }).join('')}
       </div>
       <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <div>
           <div style="font-weight:800;font-size:14px">Règles du duel &amp; Récompense</div>
-          <div class="sec-sub">6 decks couvrant les 12 lignées · Tour 1 sans attaque · Victoire = +1 Booster +${aiMeta.winPts} pts</div>
+          <div class="sec-sub">Mode Loyal · 7 decks adverses (13 lignées) · Tour 1 sans attaque · Victoire = +1 Booster +${aiMeta.winPts} pts</div>
         </div>
         <button class="btn btn-gold" id="btn-start-duel">${SVG.ui.battle} Lancer le duel</button>
       </div>`;
@@ -6020,7 +6144,7 @@ function renderBattleLobby() {
     <div class="sec-head" style="flex-wrap:wrap">
       <div>
         <h1 class="sec-title">Arène PokéPote</h1>
-        <p class="sec-sub">Règles TCG Pocket · 36 PokéPotes · 6 decks · Défis &amp; Historique</p>
+        <p class="sec-sub">Règles TCG Pocket · 39 PokéPotes · Mode Loyal · Défis &amp; Historique</p>
       </div>
       <div class="lobby-head-actions">
         <div class="lobby-subtabs">
@@ -6043,9 +6167,15 @@ function renderBattleLobby() {
       b.onclick = () => { STATE.aiLevel = b.dataset.aiLvl; saveState(); renderBattleLobby(); };
     });
     root.querySelectorAll('.deck-card').forEach(b => {
-      b.onclick = () => { STATE.selectedDeck = b.dataset.deck; saveState(); renderBattleLobby(); };
+      b.onclick = () => {
+        if (b.dataset.locked === '1') {
+          toast('Ouvre des boosters ou forge les cartes manquantes pour débloquer ce deck !');
+          return;
+        }
+        STATE.selectedDeck = b.dataset.deck; saveState(); renderBattleLobby();
+      };
     });
-    document.getElementById('btn-start-duel').onclick = () => startBattle(allDecks.find(d => d.id === STATE.selectedDeck) || PRESET_DECKS[0]);
+    document.getElementById('btn-start-duel').onclick = () => startBattle(playableDecks.find(d => d.id === STATE.selectedDeck) || LOANER_DECK);
   } else if (lobbyTab === 'challenges') {
     root.querySelectorAll('[data-claim-ach]').forEach(b => {
       b.onclick = () => claimAchievement(b.dataset.claimAch);
@@ -6106,7 +6236,7 @@ async function startBattle(playerDeckObj) {
     logs: [],
     stats: { pDmg: 0, pWeak: 0, pEvos: 0, pKOs: 0 },
     player: {
-      name: 'Toi', deck: pDeck, hand: pHand, discard: [],
+      name: STATE.playerName || 'Toi', deck: pDeck, hand: pHand, discard: [],
       active: null, bench: [null, null, null], pts: 0,
       energyTypes: pTypes,
       nextEnergy: rollEnergyType(pTypes),
@@ -7318,30 +7448,57 @@ async function executeAttack(side, atkIdx, matchId) {
       }
     }
 
-    // Standard coin effects
-    if (fx.coinBonus || fx.coinBonusOrConfuse || fx.coinConfuse || fx.coinParalyze || fx.coinSleepShield || fx.coinStealEnergy || fx.coinBench) {
+    const targetImmune = !!defMon.status.immune;
+
+    // Standard & Mama coin effects (respecting targetImmune on offensive statuses/energy steal)
+    if (fx.coinBonus || fx.coinBonusOrConfuse || fx.coinBonusOrRecoil || fx.coinBonusOrBench || fx.coinConfuse || fx.coinParalyze || fx.coinSleepShield || fx.coinStealEnergy || fx.coinBench) {
       const coinRes = side === 'player'
         ? await flipCoin3D(`${atk.name} — Effet sur Face`, matchId)
         : Math.random() < 0.5;
       if (!isMatchAlive(matchId)) return;
-      if (fx.coinBonus && coinRes && !defMon.status.immune) {
+      if (fx.coinBonus && coinRes && !targetImmune) {
         dmg += (defMon.card.weakness === atkMon.card.type ? fx.coinBonus * 2 : fx.coinBonus);
       }
       if (fx.coinBonusOrConfuse) {
-        if (coinRes && !defMon.status.immune) dmg += (defMon.card.weakness === atkMon.card.type ? fx.coinBonusOrConfuse * 2 : fx.coinBonusOrConfuse);
+        if (coinRes && !targetImmune) dmg += (defMon.card.weakness === atkMon.card.type ? fx.coinBonusOrConfuse * 2 : fx.coinBonusOrConfuse);
         else if (!coinRes) atkMon.status.confused = true;
       }
-      if (fx.coinConfuse && coinRes) defMon.status.confused = true;
-      if (fx.coinParalyze && coinRes) defMon.status.paralyzed = true;
+      if (fx.coinBonusOrRecoil) {
+        if (coinRes && !targetImmune) {
+          dmg += (defMon.card.weakness === atkMon.card.type ? fx.coinBonusOrRecoil.bonus * 2 : fx.coinBonusOrRecoil.bonus);
+        } else if (!coinRes) {
+          atkMon.hp = Math.max(0, atkMon.hp - fx.coinBonusOrRecoil.recoil);
+          if (fromEl) VFX.floatText(fromEl, `-${fx.coinBonusOrRecoil.recoil}`, 'dmg');
+        }
+      }
+      if (fx.coinBonusOrBench) {
+        if (coinRes && !targetImmune) {
+          dmg += (defMon.card.weakness === atkMon.card.type ? fx.coinBonusOrBench.bonus * 2 : fx.coinBonusOrBench.bonus);
+        } else if (!coinRes) {
+          opp.bench.forEach((bm, bi) => {
+            if (!bm) return;
+            bm.hp = Math.max(0, bm.hp - fx.coinBonusOrBench.bench);
+            const bel = document.querySelector(`[data-slot="${side === 'player' ? 'opp' : 'player'}-bench"][data-idx="${bi}"]`);
+            if (bel) VFX.floatText(bel, `-${fx.coinBonusOrBench.bench}`, 'dmg');
+          });
+        }
+      }
+      if (fx.coinConfuse && coinRes && !targetImmune) defMon.status.confused = true;
+      if (fx.coinParalyze && coinRes && !targetImmune) defMon.status.paralyzed = true;
       if (fx.coinSleepShield && coinRes) { atkMon.status.asleep = true; atkMon.status.immune = true; }
-      if (fx.coinStealEnergy && coinRes && defMon.energies.length) atkMon.energies.push(defMon.energies.pop());
+      if (fx.coinStealEnergy && coinRes && !targetImmune && defMon.energies.length) atkMon.energies.push(defMon.energies.pop());
       if (fx.coinBench && coinRes) {
-        opp.bench.filter(Boolean).forEach(bm => { bm.hp = Math.max(0, bm.hp - fx.coinBench); });
+        opp.bench.forEach((bm, bi) => {
+          if (!bm) return;
+          bm.hp = Math.max(0, bm.hp - fx.coinBench);
+          const bel = document.querySelector(`[data-slot="${side === 'player' ? 'opp' : 'player'}-bench"][data-idx="${bi}"]`);
+          if (bel) VFX.floatText(bel, `-${fx.coinBench}`, 'dmg');
+        });
       }
     }
 
     // Apply damage
-    if (defMon.status.immune) {
+    if (targetImmune) {
       dmg = 0;
       addBattleLog(`${defMon.card.name} est invulnérable et bloque ${atk.name} !`);
     } else {
@@ -7364,18 +7521,23 @@ async function executeAttack(side, atkIdx, matchId) {
       VFX.floatText(toEl, 'BLOQUÉ', 'info');
     }
 
-    // Apply secondary effects
-    if (fx.poison) defMon.status.poison = true;
-    if (fx.burn) defMon.status.burned = true;
+    // Apply offensive secondary effects ONLY if defender is NOT immune (Audit Fix #2)
+    if (!targetImmune) {
+      if (fx.poison) defMon.status.poison = true;
+      if (fx.burn) defMon.status.burned = true;
+      if (fx.confuse) defMon.status.confused = true;
+      if (fx.sleepOpp) defMon.status.asleep = true;
+      if (fx.paralyze) defMon.status.paralyzed = true;
+      if (fx.lock) defMon.status.locked = true;
+    }
+
+    // Self & field effects (allPoison affects active combatants only — Audit Fix #4)
     if (fx.selfPoison) atkMon.status.poison = true;
     if (fx.allPoison) {
-      [me.active, ...me.bench, opp.active, ...opp.bench].filter(Boolean).forEach(m => { m.status.poison = true; });
+      if (me.active) me.active.status.poison = true;
+      if (opp.active && !targetImmune) opp.active.status.poison = true;
     }
-    if (fx.confuse) defMon.status.confused = true;
     if (fx.selfConfuse) atkMon.status.confused = true;
-    if (fx.sleepOpp) defMon.status.asleep = true;
-    if (fx.paralyze) defMon.status.paralyzed = true;
-    if (fx.lock) defMon.status.locked = true;
     if (fx.anchor) atkMon.status.anchor = true;
     if (fx.selfSleep) atkMon.status.asleep = true;
     if (fx.immune) atkMon.status.immune = true;
@@ -7385,7 +7547,17 @@ async function executeAttack(side, atkIdx, matchId) {
     if (fx.fullHeal) { atkMon.hp = atkMon.maxHp; VFX.healFX(fromEl); AUDIO.heal(); VFX.floatText(fromEl, 'SOIN MAX', 'heal'); }
     if (fx.recoil) { atkMon.hp = Math.max(0, atkMon.hp - fx.recoil); VFX.floatText(fromEl, `-${fx.recoil}`, 'dmg'); }
     if (fx.discardSelf) discardMonEnergies(atkMon, fx.discardSelf, atkMon.card.type);
-    if (fx.discardOppHand && opp.hand.length) opp.hand.splice(Math.floor(Math.random() * opp.hand.length), 1);
+
+    // Discard opponent hand card properly into opp.discard (Audit Fix #1)
+    if (fx.discardOppHand && opp.hand.length) {
+      const dropIdx = Math.floor(Math.random() * opp.hand.length);
+      const droppedId = opp.hand.splice(dropIdx, 1)[0];
+      if (droppedId) {
+        opp.discard.push(droppedId);
+        const dc = findCard(droppedId);
+        addBattleLog(`${opp.name} défausse ${dc ? dc.name : '1 carte'} de sa main !`);
+      }
+    }
     if (fx.draw) { for (let i = 0; i < fx.draw; i++) if (me.deck.length && me.hand.length < 8) me.hand.push(me.deck.shift()); }
     if (fx.benchDmg) {
       opp.bench.forEach((bm, bi) => {
@@ -7395,10 +7567,13 @@ async function executeAttack(side, atkIdx, matchId) {
         if (bel) VFX.floatText(bel, `-${fx.benchDmg}`, 'dmg');
       });
     }
-    if (fx.forceSwitchOpp && defMon.hp > 0 && !defMon.status.anchor) {
+    // Force switch clears active-only status conditions (Audit Fix #3)
+    if (fx.forceSwitchOpp && !targetImmune && defMon.hp > 0 && !defMon.status.anchor) {
       const bi = side === 'opp' ? AI.pickBestForceSwitchTarget(opp) : opp.bench.findIndex(Boolean);
       if (bi >= 0 && opp.bench[bi]) {
         const tmp = opp.active; opp.active = opp.bench[bi]; opp.bench[bi] = tmp;
+        tmp.status.poison = false; tmp.status.burned = false; tmp.status.confused = false;
+        tmp.status.asleep = false; tmp.status.paralyzed = false; tmp.status.locked = false;
         addBattleLog(`${tmp.card.name} est renvoyé sur le Banc par la force de l'impact !`);
       }
     }
@@ -7812,7 +7987,12 @@ const AI = {
     if (fx.shield) score += fx.shield * 0.8;
     if (fx.immune) score += 35;
     if (fx.buffNext) score += fx.buffNext * 0.55;
-    if (fx.coinParalyze || fx.coinConfuse || fx.coinBonus) score += 12;
+    if (fx.allPoison && defMon && !defMon.status.poison) score += 16;
+    if (fx.discardOppHand) score += 18;
+    if (fx.forceSwitchOpp && oppBench.some(Boolean)) score += 14;
+    if (fx.coinBonusOrRecoil) score += fx.coinBonusOrRecoil.bonus * 0.45 - fx.coinBonusOrRecoil.recoil * 0.4;
+    if (fx.coinBonusOrBench) score += fx.coinBonusOrBench.bonus * 0.5 + oppBench.filter(Boolean).length * fx.coinBonusOrBench.bench * 0.35;
+    if (fx.coinParalyze || fx.coinConfuse || fx.coinBonus || fx.coinStealEnergy) score += 12;
     return score;
   },
 
@@ -8152,25 +8332,28 @@ function openDeckBuilder() {
 }
 function renderDeckBuilder() {
   document.getElementById('db-count-lbl').textContent = draftDeck.length;
-  const cards = allCards();
+  const cards = [...allCards()].sort((a, b) => (ownedCountOf(b.id) > 0 ? 1 : 0) - (ownedCountOf(a.id) > 0 ? 1 : 0));
   const counts = {};
   draftDeck.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
-  const check = validateDeckList(draftDeck);
+  const check = validateDeckList(draftDeck, { requireOwned: true });
 
   const banner = check.ok
-    ? `<div class="db-validation ok">Deck valide (12/12, lignées d'évolution complètes).</div>`
+    ? `<div class="db-validation ok">Deck loyal valide (12/12, cartes possédées &amp; lignées complètes).</div>`
     : `<div class="db-validation">${check.errors.slice(0, 3).map(e => `• ${esc(e)}`).join('<br>')}</div>`;
 
   document.getElementById('db-content').innerHTML = `
     ${banner}
     <div class="db-grid">
       ${cards.map(c => {
+        const own = ownedCountOf(c.id);
+        const maxAllow = Math.min(2, own);
         const n = counts[c.id] || 0;
         const badEvo = check.invalidIds.has(c.id);
-        return `<div class="db-item ${n ? 'picked' : ''} ${badEvo ? 'invalid-evo' : ''}" data-db-id="${c.id}" title="${esc(c.name)}">
+        return `<div class="db-item ${n ? 'picked' : ''} ${badEvo ? 'invalid-evo' : ''} ${own === 0 ? 'unowned' : ''}" data-db-id="${c.id}" title="${esc(c.name)} (Possédées : ${own})">
           <img src="${getCardImage(c)}" alt="${esc(c.name)}" loading="lazy">
           ${n ? `<span class="db-count">${n}</span>` : ''}
-          ${badEvo ? `<span class="db-evo-tag">Pré-évo !</span>` : ''}
+          <span class="db-owned-cap">${own > 0 ? `×${own}` : '0'}</span>
+          ${badEvo ? `<span class="db-evo-tag">${n > own ? 'Manquante' : 'Pré-évo !'}</span>` : ''}
         </div>`;
       }).join('')}
     </div>`;
@@ -8178,8 +8361,13 @@ function renderDeckBuilder() {
   document.querySelectorAll('[data-db-id]').forEach(el => {
     el.onclick = () => {
       const id = el.dataset.dbId;
+      const maxAllow = Math.min(2, ownedCountOf(id));
       const cur = draftDeck.filter(x => x === id).length;
-      if (cur >= 2 || draftDeck.length >= 12) {
+      if (maxAllow === 0 && cur === 0) {
+        toast('Tu ne possèdes pas encore cette carte — ouvre des boosters ou forge-la !');
+        return;
+      }
+      if (cur >= maxAllow || draftDeck.length >= 12) {
         const i = draftDeck.indexOf(id);
         if (i >= 0) draftDeck.splice(i, 1);
       } else {
@@ -8194,87 +8382,35 @@ function renderDeckBuilder() {
    ATELIER : CUSTOM POKÉPOTE + SAVE EXPORT/IMPORT + PWA INSTALL
    ===================================================================== */
 function bindAtelier() {
-  document.getElementById('atelier-form').onsubmit = async e => {
-    e.preventDefault();
-    const name = document.getElementById('at-name').value.trim();
-    const friend = document.getElementById('at-friend').value.trim();
-    const type = document.getElementById('at-type').value;
-    const stage = Number(document.getElementById('at-stage').value);
-    const atk1 = document.getElementById('at-atk1').value.trim();
-    const dmg1 = Math.max(10, Math.min(160, Number(document.getElementById('at-dmg1').value) || 30));
-    const lore = document.getElementById('at-lore').value.trim();
-    const file = document.getElementById('at-img').files[0];
-
-    const id = 'custom-' + Date.now();
-    const hp = stage === 0 ? 60 : stage === 1 ? 100 : 150;
-    const card = {
-      id, num: 'C' + ((STATE.customCards?.length || 0) + 1), friend, lineId: id,
-      name, category: 'Pokémon Pote', stage, evolvesFrom: null,
-      type, hp, rarity: stage === 2 ? 'rare' : stage === 1 ? 'uncommon' : 'common',
-      canGold: stage === 2, edition: 'all', weakness: 'fighting', resistance: null, resistVal: 0, retreat: 1,
-      size: '1,0 m', weight: '50 kg', lore, isCustom: true,
-      attacks: [
-        { name: atk1, cost: [type], dmg: dmg1, eff: 'Attaque signature du groupe.', fx: {} },
-        { name: 'Coup de Pression', cost: [type, 'normal'], dmg: Math.min(150, dmg1 + 20), eff: 'Confond le Défenseur.', fx: { confuse: true } }
-      ]
+  const form = document.getElementById('profile-form');
+  if (form) {
+    form.onsubmit = e => {
+      e.preventDefault();
+      const val = (document.getElementById('prof-name')?.value || '').trim().slice(0, 18);
+      if (val.length < 2) { toast('Pseudo trop court (2 caractères minimum)'); return; }
+      STATE.playerName = val;
+      saveState();
+      AUDIO.attach();
+      toast(`Pseudo enregistré : ${val}`);
     };
-
-    if (file) {
-      const dataUrl = await new Promise(res => {
-        const fr = new FileReader();
-        fr.onload = () => res(fr.result);
-        fr.readAsDataURL(file);
-      });
-      await IDB.put(id, dataUrl);
-    }
-
-    STATE.customCards = [...(STATE.customCards || []), card];
-    STATE.owned[id] = { count: 1, gold: 0 };
-    saveState();
-    e.target.reset();
-    AUDIO.rareHolo();
-    toast(`${name} ajoutée au PotesDex !`);
-    switchView('collection');
-  };
-
-  document.getElementById('btn-export-save').onclick = () => {
-    const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `pokepote-sauvegarde-${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    toast('Sauvegarde exportée');
-  };
-
-  document.getElementById('input-import-save').onchange = e => {
-    const file = e.target.files[0]; if (!file) return;
-    const fr = new FileReader();
-    fr.onload = () => {
-      try {
-        const parsed = JSON.parse(fr.result);
-        if (!parsed || typeof parsed !== 'object' || !parsed.owned) throw new Error('Invalid');
-        STATE = { ...defaultState(), ...parsed };
-        saveState();
-        toast('Sauvegarde importée !');
-        renderDex();
-      } catch { toast('Fichier de sauvegarde invalide'); }
-    };
-    fr.readAsText(file);
-  };
+  }
 
   const testCoinBtn = document.getElementById('btn-test-coin');
   if (testCoinBtn) testCoinBtn.onclick = () => flipCoin3D(`Test — ${getActiveCoinSkin().name}`, null, true);
 
-  document.getElementById('btn-reset-all').onclick = async () => {
-    const ok = await askConfirm('Tout réinitialiser ?', 'Ta collection, tes boosters, tes défis et ton historique seront effacés définitivement.', 'Réinitialiser', true);
-    if (!ok) return;
-    await IDB.clear();
-    STATE = defaultState();
-    saveState();
-    BATTLE = null; revealState = null;
-    toast('Progression réinitialisée');
-    switchView('boosters');
-  };
+  const resetBtn = document.getElementById('btn-reset-all');
+  if (resetBtn) {
+    resetBtn.onclick = async () => {
+      const ok = await askConfirm('Réinitialiser le compte local ?', 'Ta collection, tes boosters, tes défis et ton historique seront effacés définitivement.', 'Réinitialiser', true);
+      if (!ok) return;
+      try { await IDB.clear(); } catch {}
+      STATE = defaultState();
+      saveState();
+      BATTLE = null; revealState = null;
+      toast('Compte local réinitialisé');
+      switchView('boosters');
+    };
+  }
 }
 
 /* ----- MODALS ----- */
