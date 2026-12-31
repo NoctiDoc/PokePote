@@ -1,5 +1,5 @@
-/* PokéPote Service Worker — v7-P3 Échanges Amis Atomiques (47 cartes) */
-const CACHE_NAME = 'pokepote-v7-p3';
+/* PokéPote Service Worker — v7-P4 Combats PvP 1v1 Amis (47 cartes) */
+const CACHE_NAME = 'pokepote-v7-p4';
 const ASSETS = [
   "./",
   "./index.html",

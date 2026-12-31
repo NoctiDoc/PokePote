@@ -2984,6 +2984,94 @@ body {
   font-size: 11.5px; font-weight: 700; color: var(--text-dim); cursor: pointer;
 }
 .trade-toggle-lbl input { accent-color: var(--brass-mid); width: 15px; height: 15px; }
+
+
+/* =====================================================================
+   v7 PHASE 4 — SALONS PVP 1V1 EN DIRECT & SYNCHRO TEMPS RÉEL
+   ===================================================================== */
+.pvp-grid {
+  display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px;
+}
+@media (min-width: 680px) { .pvp-grid { grid-template-columns: 1fr 1fr; } }
+
+.pvp-code-box {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 22px 16px; border-radius: 18px; margin-bottom: 14px; text-align: center;
+  background: radial-gradient(ellipse 85% 60% at 50% 25%, rgba(230, 184, 76, 0.16), rgba(10, 15, 27, 0.98) 72%);
+  border: 1.5px solid rgba(230, 184, 76, 0.55);
+  box-shadow: var(--bevel-top), 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+.pvp-code-digits {
+  font-size: 38px; font-weight: 900; letter-spacing: 0.28em; text-indent: 0.28em;
+  color: var(--brass-hi);
+  padding: 10px 22px; border-radius: 14px;
+  background: rgba(5, 8, 16, 0.84);
+  border: 1.5px solid rgba(230, 184, 76, 0.45);
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.75), 0 0 24px rgba(230, 184, 76, 0.2);
+  font-variant-numeric: tabular-nums;
+}
+.pvp-pulse-row {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 800; color: #8cf0b6;
+}
+.pvp-live-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: #38c172;
+  box-shadow: 0 0 10px rgba(56, 193, 114, 0.95);
+  animation: pvpDotPulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes pvpDotPulse { from { transform: scale(0.85); opacity: 0.6; } to { transform: scale(1.25); opacity: 1; } }
+
+.pvp-join-row {
+  display: flex; gap: 8px; align-items: stretch; margin-top: 8px;
+}
+.pvp-code-input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 12px;
+  border-radius: 11px; background: var(--bg-void); border: 1.5px solid var(--border-mid);
+  font-size: 18px !important; font-weight: 900; letter-spacing: 0.26em;
+  text-transform: uppercase; text-align: center; color: var(--brass-hi); outline: none;
+}
+.pvp-code-input:focus { border-color: var(--brass-hi); }
+
+.pvp-room-list { display: flex; flex-direction: column; gap: 8px; }
+.pvp-room-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 11px 13px; border-radius: 13px;
+  background: rgba(7, 11, 20, 0.72); border: 1px solid rgba(230, 184, 76, 0.22);
+}
+.pvp-room-code-chip {
+  padding: 4px 10px; border-radius: 8px;
+  background: rgba(230, 184, 76, 0.16); border: 1px solid rgba(230, 184, 76, 0.48);
+  font-size: 13px; font-weight: 900; letter-spacing: 0.16em; color: var(--brass-hi);
+}
+.pvp-deck-strip {
+  display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin: 6px 0 12px;
+  scrollbar-width: none;
+}
+.pvp-deck-strip::-webkit-scrollbar { display: none; }
+.pvp-deck-pill {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 11px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+  font-size: 12px; font-weight: 800; color: var(--text-dim);
+}
+.pvp-deck-pill.active {
+  border-color: var(--brass-hi); color: var(--brass-hi);
+  background: rgba(230, 184, 76, 0.16);
+}
+.pvp-deck-pill svg { width: 13px; height: 13px; }
+
+.pvp-badge-live {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+  font-size: 9.5px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+  background: rgba(56, 193, 114, 0.18); border: 1px solid rgba(56, 193, 114, 0.52); color: #7ef0ae;
+}
+.hist-mode-tag {
+  display: inline-block; padding: 1px 6px; border-radius: 5px; margin-right: 4px;
+  font-size: 9.5px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+  background: rgba(56, 193, 114, 0.18); border: 1px solid rgba(56, 193, 114, 0.45); color: #7ef0ae;
+}
 </style>
 </head>
 <body>
@@ -5173,6 +5261,7 @@ const FREE_PACK_MS = 4 * 60 * 60 * 1000; // 4h
 const CRAFT_COST = { common: 20, uncommon: 45, rare: 80, gold: 180 };
 
 const AI_PACK_DAILY_CAP = 5;
+const PVP_PACK_DAILY_CAP = 3;
 function utcTodayKey() { return new Date().toISOString().slice(0, 10); }
 
 function defaultState() {
@@ -5194,6 +5283,10 @@ function defaultState() {
     opened: 0,
     aiPacksDate: utcTodayKey(),
     aiPacksToday: 0,
+    pvpPacksDate: utcTodayKey(),
+    pvpPacksToday: 0,
+    pvpWins: 0,
+    pvpLosses: 0,
     selectedDeck: 'loaner-starter',
     customDeck: [],
     claimedAchievements: {},
@@ -5390,6 +5483,7 @@ const CLOUD = {
     SERVER_TIME_OFFSET_MS = 0;
     CLOUD_LEADERBOARD = [];
     TRADES.reset();
+    if (typeof PVP !== 'undefined') PVP.cleanup(false);
     STATE = loadState();
     updateHud();
     renderCloudUI();
@@ -5455,6 +5549,10 @@ const CLOUD = {
       opened: Number(p.opened || 0),
       aiPacksDate: p.aiPacksDate || utcTodayKey(),
       aiPacksToday: Number(p.aiPacksToday || 0),
+      pvpPacksDate: p.pvpPacksDate || utcTodayKey(),
+      pvpPacksToday: Number(p.pvpPacksToday || 0),
+      pvpWins: Number(p.pvpWins || 0),
+      pvpLosses: Number(p.pvpLosses || 0),
       selectedDeck: p.selectedDeck || 'loaner-starter',
       customDeck: Array.isArray(p.customDeck) ? p.customDeck : [],
       coinSkin: p.coinSkin || 'gold',
@@ -5494,6 +5592,15 @@ function getAiPacksToday() {
     STATE.aiPacksToday = 0;
   }
   return Math.max(0, Number(STATE.aiPacksToday || 0));
+}
+
+function getPvpPacksToday() {
+  const today = utcTodayKey();
+  if (STATE.pvpPacksDate !== today) {
+    STATE.pvpPacksDate = today;
+    STATE.pvpPacksToday = 0;
+  }
+  return Math.max(0, Number(STATE.pvpPacksToday || 0));
 }
 
 function renderCloudUI() {
@@ -7270,19 +7377,347 @@ function makeMon(cardId) {
   };
 }
 
-function shuffle(arr) {
+function mulberry32(seed) {
+  let a = (Number(seed) >>> 0) || 1;
+  return function() {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(arr, rng = Math.random) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
 }
 
-function rollEnergyType(types) {
+function rollEnergyType(types, rng = Math.random) {
   if (!types || !types.length) return 'normal';
-  return types[Math.floor(Math.random() * types.length)];
+  return types[Math.floor(rng() * types.length)];
 }
+
+/* =====================================================================
+   v7 PHASE 4 — CONTRÔLEUR PVP 1V1 LOCKSTEP (SALONS + REPLAY DÉTERMINISTE)
+   ===================================================================== */
+const PVP = {
+  rooms: [],
+  waitingRoom: null,
+  activeRoom: null,
+  isHost: false,
+  lastSeq: 0,
+  pollTimer: null,
+  polling: false,
+  queue: [],
+  draining: false,
+  loadingRooms: false,
+
+  cleanup(cancelWaiting = false) {
+    if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
+    if (cancelWaiting && this.waitingRoom && CLOUD.isLoggedIn()) {
+      const c = this.waitingRoom.code;
+      CLOUD.rpc('rpc_pvp_cancel_room', { p_code: c }).catch(() => {});
+    }
+    this.waitingRoom = null;
+    this.activeRoom = null;
+    this.isHost = false;
+    this.lastSeq = 0;
+    this.polling = false;
+    this.queue = [];
+    this.draining = false;
+  },
+
+  async fetchRooms() {
+    if (!CLOUD.isLoggedIn() || this.loadingRooms) return;
+    this.loadingRooms = true;
+    try {
+      const list = await CLOUD.rpc('rpc_pvp_list_rooms', {});
+      this.rooms = Array.isArray(list) ? list : [];
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      this.loadingRooms = false;
+      if (!BATTLE && lobbyTab === 'pvp') renderBattleLobby();
+    }
+  },
+
+  async createRoom(deckObj) {
+    if (!CLOUD.isLoggedIn() || CLOUD_BUSY) return;
+    CLOUD_BUSY = true;
+    try {
+      const room = await CLOUD.rpc('rpc_pvp_create_room', {
+        p_deck_id: deckObj.id,
+        p_deck_name: deckObj.name,
+        p_deck_cards: deckObj.cards
+      });
+      this.cleanup(false);
+      this.waitingRoom = room;
+      this.isHost = true;
+      AUDIO.attach();
+      toast(`Salon ${room.code} créé ! Partage ce code à ton ami.`);
+      renderBattleLobby();
+      this.startWaitingPoll();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      CLOUD_BUSY = false;
+    }
+  },
+
+  async cancelWaitingRoom() {
+    if (!this.waitingRoom) return;
+    const code = this.waitingRoom.code;
+    this.cleanup(false);
+    try { await CLOUD.rpc('rpc_pvp_cancel_room', { p_code: code }); } catch {}
+    toast(`Salon ${code} annulé.`);
+    this.fetchRooms();
+    renderBattleLobby();
+  },
+
+  async joinRoom(code, deckObj) {
+    if (!CLOUD.isLoggedIn() || CLOUD_BUSY) return;
+    const clean = String(code || '').trim().toUpperCase();
+    if (clean.length !== 4) { toast('Entre un code de salon à 4 caractères.'); return; }
+    CLOUD_BUSY = true;
+    try {
+      const room = await CLOUD.rpc('rpc_pvp_join_room', {
+        p_code: clean,
+        p_deck_id: deckObj.id,
+        p_deck_name: deckObj.name,
+        p_deck_cards: deckObj.cards
+      });
+      this.cleanup(false);
+      this.activeRoom = room;
+      this.isHost = false;
+      AUDIO.rareHolo();
+      await startPvPBattle(room);
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      CLOUD_BUSY = false;
+    }
+  },
+
+  startWaitingPoll() {
+    if (this.pollTimer) clearInterval(this.pollTimer);
+    this.pollTimer = setInterval(async () => {
+      if (!this.waitingRoom || !CLOUD.isLoggedIn() || this.polling) return;
+      this.polling = true;
+      try {
+        const res = await CLOUD.rpc('rpc_pvp_poll_room', { p_code: this.waitingRoom.code, p_after_seq: 0 });
+        const rm = res?.room;
+        if (!rm || rm.status === 'cancelled') {
+          this.cleanup(false);
+          renderBattleLobby();
+          return;
+        }
+        if (rm.status === 'active' && rm.guestId) {
+          clearInterval(this.pollTimer);
+          this.pollTimer = null;
+          this.waitingRoom = null;
+          this.activeRoom = rm;
+          this.isHost = true;
+          AUDIO.goldFanfare();
+          toast(`${rm.guestUsername || 'Ton ami'} a rejoint le duel !`);
+          await startPvPBattle(rm);
+        }
+      } catch {}
+      finally { this.polling = false; }
+    }, 1600);
+  },
+
+  startBattlePoll(matchId) {
+    if (this.pollTimer) clearInterval(this.pollTimer);
+    this.pollTimer = setInterval(async () => {
+      if (!this.activeRoom || !BATTLE || BATTLE.id !== matchId || BATTLE.over || this.polling) return;
+      this.polling = true;
+      try {
+        const res = await CLOUD.rpc('rpc_pvp_poll_room', { p_code: this.activeRoom.code, p_after_seq: this.lastSeq });
+        const moves = Array.isArray(res?.moves) ? res.moves : [];
+        const myId = CLOUD.session?.user?.id;
+        for (const m of moves) {
+          if (m.seq <= this.lastSeq) continue;
+          this.lastSeq = m.seq;
+          if (m.actorId !== myId) {
+            this.queue.push(m.payload);
+          }
+        }
+        if (this.queue.length && !this.draining) {
+          this.drainQueue(matchId);
+        }
+      } catch {}
+      finally { this.polling = false; }
+    }, 1200);
+  },
+
+  async pushMove(payload) {
+    if (!this.activeRoom || !BATTLE?.isPvP) return;
+    try {
+      await CLOUD.rpc('rpc_pvp_push_move', { p_code: this.activeRoom.code, p_payload: payload });
+    } catch (err) {
+      toast('Erreur synchro coup : ' + err.message);
+    }
+  },
+
+  async drainQueue(matchId) {
+    if (this.draining) return;
+    this.draining = true;
+    try {
+      while (this.queue.length && isMatchAlive(matchId)) {
+        // Attendre que les animations locales (intro VS, attaque, checkup) se terminent
+        while (isMatchAlive(matchId) && (BATTLE.busy || BATTLE.phase === 'INITIATIVE' || BATTLE.phase === 'ATTACKING' || BATTLE.phase === 'CHECKUP')) {
+          await wait(120);
+        }
+        if (!isMatchAlive(matchId)) break;
+        const mv = this.queue.shift();
+        await this.applyRemoteMove(mv, matchId);
+        await wait(160);
+      }
+    } finally {
+      this.draining = false;
+    }
+  },
+
+  async applyRemoteMove(mv, matchId) {
+    const b = BATTLE;
+    if (!b || !isMatchAlive(matchId) || !mv) return;
+    const opp = b.opp;
+
+    if (mv.type === 'forfeit') {
+      addBattleLog(`${opp.name} a abandonné le duel !`, 'evo');
+      await finishMatch('win');
+      return;
+    }
+
+    if (mv.type === 'attach_energy') {
+      const target = mv.target === 'active' ? opp.active : opp.bench[mv.idx];
+      if (!target) return;
+      target.energies.push(opp.nextEnergy);
+      b.energyAttached = true;
+      addBattleLog(`${opp.name} attache 1 Énergie ${(TYPES[opp.nextEnergy]||TYPES.normal).label} à ${target.card.name}.`);
+      AUDIO.attach();
+      renderArena();
+      return;
+    }
+
+    if (mv.type === 'play_base') {
+      const cid = opp.hand[mv.handIdx];
+      const card = findCard(cid);
+      if (!card || opp.bench[mv.benchIdx]) return;
+      opp.hand.splice(mv.handIdx, 1);
+      opp.bench[mv.benchIdx] = makeMon(card.id);
+      addBattleLog(`${opp.name} pose ${card.name} sur son Banc.`);
+      renderArena();
+      const oppFan = document.querySelector('.opp-hand-fan');
+      const toEl = document.querySelector(`[data-slot="opp-bench"][data-idx="${mv.benchIdx}"]`);
+      if (oppFan && toEl) {
+        VFX.flyCard({
+          card, fromEl: oppFan, toEl, duration: 310, arcLift: 36,
+          glowColor: (TYPES[card.type] || TYPES.normal).color,
+          onLand: () => pulseSlotLanding(`[data-slot="opp-bench"][data-idx="${mv.benchIdx}"]`)
+        });
+      }
+      return;
+    }
+
+    if (mv.type === 'evolve') {
+      const cid = opp.hand[mv.handIdx];
+      const card = findCard(cid);
+      const mon = mv.target === 'active' ? opp.active : opp.bench[mv.idx];
+      if (!card || !mon) return;
+      opp.hand.splice(mv.handIdx, 1);
+      const sel = mv.target === 'active' ? '[data-slot="opp-active"]' : `[data-slot="opp-bench"][data-idx="${mv.idx}"]`;
+      const el = document.querySelector(sel);
+      evolveMonInPlace(mon, card, el, 'opp');
+      renderArena();
+      const newEl = document.querySelector(sel);
+      if (newEl) {
+        newEl.classList.add('slot-evolving');
+        setTimeout(() => newEl.classList.remove('slot-evolving'), 920);
+      }
+      return;
+    }
+
+    if (mv.type === 'play_trainer') {
+      playTrainerCard('opp', mv.handIdx);
+      return;
+    }
+
+    if (mv.type === 'use_stadium') {
+      const droppedId = opp.hand.splice(mv.handIdx, 1)[0];
+      if (droppedId) opp.discard.push(droppedId);
+      if (opp.active) {
+        opp.active.hp = Math.min(opp.active.maxHp, opp.active.hp + 10);
+        addBattleLog(`${opp.name} active L'O'Donnell's : +10 PV sur ${opp.active.card.name} !`);
+        const oActEl = document.querySelector('[data-slot="opp-active"]');
+        AUDIO.heal(); VFX.healFX(oActEl); VFX.floatText(oActEl, '+10 PV', 'heal');
+      }
+      b.stadiumUsedThisTurn = true;
+      renderArena();
+      return;
+    }
+
+    if (mv.type === 'retreat') {
+      performRetreat('opp', mv.benchIdx);
+      renderArena();
+      return;
+    }
+
+    if (mv.type === 'attack') {
+      await executeAttack('opp', mv.atkIdx, matchId);
+      return;
+    }
+
+    if (mv.type === 'snipe_bench') {
+      const targetMon = b.player.bench[mv.benchIdx];
+      if (targetMon && b.pendingSnipe) {
+        const { dmg, side } = b.pendingSnipe;
+        b.pendingSnipe = null;
+        b.phase = 'ATTACKING';
+        b.busy = true;
+        targetMon.hp = Math.max(0, targetMon.hp - dmg);
+        const el = document.querySelector(`[data-slot="player-bench"][data-idx="${mv.benchIdx}"]`);
+        if (el) VFX.floatText(el, `-${dmg}`, 'dmg');
+        addBattleLog(`Impact Banc : ${targetMon.card.name} subit ${dmg} dégâts !`);
+        AUDIO.hit('metal');
+        renderArena();
+        await wait(450);
+        if (!isMatchAlive(matchId)) return;
+        await resolvePostAttackKOs(side, matchId);
+      }
+      return;
+    }
+
+    if (mv.type === 'choose_replacement') {
+      const mon = opp.bench[mv.benchIdx];
+      if (mon) {
+        opp.active = mon;
+        opp.bench[mv.benchIdx] = null;
+        b.pvpNeedOppRep = false;
+        addBattleLog(`${opp.name} envoie ${mon.card.name} en Actif !`, 'evo');
+        AUDIO.flip();
+        if (!b.pvpNeedPlayerRep && b.pendingResume) {
+          const resume = b.pendingResume;
+          b.pendingResume = null;
+          await resumeAfterReplacement(resume);
+        } else {
+          renderArena();
+        }
+      }
+      return;
+    }
+
+    if (mv.type === 'end_turn') {
+      await endTurn('opp', matchId);
+      return;
+    }
+  }
+};
 
 function addBattleLog(text, kind = 'normal') {
   if (!BATTLE) return;
@@ -7441,13 +7876,14 @@ function renderBattleLobby() {
           ${hist.map(h => {
             const lbl = h.outcome === 'win' ? 'Victoire' : h.outcome === 'draw' ? 'Égalité' : 'Défaite';
             const dt = new Date(h.at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            const isPvp = h.mode === 'pvp' || h.aiLevel === 'pvp';
             const aiLbl = (AI_LEVELS[h.aiLevel] || AI_LEVELS.tactique).label;
             return `
               <div class="hist-row">
                 <span class="hist-res ${h.outcome}">${lbl}</span>
                 <div class="hist-main">
                   <div class="hist-decks">${esc(h.playerDeck)} <span style="color:var(--text-mute)">vs</span> ${esc(h.oppDeck)}</div>
-                  <div class="hist-meta">${dt} · IA ${esc(aiLbl)} · ${h.turns} tour${h.turns > 1 ? 's' : ''}</div>
+                  <div class="hist-meta">${isPvp ? '<span class="hist-mode-tag">PvP Amis</span>' : ''}${dt} · ${isPvp ? 'Duel 1v1' : 'IA ' + esc(aiLbl)} · ${h.turns} tour${h.turns > 1 ? 's' : ''}</div>
                 </div>
                 <span class="hist-score">${h.pPts} – ${h.oPts}</span>
               </div>`;
@@ -7456,6 +7892,90 @@ function renderBattleLobby() {
         <div class="empty-state">
           Aucun duel enregistré pour le moment.<br>Lance ta première partie dans l'onglet <strong>Duels</strong> pour démarrer ton historique !
         </div>`}`;
+  } else if (lobbyTab === 'pvp') {
+    const selDeckObj = playableDecks.find(d => d.id === STATE.selectedDeck) || LOANER_DECK;
+    if (!CLOUD.isLoggedIn()) {
+      tabBodyHtml = `
+        <div class="panel" style="text-align:center;padding:24px 18px">
+          <div style="width:48px;height:48px;border-radius:14px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:rgba(230,184,76,0.14);border:1px solid var(--border-mid);color:var(--brass-hi)">${SVG.ui.battle}</div>
+          <h3 style="margin-bottom:6px">Duels PvP 1v1 entre Amis</h3>
+          <p class="sec-sub" style="line-height:1.5;margin-bottom:16px">
+            Connecte ton compte Cloud pour créer un salon à code 4 caractères, affronter tes amis en direct avec tes vrais decks et gagner jusqu'à 3 boosters/jour !
+          </p>
+          <button class="btn btn-gold" id="btn-pvp-login">Se connecter / Créer un compte</button>
+        </div>`;
+    } else if (PVP.waitingRoom) {
+      tabBodyHtml = `
+        <div class="pvp-code-box">
+          <div class="pvp-pulse-row"><span class="pvp-live-dot"></span> Salon ouvert · En attente d'un ami...</div>
+          <div class="pvp-code-digits">${esc(PVP.waitingRoom.code)}</div>
+          <p class="sec-sub" style="margin:0">Deck choisi : <strong style="color:var(--brass-hi)">${esc(PVP.waitingRoom.hostDeckName || selDeckObj.name)}</strong><br>Envoie ce code à ton pote — le duel démarre automatiquement dès qu'il rejoint.</p>
+          <div class="row-actions" style="justify-content:center;margin-top:4px">
+            <button class="btn btn-gold btn-sm" id="btn-pvp-copy">Copier le code</button>
+            <button class="btn btn-danger btn-sm" id="btn-pvp-cancel">Annuler le salon</button>
+          </div>
+        </div>`;
+    } else {
+      const pvpUsed = getPvpPacksToday();
+      tabBodyHtml = `
+        <div class="panel" style="padding:12px 14px">
+          <div style="font-size:11.5px;font-weight:800;color:var(--brass-hi);text-transform:uppercase;letter-spacing:0.06em">Ton deck pour le PvP (Mode Loyal)</div>
+          <div class="pvp-deck-strip">
+            ${playableDecks.map(d => `
+              <button class="pvp-deck-pill ${selDeckObj.id === d.id ? 'active' : ''}" data-pvp-deck="${d.id}">
+                <span>${esc(d.name)}</span>
+                <span>${d.types.map(t => SVG.energy(t)).join('')}</span>
+              </button>`).join('')}
+          </div>
+          <div class="sec-sub" style="margin:0">Deck actif : <strong style="color:var(--text)">${esc(selDeckObj.name)}</strong> · Victoire PvP = ${pvpUsed < PVP_PACK_DAILY_CAP ? '+1 Booster · ' : ''}+15 pts · +40 XP (${pvpUsed}/${PVP_PACK_DAILY_CAP} boosters PvP aujourd'hui)</div>
+        </div>
+
+        <div class="pvp-grid">
+          <div class="panel" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+            <div>
+              <h3 style="margin-bottom:4px">Créer un salon 1v1</h3>
+              <p class="sec-sub" style="line-height:1.45">Génère un code à 4 caractères et apparais dans la liste des salons ouverts pour tes amis.</p>
+            </div>
+            <button class="btn btn-gold" id="btn-pvp-create">${SVG.ui.battle} Créer mon salon</button>
+          </div>
+          <div class="panel" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+            <div>
+              <h3 style="margin-bottom:4px">Rejoindre par code</h3>
+              <p class="sec-sub" style="line-height:1.45">Entre le code à 4 caractères envoyé par ton adversaire pour lancer le duel.</p>
+            </div>
+            <div class="pvp-join-row">
+              <input id="pvp-code-input" class="pvp-code-input" maxlength="4" placeholder="ABCD" autocomplete="off">
+              <button class="btn btn-gold btn-sm" id="btn-pvp-join-code">Rejoindre</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+            <h3 style="margin:0">Salons ouverts des amis (${PVP.rooms.length})</h3>
+            <button class="btn btn-ghost btn-sm" id="btn-pvp-refresh">Actualiser</button>
+          </div>
+          ${PVP.rooms.length ? `
+            <div class="pvp-room-list">
+              ${PVP.rooms.map(r => `
+                <div class="pvp-room-row">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                    <span class="pvp-room-code-chip">${esc(r.code)}</span>
+                    <div style="min-width:0">
+                      <div style="font-weight:800;font-size:13.5px;color:var(--text)">${esc(r.hostUsername)}${r.isMine ? ' (Toi)' : ''}</div>
+                      <div class="sec-sub" style="margin:0">Deck : ${esc(r.hostDeckName)}</div>
+                    </div>
+                  </div>
+                  ${r.isMine
+                    ? `<button class="btn btn-danger btn-sm" data-pvp-cancel-code="${esc(r.code)}">Fermer</button>`
+                    : `<button class="btn btn-gold btn-sm" data-pvp-join="${esc(r.code)}">Défier</button>`}
+                </div>`).join('')}
+            </div>` : `
+            <div class="empty-state" style="padding:18px 12px;font-size:12px">
+              Aucun salon en attente pour le moment. Crée ton salon ci-dessus !
+            </div>`}
+        </div>`;
+    }
   } else {
     tabBodyHtml = `
       <div class="ai-diff-bar">
@@ -7516,7 +8036,8 @@ function renderBattleLobby() {
       </div>
       <div class="lobby-head-actions">
         <div class="lobby-subtabs">
-          <button class="${lobbyTab === 'duel' ? 'active' : ''}" data-lobby-tab="duel">Duels</button>
+          <button class="${lobbyTab === 'duel' ? 'active' : ''}" data-lobby-tab="duel">IA</button>
+          <button class="${lobbyTab === 'pvp' ? 'active' : ''}" data-lobby-tab="pvp">Amis PvP${PVP.waitingRoom ? '<span class="tab-dot">1</span>' : ''}</button>
           <button class="${lobbyTab === 'challenges' ? 'active' : ''}" data-lobby-tab="challenges">Défis${readyCount > 0 ? `<span class="tab-dot">${readyCount}</span>` : ''}</button>
           <button class="${lobbyTab === 'history' ? 'active' : ''}" data-lobby-tab="history">Historique</button>
         </div>
@@ -7526,7 +8047,11 @@ function renderBattleLobby() {
     ${tabBodyHtml}`;
 
   root.querySelectorAll('[data-lobby-tab]').forEach(b => {
-    b.onclick = () => { lobbyTab = b.dataset.lobbyTab; renderBattleLobby(); };
+    b.onclick = () => {
+      lobbyTab = b.dataset.lobbyTab;
+      renderBattleLobby();
+      if (lobbyTab === 'pvp' && CLOUD.isLoggedIn() && !PVP.waitingRoom) PVP.fetchRooms();
+    };
   });
   document.getElementById('btn-open-db').onclick = openDeckBuilder;
 
@@ -7544,6 +8069,46 @@ function renderBattleLobby() {
       };
     });
     document.getElementById('btn-start-duel').onclick = () => startBattle(playableDecks.find(d => d.id === STATE.selectedDeck) || LOANER_DECK);
+  } else if (lobbyTab === 'pvp') {
+    const selDeckObj = playableDecks.find(d => d.id === STATE.selectedDeck) || LOANER_DECK;
+    const pLogin = document.getElementById('btn-pvp-login');
+    if (pLogin) pLogin.onclick = () => openAuthModal('login');
+
+    const pCopy = document.getElementById('btn-pvp-copy');
+    if (pCopy && PVP.waitingRoom) {
+      pCopy.onclick = () => {
+        navigator.clipboard?.writeText(PVP.waitingRoom.code).then(
+          () => toast(`Code ${PVP.waitingRoom.code} copié !`),
+          () => toast(`Code : ${PVP.waitingRoom.code}`)
+        );
+      };
+    }
+    const pCancel = document.getElementById('btn-pvp-cancel');
+    if (pCancel) pCancel.onclick = () => PVP.cancelWaitingRoom();
+
+    root.querySelectorAll('[data-pvp-deck]').forEach(b => {
+      b.onclick = () => { STATE.selectedDeck = b.dataset.pvpDeck; saveState(); renderBattleLobby(); };
+    });
+    const pCreate = document.getElementById('btn-pvp-create');
+    if (pCreate) pCreate.onclick = () => PVP.createRoom(selDeckObj);
+    const pJoinCode = document.getElementById('btn-pvp-join-code');
+    if (pJoinCode) {
+      pJoinCode.onclick = () => {
+        const val = document.getElementById('pvp-code-input')?.value || '';
+        PVP.joinRoom(val, selDeckObj);
+      };
+    }
+    const pRef = document.getElementById('btn-pvp-refresh');
+    if (pRef) pRef.onclick = () => PVP.fetchRooms();
+    root.querySelectorAll('[data-pvp-join]').forEach(b => {
+      b.onclick = () => PVP.joinRoom(b.dataset.pvpJoin, selDeckObj);
+    });
+    root.querySelectorAll('[data-pvp-cancel-code]').forEach(b => {
+      b.onclick = async () => {
+        try { await CLOUD.rpc('rpc_pvp_cancel_room', { p_code: b.dataset.pvpCancelCode }); } catch {}
+        PVP.fetchRooms();
+      };
+    });
   } else if (lobbyTab === 'challenges') {
     root.querySelectorAll('[data-claim-ach]').forEach(b => {
       b.onclick = () => claimAchievement(b.dataset.claimAch);
@@ -7647,6 +8212,131 @@ async function startBattle(playerDeckObj) {
   }
 }
 
+
+async function startPvPBattle(room) {
+  const myId = CLOUD.session?.user?.id;
+  const isHost = (myId === room.hostId);
+  const seed = Number(room.seed) || 1337;
+
+  // 3 flux PRNG strictement déterministes & identiques sur les 2 appareils
+  const rngHost  = mulberry32((seed ^ 0xA531C71D) >>> 0);
+  const rngGuest = mulberry32((seed ^ 0x5B29E4F3) >>> 0);
+  const rngMatch = mulberry32((seed ^ 0x1F83D9AB) >>> 0);
+
+  const hCards = Array.isArray(room.hostDeck) ? room.hostDeck : LOANER_DECK.cards;
+  const gCards = Array.isArray(room.guestDeck) ? room.guestDeck : LOANER_DECK.cards;
+
+  const hDeck = shuffle(hCards, rngHost);
+  const gDeck = shuffle(gCards, rngGuest);
+  const hHand = drawGuaranteedBase(hDeck);
+  const gHand = drawGuaranteedBase(gDeck);
+  const hTypes = getDeckEnergyTypes(hCards);
+  const gTypes = getDeckEnergyTypes(gCards);
+
+  const hSide = {
+    name: room.hostUsername || 'Hôte',
+    deck: hDeck, hand: hHand, discard: [],
+    active: null, bench: [null, null, null], pts: 0,
+    energyTypes: hTypes,
+    nextEnergy: rollEnergyType(hTypes, rngHost),
+    upcomingEnergy: rollEnergyType(hTypes, rngHost),
+    rng: rngHost
+  };
+  const gSide = {
+    name: room.guestUsername || 'Invité',
+    deck: gDeck, hand: gHand, discard: [],
+    active: null, bench: [null, null, null], pts: 0,
+    energyTypes: gTypes,
+    nextEnergy: rollEnergyType(gTypes, rngGuest),
+    upcomingEnergy: rollEnergyType(gTypes, rngGuest),
+    rng: rngGuest
+  };
+
+  const hBaseI = hSide.hand.findIndex(id => { const c = findCard(id); return c && !c.kind && c.stage === 0; });
+  const gBaseI = gSide.hand.findIndex(id => { const c = findCard(id); return c && !c.kind && c.stage === 0; });
+  if (hBaseI >= 0) hSide.active = makeMon(hSide.hand.splice(hBaseI, 1)[0]);
+  if (gBaseI >= 0) gSide.active = makeMon(gSide.hand.splice(gBaseI, 1)[0]);
+
+  const matchId = ++MATCH_SEQ;
+  PVP.activeRoom = room;
+  PVP.isHost = isHost;
+  PVP.lastSeq = 0;
+  PVP.queue = [];
+  PVP.draining = false;
+
+  const myDeckObj  = { name: isHost ? (room.hostDeckName || 'Mon Deck') : (room.guestDeckName || 'Mon Deck'), cards: isHost ? hCards : gCards };
+  const oppDeckObj = { name: isHost ? (room.guestUsername || 'Ami') : (room.hostUsername || 'Ami'), cards: isHost ? gCards : hCards };
+
+  BATTLE = {
+    id: matchId,
+    isPvP: true,
+    pvpCode: room.code,
+    isHost,
+    rng: rngMatch,
+    pvpNeedPlayerRep: false,
+    pvpNeedOppRep: false,
+    playerDeckName: myDeckObj.name,
+    aiLevel: 'pvp',
+    phase: 'INITIATIVE',
+    turn: 1,
+    isFirstTurnOfMatch: true,
+    firstSide: 'player',
+    who: 'player',
+    busy: true,
+    over: false,
+    choosingReplacement: false,
+    pendingResume: null,
+    pendingSnipe: null,
+    choosingDiscardForStadium: false,
+    stadium: null,
+    stadiumUsedThisTurn: false,
+    supporterUsed: false,
+    freeRetreatTurn: false,
+    tourneeBonus: 0,
+    energyAttached: false,
+    selectingEnergyTarget: false,
+    selectedHandIdx: null,
+    retreating: false,
+    log: `Salon PvP ${room.code} — Tirage d'initiative...`,
+    logs: [],
+    stats: { pDmg: 0, pWeak: 0, pEvos: 0, pKOs: 0 },
+    player: isHost ? hSide : gSide,
+    opp: isHost ? gSide : hSide
+  };
+
+  setBattleViewMode(true);
+  renderArena();
+
+  await showVsIntro(myDeckObj, oppDeckObj, 'pvp', matchId);
+  if (!isMatchAlive(matchId)) return;
+
+  // Tirage déterministe de l'initiative partagé entre Hôte et Invité
+  const hostStarts = rngMatch() < 0.5;
+  const playerStarts = isHost ? hostStarts : !hostStarts;
+
+  await flipCoin3D(
+    `PvP ${room.code} — Face = Tu commences · Pile = ${BATTLE.opp.name}`,
+    matchId,
+    false,
+    playerStarts
+  );
+  if (!isMatchAlive(matchId)) return;
+
+  BATTLE.firstSide = playerStarts ? 'player' : 'opp';
+  BATTLE.who = BATTLE.firstSide;
+  BATTLE.busy = false;
+
+  if (playerStarts) {
+    BATTLE.phase = 'MAIN';
+    addBattleLog(`FACE ! Tu commences le duel PvP (Tour 1 : Banc / Dresseurs, pas d'Énergie ni d'attaque).`, 'evo');
+  } else {
+    BATTLE.phase = 'OPP_TURN';
+    addBattleLog(`PILE ! ${BATTLE.opp.name} commence le duel PvP (Tour 1 sans attaque).`, 'evo');
+  }
+  renderArena();
+  PVP.startBattlePoll(matchId);
+}
+
 function pickDeckAce(cardIds) {
   const mons = (cardIds || []).map(id => findCard(id)).filter(c => c && !c.kind);
   mons.sort((a, b) => (b.stage - a.stage) || (b.hp - a.hp));
@@ -7660,7 +8350,8 @@ function showVsIntro(pDeckObj, oDeckObj, aiLevel, matchId) {
     if (!el || !stage) { resolve(); return; }
     const pAce = pickDeckAce(pDeckObj.cards);
     const oAce = pickDeckAce(oDeckObj.cards);
-    const aiLbl = (AI_LEVELS[aiLevel] || AI_LEVELS.tactique).label;
+    const isPvpVs = aiLevel === 'pvp';
+    const aiLbl = isPvpVs ? 'PvP Amis' : (AI_LEVELS[aiLevel] || AI_LEVELS.tactique).label;
     stage.innerHTML = `
       <div class="vs-side left">
         <span class="vs-deck-tag">Ton Deck</span>
@@ -7669,7 +8360,7 @@ function showVsIntro(pDeckObj, oDeckObj, aiLevel, matchId) {
       </div>
       <div class="vs-crest">VS</div>
       <div class="vs-side right">
-        <span class="vs-deck-tag">IA · ${esc(aiLbl)}</span>
+        <span class="vs-deck-tag">${isPvpVs ? 'Duel Amis 1v1' : 'IA · ' + esc(aiLbl)}</span>
         <div class="vs-ace-card"><img src="${getCardImage(oAce)}" alt="${esc(oAce.name)}"></div>
         <div class="vs-deck-name">${esc(oDeckObj.name)}</div>
       </div>`;
@@ -7810,9 +8501,9 @@ function computeAttackPreview(atkMon, defMon, atk, side, opts = {}) {
   return { base, final: dmg, kind, tags };
 }
 
-function flipCoin3D(reason = 'Lancer de pièce', matchId = null, interactive = true) {
+function flipCoin3D(reason = 'Lancer de pièce', matchId = null, interactive = true, forcedHeads = undefined) {
   return new Promise(resolve => {
-    const heads = Math.random() < 0.5;
+    const heads = (forcedHeads !== undefined) ? !!forcedHeads : (Math.random() < 0.5);
     const coin = document.getElementById('coin-el');
     const stage = document.getElementById('coin-stage');
     const shadow = document.getElementById('coin-shadow');
@@ -7897,6 +8588,17 @@ function flipCoin3D(reason = 'Lancer de pièce', matchId = null, interactive = t
       launchSpin();
     }
   });
+}
+
+
+async function battleCoinFlip(reason, side, matchId) {
+  const b = BATTLE;
+  if (b && b.isPvP) {
+    const res = b.rng() < 0.5;
+    await flipCoin3D(reason, matchId, side === 'player', res);
+    return res;
+  }
+  return side === 'player' ? await flipCoin3D(reason, matchId) : (Math.random() < 0.5);
 }
 
 function renderSlotHTML(mon, role, idx, selectable, snipeTarget = false) {
@@ -7988,6 +8690,10 @@ function renderArena() {
   let previewHtml = '';
   if (b.phase === 'CHOOSING_REPLACEMENT') {
     previewHtml = `<div class="ko-banner">Ton Actif est K.O. ! Clique un PokéPote sur ton Banc pour le faire entrer.</div>`;
+  } else if (b.phase === 'WAITING_OPP_REPLACEMENT') {
+    previewHtml = `<div class="ko-banner">En attente de ${esc(b.opp.name)} pour choisir son remplaçant...</div>`;
+  } else if (b.phase === 'WAITING_OPP_SNIPE') {
+    previewHtml = `<div class="ko-banner">${esc(b.opp.name)} choisit une cible sur ton Banc...</div>`;
   } else if (isChoosingSnipe) {
     previewHtml = `<div class="phase-banner-warn"><span>Clique un PokéPote sur le Banc adverse pour infliger -${b.pendingSnipe?.dmg || 20} PV !</span></div>`;
   } else if (isChoosingDiscard) {
@@ -8018,6 +8724,8 @@ function renderArena() {
   }
 
   let phaseTxt = b.phase === 'CHECKUP' ? 'Entre-tours : vérification des statuts...'
+    : b.phase === 'WAITING_OPP_REPLACEMENT' ? `Attente remplaçant de ${b.opp.name}...`
+    : b.phase === 'WAITING_OPP_SNIPE' ? `${b.opp.name} vise ton Banc...`
     : b.who === 'opp' ? `Tour de ${b.opp.name}...`
     : b.phase === 'CHOOSING_REPLACEMENT' ? 'Choisis ton remplaçant sur le Banc'
     : isChoosingSnipe ? 'Choisis une cible sur le Banc adverse'
@@ -8159,7 +8867,7 @@ function renderArena() {
 
       <div class="arena-side-col">
         <div class="arena-top-strip">
-          <div class="arena-phase-txt">${esc(phaseTxt)}${isT1Locked ? '<span class="t1-badge">Règle T1</span>' : ''}</div>
+          <div class="arena-phase-txt">${esc(phaseTxt)}${b.isPvP ? `<span class="pvp-badge-live"><span class="pvp-live-dot" style="width:6px;height:6px"></span>PvP ${esc(b.pvpCode)}</span>` : ''}${isT1Locked ? '<span class="t1-badge">Règle T1</span>' : ''}</div>
           <button class="btn btn-danger btn-sm" id="btn-forfeit" style="padding:5px 9px;font-size:10.5px;flex-shrink:0">Abandonner</button>
         </div>
 
@@ -8202,6 +8910,12 @@ function renderArena() {
     if (!ok) return;
     closeModal('coin-modal');
     document.body.classList.remove('perf-animating');
+    if (b.isPvP && !b.over) {
+      await PVP.pushMove({ type: 'forfeit' });
+      await finishMatch('lose');
+      return;
+    }
+    PVP.cleanup(false);
     BATTLE = null;
     renderBattleLobby();
   };
@@ -8223,7 +8937,7 @@ function renderArena() {
   };
   const discBtn = document.getElementById('btn-player-discard');
   if (discBtn) discBtn.onclick = () => openDiscardModal('player');
-  document.getElementById('btn-end-turn').onclick = () => endTurn('player', b.id);
+  document.getElementById('btn-end-turn').onclick = () => { if (b.isPvP) PVP.pushMove({ type: 'end_turn' }); endTurn('player', b.id); };
 
   const stImg = document.getElementById('arena-stadium-img');
   if (stImg && b.stadium) stImg.onclick = () => openInspector(b.stadium.id);
@@ -8245,6 +8959,7 @@ function renderArena() {
     confirmPlayBtn.onclick = () => {
       const idx = b.selectedHandIdx;
       b.selectedHandIdx = null;
+      if (b.isPvP) PVP.pushMove({ type: 'play_trainer', handIdx: idx });
       playTrainerCard('player', idx);
     };
   }
@@ -8256,7 +8971,11 @@ function renderArena() {
   if (inspSelTxt && selCard) inspSelTxt.onclick = () => openInspector(selCard.id);
 
   root.querySelectorAll('[data-atk]').forEach(btn => {
-    btn.onclick = () => executeAttack('player', Number(btn.dataset.atk), b.id);
+    btn.onclick = () => {
+      const ai = Number(btn.dataset.atk);
+      if (b.isPvP) PVP.pushMove({ type: 'attack', atkIdx: ai });
+      executeAttack('player', ai, b.id);
+    };
   });
   root.querySelectorAll('[data-hand]').forEach(btn => {
     btn.onclick = () => onHandClick(Number(btn.dataset.hand));
@@ -8454,6 +9173,7 @@ function onHandClick(hi) {
   if (suppressNextClick) { suppressNextClick = false; return; }
   const b = BATTLE; if (!b || b.busy || b.over) return;
   if (b.phase === 'CHOOSING_DISCARD') {
+    if (b.isPvP) PVP.pushMove({ type: 'use_stadium', handIdx: hi });
     const droppedId = b.player.hand.splice(hi, 1)[0]; if (droppedId) b.player.discard.push(droppedId); const dropped = findCard(droppedId);
     if (b.player.active) {
       b.player.active.hp = Math.min(b.player.active.maxHp, b.player.active.hp + 10);
@@ -8553,7 +9273,7 @@ function playTrainerCard(side, handIdx) {
     if (opp.active && opp.active.status.anchor) {
       addBattleLog(`Videur du 32 bloqué : ${opp.active.card.name} est ancré au sol !`);
     } else {
-      const bi = side === 'opp' ? AI.pickBestForceSwitchTarget(opp) : opp.bench.findIndex(Boolean);
+      const bi = b.isPvP ? opp.bench.findIndex(Boolean) : (side === 'opp' ? AI.pickBestForceSwitchTarget(opp) : opp.bench.findIndex(Boolean));
       if (bi >= 0 && opp.active && opp.bench[bi]) {
         const tmp = opp.active; opp.active = opp.bench[bi]; opp.bench[bi] = tmp;
         // Switching clears active-only conditions
@@ -8599,6 +9319,7 @@ async function onSlotClick(role, idx, el) {
   // 0a. Manual snipe target selection on opponent bench
   if (b.phase === 'CHOOSING_BENCH_TARGET') {
     if (role === 'opp-bench' && mon && b.pendingSnipe) {
+      if (b.isPvP) PVP.pushMove({ type: 'snipe_bench', benchIdx: idx });
       const { dmg, side, matchId } = b.pendingSnipe;
       b.pendingSnipe = null;
       b.phase = 'ATTACKING';
@@ -8621,8 +9342,15 @@ async function onSlotClick(role, idx, el) {
       b.player.active = mon;
       b.player.bench[idx] = null;
       b.choosingReplacement = false;
+      b.pvpNeedPlayerRep = false;
       addBattleLog(`${mon.card.name} entre en jeu comme nouveau PokéPote Actif !`, 'evo');
       AUDIO.flip();
+      if (b.isPvP) PVP.pushMove({ type: 'choose_replacement', benchIdx: idx });
+      if (b.isPvP && b.pvpNeedOppRep) {
+        b.phase = 'WAITING_OPP_REPLACEMENT';
+        renderArena();
+        return;
+      }
       const resume = b.pendingResume;
       b.pendingResume = null;
       if (resume) {
@@ -8642,6 +9370,7 @@ async function onSlotClick(role, idx, el) {
 
   // 1. Attach energy
   if (b.selectingEnergyTarget && mon) {
+    if (b.isPvP) PVP.pushMove({ type: 'attach_energy', target: role === 'player-active' ? 'active' : 'bench', idx });
     const ezEl = document.getElementById('btn-ez');
     if (ezEl) {
       const r1 = ezEl.getBoundingClientRect(), r2 = el.getBoundingClientRect();
@@ -8658,6 +9387,7 @@ async function onSlotClick(role, idx, el) {
 
   // 2. Retreat swap (smart energy discard)
   if (b.retreating && role === 'player-bench' && mon) {
+    if (b.isPvP) PVP.pushMove({ type: 'retreat', benchIdx: idx });
     performRetreat('player', idx);
     renderArena();
     return;
@@ -8670,7 +9400,9 @@ async function onSlotClick(role, idx, el) {
     const toR = el ? el.getBoundingClientRect() : null;
     const card = findCard(b.player.hand[b.selectedHandIdx]);
     if (card && !card.kind && card.stage === 0 && role === 'player-bench' && !mon) {
-      b.player.hand.splice(b.selectedHandIdx, 1);
+      const hIdx = b.selectedHandIdx;
+      if (b.isPvP) PVP.pushMove({ type: 'play_base', handIdx: hIdx, benchIdx: idx });
+      b.player.hand.splice(hIdx, 1);
       b.player.bench[idx] = makeMon(card.id);
       b.selectedHandIdx = null;
       addBattleLog(`${card.name} rejoint ton Banc.`);
@@ -8683,7 +9415,9 @@ async function onSlotClick(role, idx, el) {
       return;
     }
     if (card && !card.kind && card.stage > 0 && b.turn > 1 && mon && mon.cardId === card.evolvesFrom && mon.playedTurn < b.turn) {
-      b.player.hand.splice(b.selectedHandIdx, 1);
+      const hIdx = b.selectedHandIdx;
+      if (b.isPvP) PVP.pushMove({ type: 'evolve', handIdx: hIdx, target: role === 'player-active' ? 'active' : 'bench', idx });
+      b.player.hand.splice(hIdx, 1);
       b.selectedHandIdx = null;
       const glow = (TYPES[card.type] || TYPES.normal).color;
       evolveMonInPlace(mon, card, el, 'player');
@@ -8761,9 +9495,7 @@ async function executeAttack(side, atkIdx, matchId) {
 
     // Confusion coin flip before attack
     if (atkMon.status.confused) {
-      const ok = side === 'player'
-        ? await flipCoin3D(`Confusion — ${atkMon.card.name} (Face = attaque)`, matchId)
-        : Math.random() < 0.5;
+      const ok = await battleCoinFlip(`Confusion — ${atkMon.card.name} (Face = attaque)`, side, matchId);
       if (!isMatchAlive(matchId)) return;
       if (!ok) {
         atkMon.hp = Math.max(0, atkMon.hp - 20);
@@ -8796,9 +9528,7 @@ async function executeAttack(side, atkIdx, matchId) {
     if (fx.multiCoin) {
       let hits = 0;
       for (let f = 0; f < fx.multiCoin; f++) {
-        const ok = side === 'player'
-          ? await flipCoin3D(`${atk.name} — Lancer ${f + 1}/${fx.multiCoin}`, matchId)
-          : Math.random() < 0.5;
+        const ok = await battleCoinFlip(`${atk.name} — Lancer ${f + 1}/${fx.multiCoin}`, side, matchId);
         if (!isMatchAlive(matchId)) return;
         if (ok) hits++;
       }
@@ -8820,9 +9550,7 @@ async function executeAttack(side, atkIdx, matchId) {
 
     // Standard & Mama coin effects (respecting targetImmune on offensive statuses/energy steal)
     if (fx.coinBonus || fx.coinBonusOrConfuse || fx.coinBonusOrRecoil || fx.coinBonusOrBench || fx.coinConfuse || fx.coinParalyze || fx.coinSleepShield || fx.coinStealEnergy || fx.coinBench) {
-      const coinRes = side === 'player'
-        ? await flipCoin3D(`${atk.name} — Effet sur Face`, matchId)
-        : Math.random() < 0.5;
+      const coinRes = await battleCoinFlip(`${atk.name} — Effet sur Face`, side, matchId);
       if (!isMatchAlive(matchId)) return;
       if (fx.coinBonus && coinRes && !targetImmune) {
         dmg += (defMon.card.weakness === atkMon.card.type ? fx.coinBonus * 2 : fx.coinBonus);
@@ -8918,7 +9646,7 @@ async function executeAttack(side, atkIdx, matchId) {
 
     // Discard opponent hand card properly into opp.discard (Audit Fix #1)
     if (fx.discardOppHand && opp.hand.length) {
-      const dropIdx = Math.floor(Math.random() * opp.hand.length);
+      const dropIdx = Math.floor((b.isPvP ? b.rng() : Math.random()) * opp.hand.length);
       const droppedId = opp.hand.splice(dropIdx, 1)[0];
       if (droppedId) {
         opp.discard.push(droppedId);
@@ -8937,7 +9665,7 @@ async function executeAttack(side, atkIdx, matchId) {
     }
     // Force switch clears active-only status conditions (Audit Fix #3)
     if (fx.forceSwitchOpp && !targetImmune && defMon.hp > 0 && !defMon.status.anchor) {
-      const bi = side === 'opp' ? AI.pickBestForceSwitchTarget(opp) : opp.bench.findIndex(Boolean);
+      const bi = b.isPvP ? opp.bench.findIndex(Boolean) : (side === 'opp' ? AI.pickBestForceSwitchTarget(opp) : opp.bench.findIndex(Boolean));
       if (bi >= 0 && opp.bench[bi]) {
         const tmp = opp.active; opp.active = opp.bench[bi]; opp.bench[bi] = tmp;
         tmp.status.poison = false; tmp.status.burned = false; tmp.status.confused = false;
@@ -8955,8 +9683,14 @@ async function executeAttack(side, atkIdx, matchId) {
         b.busy = false;
         renderArena();
         return;
+      } else if (oppBenchIndices.length >= 2 && side === 'opp' && b.isPvP) {
+        b.phase = 'WAITING_OPP_SNIPE';
+        b.pendingSnipe = { dmg: fx.snipeBench, side, matchId };
+        b.busy = false;
+        renderArena();
+        return;
       } else if (oppBenchIndices.length >= 1) {
-        const targetBi = side === 'opp'
+        const targetBi = (!b.isPvP && side === 'opp')
           ? AI.pickBestSnipeTarget(opp, fx.snipeBench)
           : oppBenchIndices[0];
         if (targetBi >= 0 && opp.bench[targetBi]) {
@@ -8972,7 +9706,7 @@ async function executeAttack(side, atkIdx, matchId) {
     if (!isMatchAlive(matchId)) return;
     await resolvePostAttackKOs(side, matchId);
   } finally {
-    if (BATTLE && BATTLE.id === matchId && BATTLE.phase !== 'AI_THINKING') {
+    if (BATTLE && BATTLE.id === matchId && BATTLE.phase !== 'AI_THINKING' && BATTLE.phase !== 'OPP_TURN') {
       BATTLE.busy = false;
     }
   }
@@ -9036,30 +9770,70 @@ async function resolveAllKOs(resumeSpec) {
     return true;
   }
 
-  // Replace knocked-out opponent active smartly
-  if (!b.opp.active) {
-    const nextI = AI.pickBestReplacement(b.opp, b.player.active);
-    if (nextI >= 0) {
-      b.opp.active = b.opp.bench[nextI];
-      b.opp.bench[nextI] = null;
-      addBattleLog(`${b.opp.name} envoie ${b.opp.active.card.name} en Actif.`);
-    }
-  }
-
-  // Replace knocked-out player active (manual if >= 2 bench choices)
-  if (!b.player.active) {
+  if (b.isPvP) {
+    const oBenchIdx = b.opp.bench.map((m, i) => m ? i : -1).filter(i => i >= 0);
     const pBenchIdx = b.player.bench.map((m, i) => m ? i : -1).filter(i => i >= 0);
-    if (pBenchIdx.length >= 2) {
-      b.choosingReplacement = true;
-      b.phase = 'CHOOSING_REPLACEMENT';
+    let needO = false, needP = false;
+
+    if (!b.opp.active) {
+      if (oBenchIdx.length === 1) {
+        b.opp.active = b.opp.bench[oBenchIdx[0]];
+        b.opp.bench[oBenchIdx[0]] = null;
+        addBattleLog(`${b.opp.name} envoie ${b.opp.active.card.name} en Actif.`);
+      } else if (oBenchIdx.length >= 2) {
+        needO = true;
+      }
+    }
+    if (!b.player.active) {
+      if (pBenchIdx.length === 1) {
+        b.player.active = b.player.bench[pBenchIdx[0]];
+        b.player.bench[pBenchIdx[0]] = null;
+        addBattleLog(`${b.player.active.card.name} prend le relais en Actif.`);
+      } else if (pBenchIdx.length >= 2) {
+        needP = true;
+      }
+    }
+
+    if (needP || needO) {
+      b.pvpNeedPlayerRep = needP;
+      b.pvpNeedOppRep = needO;
       b.pendingResume = resumeSpec;
       b.busy = false;
+      if (needP) {
+        b.choosingReplacement = true;
+        b.phase = 'CHOOSING_REPLACEMENT';
+      } else {
+        b.phase = 'WAITING_OPP_REPLACEMENT';
+      }
       renderArena();
       return true;
-    } else if (pBenchIdx.length === 1) {
-      b.player.active = b.player.bench[pBenchIdx[0]];
-      b.player.bench[pBenchIdx[0]] = null;
-      addBattleLog(`${b.player.active.card.name} prend le relais en Actif.`);
+    }
+  } else {
+    // Replace knocked-out opponent active smartly (IA mode)
+    if (!b.opp.active) {
+      const nextI = AI.pickBestReplacement(b.opp, b.player.active);
+      if (nextI >= 0) {
+        b.opp.active = b.opp.bench[nextI];
+        b.opp.bench[nextI] = null;
+        addBattleLog(`${b.opp.name} envoie ${b.opp.active.card.name} en Actif.`);
+      }
+    }
+
+    // Replace knocked-out player active (manual if >= 2 bench choices)
+    if (!b.player.active) {
+      const pBenchIdx = b.player.bench.map((m, i) => m ? i : -1).filter(i => i >= 0);
+      if (pBenchIdx.length >= 2) {
+        b.choosingReplacement = true;
+        b.phase = 'CHOOSING_REPLACEMENT';
+        b.pendingResume = resumeSpec;
+        b.busy = false;
+        renderArena();
+        return true;
+      } else if (pBenchIdx.length === 1) {
+        b.player.active = b.player.bench[pBenchIdx[0]];
+        b.player.bench[pBenchIdx[0]] = null;
+        addBattleLog(`${b.player.active.card.name} prend le relais en Actif.`);
+      }
     }
   }
 
@@ -9095,7 +9869,26 @@ async function finishMatch(outcome) {
   let packGranted = false;
   let aiPacksNow = getAiPacksToday();
 
-  if (CLOUD.isLoggedIn()) {
+  let pvpPacksNow = getPvpPacksToday();
+  if (b.isPvP) {
+    PVP.cleanup(false);
+    if (CLOUD.isLoggedIn()) {
+      try {
+        const resp = await CLOUD.rpc('rpc_pvp_finish_room', {
+          p_code: b.pvpCode,
+          p_outcome: outcome,
+          p_my_pts: b.player.pts,
+          p_opp_pts: b.opp.pts,
+          p_turns: b.turn
+        });
+        packGranted = !!resp.packGranted;
+        pvpPacksNow = Number(resp.pvpPacksToday || 0);
+        CLOUD.applyServerState(resp.state);
+      } catch (err) {
+        toast('Erreur synchro PvP : ' + err.message);
+      }
+    }
+  } else if (CLOUD.isLoggedIn()) {
     try {
       const resp = await CLOUD.rpc('rpc_record_ai_match', {
         p_outcome: outcome,
@@ -9152,10 +9945,17 @@ async function finishMatch(outcome) {
     AUDIO.win();
     VFX.packTearBurst(window.innerWidth / 2, window.innerHeight / 2, true);
     document.getElementById('res-title').textContent = 'Victoire !';
-    const packTxt = packGranted
-      ? `+1 Booster (${aiPacksNow}/${AI_PACK_DAILY_CAP} jour)`
-      : `Quota IA ${AI_PACK_DAILY_CAP}/${AI_PACK_DAILY_CAP} atteint`;
-    document.getElementById('res-sub').textContent = `${packTxt} · +${aiMeta.winPts} pts · +${aiMeta.winXp} XP (${aiMeta.label})`;
+    if (b.isPvP) {
+      const packTxt = packGranted
+        ? `+1 Booster PvP (${pvpPacksNow}/${PVP_PACK_DAILY_CAP} jour)`
+        : (b.turn < 2 ? 'Abandon rapide (pas de booster)' : `Quota PvP ${PVP_PACK_DAILY_CAP}/${PVP_PACK_DAILY_CAP} atteint`);
+      document.getElementById('res-sub').textContent = `${packTxt} · +15 pts · +40 XP (PvP Amis)`;
+    } else {
+      const packTxt = packGranted
+        ? `+1 Booster (${aiPacksNow}/${AI_PACK_DAILY_CAP} jour)`
+        : `Quota IA ${AI_PACK_DAILY_CAP}/${AI_PACK_DAILY_CAP} atteint`;
+      document.getElementById('res-sub').textContent = `${packTxt} · +${aiMeta.winPts} pts · +${aiMeta.winXp} XP (${aiMeta.label})`;
+    }
   } else if (outcome === 'draw') {
     AUDIO.rareHolo();
     document.getElementById('res-title').textContent = 'Égalité !';
@@ -9234,9 +10034,7 @@ async function endTurn(side, matchId) {
       if (m.status.burned && m.hp > 0) {
         m.hp = Math.max(0, m.hp - 20);
         VFX.floatText(el, '-20 BRÛL', 'dmg');
-        const cured = s === 'player'
-          ? await flipCoin3D(`Brûlure — ${m.card.name} (Face = guéri)`, matchId)
-          : Math.random() < 0.5;
+        const cured = await battleCoinFlip(`Brûlure — ${m.card.name} (Face = guéri)`, s, matchId);
         if (!isMatchAlive(matchId)) return;
         if (cured) {
           m.status.burned = false;
@@ -9247,9 +10045,7 @@ async function endTurn(side, matchId) {
         anyCheckupEvent = true;
       }
       if (m.status.asleep && m.hp > 0) {
-        const woke = s === 'player'
-          ? await flipCoin3D(`Réveil — ${m.card.name} (Face = se réveille)`, matchId)
-          : Math.random() < 0.5;
+        const woke = await battleCoinFlip(`Réveil — ${m.card.name} (Face = se réveille)`, s, matchId);
         if (!isMatchAlive(matchId)) return;
         if (woke) {
           m.status.asleep = false;
@@ -9302,9 +10098,10 @@ async function finishTurnTransition(prevSide, matchId) {
     drawnCardId = actor.deck.shift();
     actor.hand.push(drawnCardId);
   }
-  // Advance Energy Queue (upcoming becomes current, roll new upcoming)
-  actor.nextEnergy = actor.upcomingEnergy || rollEnergyType(actor.energyTypes);
-  actor.upcomingEnergy = rollEnergyType(actor.energyTypes);
+  // Advance Energy Queue (upcoming becomes current, roll new upcoming deterministically)
+  const sideRng = actor.rng || Math.random;
+  actor.nextEnergy = actor.upcomingEnergy || rollEnergyType(actor.energyTypes, sideRng);
+  actor.upcomingEnergy = rollEnergyType(actor.energyTypes, sideRng);
 
   if (next === 'player') {
     b.phase = 'MAIN';
@@ -9317,7 +10114,8 @@ async function finishTurnTransition(prevSide, matchId) {
       VFX.flyCard({ card: findCard(drawnCardId), flipHalf: true, fromRect: pDeckR, toEl: lastHand, duration: 380, arcLift: 48, glowColor: '#fae29c' });
     }
   } else {
-    b.phase = 'AI_THINKING';
+    b.phase = b.isPvP ? 'OPP_TURN' : 'AI_THINKING';
+    b.busy = false;
     VFX.banner('TOUR ADVERSE', `${b.opp.name} · Tour ${b.turn}`, '#9aa7c0', 'turn', '', 520);
     AUDIO.turnSwitch(false);
     renderArena();
@@ -9328,7 +10126,7 @@ async function finishTurnTransition(prevSide, matchId) {
         VFX.flyCard({ back: true, fromRect: fr, toEl: oppFan, duration: 320, arcLift: 24, glowColor: '#9aa7c0' });
       }
     }
-    runAITurn(matchId);
+    if (!b.isPvP) runAITurn(matchId);
   }
 }
 
@@ -10096,8 +10894,8 @@ async function boot() {
   };
 
   // Result modal buttons
-  document.getElementById('res-go-packs').onclick = () => { closeModal('result-modal'); BATTLE = null; switchView('boosters'); };
-  document.getElementById('res-rematch').onclick = () => { closeModal('result-modal'); BATTLE = null; renderBattleLobby(); };
+  document.getElementById('res-go-packs').onclick = () => { closeModal('result-modal'); PVP.cleanup(false); BATTLE = null; switchView('boosters'); };
+  document.getElementById('res-rematch').onclick = () => { closeModal('result-modal'); PVP.cleanup(false); BATTLE = null; renderBattleLobby(); };
 
   bindAtelier();
   CLOUD.loadSession();

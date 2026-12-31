@@ -1,11 +1,11 @@
-# PokéPote — Édition Échanges Amis (v7 · Phase 3)
+# PokéPote — Édition Complète Multi-Amis (v7 · Phase 4 Finale)
 
-## Mise à jour depuis la Phase 2 (1 minute)
-1. Ouvre Supabase **SQL Editor**, colle et exécute `supabase_phase3_trades.sql` (ou ré-exécute `supabase_schema.sql`, 100 % idempotent).
-2. Remplace `index.html` et `sw.js` dans ton dépôt GitHub Pages (**garde ton `config.js` qui contient déjà ton `url` et ta clé `anonKey` !**).
+## Mise à jour depuis la Phase 3 (1 minute)
+1. Ouvre Supabase **SQL Editor**, colle et exécute `supabase_phase4_pvp.sql` (ou ré-exécute `supabase_schema.sql`, 100 % idempotent).
+2. Remplace `index.html` et `sw.js` dans ton dépôt GitHub Pages (**garde ton `config.js` actuel qui contient déjà ton `url` et ta clé `anonKey` !**).
 
-## Nouveautés v7 — Phase 3
-- **Onglet Échanges (5e onglet)** avec pastille de notification en direct des offres reçues.
-- **Règle stricte à rareté égale** validée côté serveur : Commune ↔ Commune, Peu commune ↔ Peu commune, Rare Holo ↔ Rare Holo, Gold Foil ↔ Gold Foil.
-- **Assistant intelligent en 3 étapes** : repère automatiquement quels potes ont tes cartes manquantes en doublon (`Matchs utiles`), filtre tes propositions sur la rareté exacte et protège tes exemplaires uniques par défaut (toggle *Doublons uniquement ×2+*).
-- **Transaction Postgres atomique & anti-deadlock** : verrouillage ordonné des 2 comptes (`ORDER BY id ASC FOR UPDATE`), vérification stricte `count - gold >= 1` pour les cartes classiques, mise à jour automatique du Deck Perso si une carte jouée est cédée, et **+10 XP** par échange validé.
+## Nouveautés v7 — Phase 4 (Combats PvP 1v1 en direct)
+- **Onglet Combat → Amis PvP** : crée un salon à code **4 caractères** ou rejoins un ami en un clic depuis la liste des salons ouverts.
+- **Moteur Lockstep 100 % Déterministe** : graine PRNG serveur (`mulberry32`) synchronisant les pioches, lancers de pièce 3D, énergies et défausses aléatoires à l'identique sur iPhone et PC, avec reprise automatique en cas de veille/changement d'app sur iOS.
+- **Règles PvP complètes & anti-deadlock** : remplacement manuel des deux côtés (y compris double K.O. simultané), ciblage banc (`snipeBench`) synchronisé, abandon propre et vérification serveur des decks possédés.
+- **Récompenses PvP anti-farm** : victoire = **+1 Booster** (plafond 3/jour UTC sur duels >= 2 tours) + **+15 pts** + **+40 XP**, historique dédié avec badge `PvP Amis`.
