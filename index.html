@@ -1291,6 +1291,90 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
   80%  { transform: translate(4px, -1px); }
   100% { filter: brightness(1); transform: translate(0, 0) scale(1); }
 }
+
+
+/* ===== PHASE 4: ACHIEVEMENTS, DUEL HISTORY & REPLAYABILITY ===== */
+.lobby-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lobby-subtabs {
+  display: inline-flex; padding: 3px; border-radius: 10px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+}
+.lobby-subtabs button {
+  padding: 6px 12px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+  color: var(--text-dim); display: inline-flex; align-items: center; gap: 5px;
+  transition: background 0.18s, color 0.18s;
+}
+.lobby-subtabs button.active { background: var(--bg-elevated); color: var(--gold-1); }
+.tab-dot {
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  background: var(--gold-2); color: #0b0e14;
+  font-size: 9.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+}
+
+.ach-summary-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px;
+}
+@media (max-width: 580px) { .ach-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi-card {
+  padding: 11px 12px; border-radius: 12px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+}
+.kpi-label { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+.kpi-val { font-size: 19px; font-weight: 900; color: var(--gold-1); margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+.ach-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
+@media (min-width: 720px) { .ach-list { grid-template-columns: 1fr 1fr; } }
+.ach-card {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 14px; border-radius: 13px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+  transition: border-color 0.2s;
+}
+.ach-card.ready {
+  border-color: var(--gold-2);
+  background: linear-gradient(155deg, rgba(229,184,75,0.13), var(--bg-surface));
+}
+.ach-card.claimed { opacity: 0.68; }
+.ach-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.ach-title { font-size: 13.5px; font-weight: 800; color: var(--text); }
+.ach-desc { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; line-height: 1.3; }
+.ach-reward {
+  flex-shrink: 0; font-size: 10px; font-weight: 800; color: var(--gold-1);
+  padding: 3px 8px; border-radius: 999px;
+  background: rgba(229,184,75,0.14); border: 1px solid var(--border-mid);
+  white-space: nowrap;
+}
+.ach-foot { display: flex; align-items: center; gap: 10px; }
+.ach-bar { flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.ach-fill { height: 100%; background: linear-gradient(90deg, var(--gold-3), var(--gold-1)); transition: width 0.35s ease; }
+.ach-num { font-size: 11px; font-weight: 800; color: var(--text-dim); font-variant-numeric: tabular-nums; min-width: 42px; text-align: right; }
+
+.hist-list { display: flex; flex-direction: column; gap: 8px; }
+.hist-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 11px 14px; border-radius: 12px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+}
+.hist-res {
+  min-width: 74px; text-align: center; padding: 4px 9px; border-radius: 8px;
+  font-size: 11px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.hist-res.win  { background: rgba(56,193,114,0.16); color: #7ef0ae; border: 1px solid rgba(56,193,114,0.45); }
+.hist-res.lose { background: rgba(224,83,83,0.15);  color: #ff9c9c; border: 1px solid rgba(224,83,83,0.45); }
+.hist-res.draw { background: rgba(229,184,75,0.16); color: var(--gold-1); border: 1px solid var(--border-mid); }
+.hist-main { flex: 1; min-width: 170px; }
+.hist-decks { font-size: 13px; font-weight: 800; color: var(--text); }
+.hist-meta { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.hist-score {
+  font-size: 14px; font-weight: 900; color: var(--gold-1);
+  font-variant-numeric: tabular-nums; padding: 3px 9px; border-radius: 8px;
+  background: rgba(7,11,20,0.65); border: 1px solid var(--border-subtle);
+}
+.empty-state {
+  text-align: center; padding: 34px 16px; border-radius: 14px;
+  background: var(--bg-surface); border: 1px dashed var(--border-mid);
+  color: var(--text-dim); font-size: 13px; line-height: 1.5;
+}
 </style>
 </head>
 <body>
@@ -1484,7 +1568,7 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
         <span class="nav-ic"></span><span>PotesDex</span>
       </button>
       <button class="nav-btn" data-view="battle" id="nav-battle">
-        <span class="nav-ic"></span><span>Combat</span>
+        <span class="nav-ic"></span><span>Combat</span><span class="nav-badge" id="nav-battle-badge" style="display:none">0</span>
       </button>
       <button class="nav-btn" data-view="atelier" id="nav-atelier">
         <span class="nav-ic"></span><span>Atelier</span>
@@ -1783,7 +1867,7 @@ const POKEPOTES = [
     lore: "À partir du cinquième ricard, son rythme cardiaque se synchronise sur un kick d'uptempo saturé.",
     attacks: [
       { name: 'Dosage de Bâtard', cost: ['grass', 'normal'], dmg: 40, eff: 'Empoisonne et Confond le Défenseur.', fx: { poison: true, confuse: true } },
-      { name: 'Kick à 200 BPM', cost: ['grass', 'normal'], dmg: 70, eff: 'Pièce : face = 20 dégâts au Banc adverse.', fx: { coinBench: 20 } }
+      { name: 'Kick à 200 BPM', cost: ['grass', 'grass', 'normal'], dmg: 70, eff: 'Pièce : face = 20 dégâts au Banc adverse.', fx: { coinBench: 20 } }
     ]
   },
   {
@@ -1821,7 +1905,7 @@ const POKEPOTES = [
     lore: "À 3h du matin au 32, il baisse ses standards et tente sa chance sur absolument tout ce qui bouge dans un rayon de 10 mètres.",
     attacks: [
       { name: 'Nuage de Parfum', cost: ['fire', 'normal'], dmg: 40, eff: 'Brûle (-20/tour) et Confond le Défenseur.', fx: { burn: true, confuse: true } },
-      { name: 'Tournée du 32', cost: ['fire', 'normal'], dmg: 70, eff: 'Pioche 2 cartes.', fx: { draw: 2 } }
+      { name: 'Tournée du 32', cost: ['fire', 'fire', 'normal'], dmg: 70, eff: 'Pioche 2 cartes.', fx: { draw: 2 } }
     ]
   },
   {
@@ -1859,7 +1943,7 @@ const POKEPOTES = [
     lore: "Après une trace en loge et un saladier de flageolets, sa mâchoire tourne à 220 BPM toute la nuit.",
     attacks: [
       { name: 'Rail de Pré-Workout', cost: ['fighting', 'normal'], dmg: 40, eff: '+40 dégâts à la prochaine attaque, subit 20.', fx: { buffNext: 40, recoil: 20 } },
-      { name: 'Gaz de Flageolets', cost: ['fighting', 'normal'], dmg: 70, eff: 'Empoisonne et bloque la retraite adverse.', fx: { poison: true, lock: true } }
+      { name: 'Gaz de Flageolets', cost: ['fighting', 'fighting', 'normal'], dmg: 70, eff: 'Empoisonne et bloque la retraite adverse.', fx: { poison: true, lock: true } }
     ]
   },
   {
@@ -1947,7 +2031,7 @@ const POKEPOTES = [
     lore: "Un seul « vu » sans réponse déclenche un cataclysme émotionnel de magnitude 9 sur toute la soirée.",
     attacks: [
       { name: "« J'ai Rien, Laisse Tomber »", cost: ['psychic', 'psychic'], dmg: 70, eff: '+40 si touchée au tour précédent et Confond.', fx: { revenge: 40, confuse: true } },
-      { name: 'Tragédie Nucléaire', cost: ['psychic', 'psychic', 'normal'], dmg: 120, eff: 'Inflige 20 dégâts à tous les Pokémon de Banc.', fx: { benchDmg: 20 } }
+      { name: 'Tragédie Nucléaire', cost: ['psychic', 'psychic', 'normal'], dmg: 110, eff: '20 dégâts à tout le Banc adverse. Défausse 1 Énergie Psy.', fx: { benchDmg: 20, discardSelf: 1 } }
     ]
   },
 
@@ -2073,6 +2157,11 @@ const PRESET_DECKS = [
     id: 'drame-et-casque', name: 'Drame & Casque', types: ['psychic', 'metal'],
     desc: 'Confusion totale avec Chloé et finish métallique Casquexandre / Alexcasko.',
     cards: ['28-chloedrame','28-chloedrame','29-dramachloe','30-apocachloe','31-alexcasque','31-alexcasque','32-casquexandre','33-alexcasko','s07-odonnells','t05-videur','t02-kebab','t06-after']
+  },
+  {
+    id: 'nuit-blanche', name: 'Nuit Blanche', types: ['normal', 'psychic'],
+    desc: 'Tankiness Sommeil/Invulnérable avec Benoît et illusions dévastatrices de Romain.',
+    cards: ['04-benchuin','04-benchuin','05-benouxor','06-chui-titan','10-prestidigeo','10-prestidigeo','11-magi-bourre','12-ko-cadabra','t01-doliprane','t03-uber','t06-after','s07-odonnells']
   }
 ];
 
@@ -2885,10 +2974,17 @@ function defaultState() {
     wins: 0,
     losses: 0,
     draws: 0,
+    streak: 0,
+    bestStreak: 0,
+    bossWins: 0,
+    evolutionsDone: 0,
+    weakHits: 0,
     opened: 0,
     customCards: [],
     selectedDeck: 'festival-toxique',
     customDeck: [],
+    claimedAchievements: {},
+    matchHistory: [],
     aiLevel: 'tactique',
     muted: false
   };
@@ -2925,6 +3021,82 @@ function toast(msg) {
   box.appendChild(d);
   setTimeout(() => d.remove(), 2600);
 }
+
+/* ----- ACHIEVEMENTS & CHALLENGES (PHASE 4) ----- */
+const ACHIEVEMENTS = [
+  {
+    id: 'first-win', title: 'Premier Sang', desc: 'Remporter 1 duel dans l’Arène PokéPote.',
+    target: 1, getVal: s => s.wins || 0,
+    reward: { packs: 1, pts: 20, xp: 30 }, rewardLabel: '+1 Booster · +20 pts'
+  },
+  {
+    id: 'five-wins', title: 'Patron du 32', desc: 'Remporter 5 duels au total.',
+    target: 5, getVal: s => s.wins || 0,
+    reward: { packs: 2, pts: 40, xp: 60 }, rewardLabel: '+2 Boosters · +40 pts'
+  },
+  {
+    id: 'boss-slayer', title: 'Tombeur du Boss', desc: 'Battre l’IA en difficulté Boss du 32.',
+    target: 1, getVal: s => s.bossWins || 0,
+    reward: { packs: 2, pts: 60, xp: 80 }, rewardLabel: '+2 Boosters · +60 pts'
+  },
+  {
+    id: 'hot-streak', title: 'Série Chaude', desc: 'Enchaîner 3 victoires consécutives.',
+    target: 3, getVal: s => Math.max(s.streak || 0, s.bestStreak || 0),
+    reward: { packs: 1, pts: 50, xp: 50 }, rewardLabel: '+1 Booster · +50 pts'
+  },
+  {
+    id: 'evo-master', title: 'Maître Évolution', desc: 'Réaliser 5 évolutions en combat.',
+    target: 5, getVal: s => s.evolutionsDone || 0,
+    reward: { packs: 1, pts: 30, xp: 40 }, rewardLabel: '+1 Booster · +30 pts'
+  },
+  {
+    id: 'weak-striker', title: 'Point Faible', desc: 'Infliger 5 coups critiques Faiblesse ×2.',
+    target: 5, getVal: s => s.weakHits || 0,
+    reward: { packs: 0, pts: 45, xp: 40 }, rewardLabel: '+45 pts · +40 XP'
+  },
+  {
+    id: 'dex-half', title: 'Collectionneur', desc: 'Débloquer 18 PokéPotes distincts dans le PotesDex.',
+    target: 18, getVal: s => POKEPOTES.filter(c => (s.owned?.[c.id]?.count || 0) > 0).length,
+    reward: { packs: 1, pts: 40, xp: 50 }, rewardLabel: '+1 Booster · +40 pts'
+  },
+  {
+    id: 'dex-full', title: 'PotesDex Complet', desc: 'Débloquer les 36 PokéPotes officiels.',
+    target: 36, getVal: s => POKEPOTES.filter(c => (s.owned?.[c.id]?.count || 0) > 0).length,
+    reward: { packs: 3, pts: 100, xp: 120 }, rewardLabel: '+3 Boosters · +100 pts'
+  },
+  {
+    id: 'gold-hunter', title: "Chasseur d'Or", desc: 'Obtenir 3 cartes Gold Foil distinctes.',
+    target: 3, getVal: s => POKEPOTES.filter(c => (s.owned?.[c.id]?.gold || 0) > 0).length,
+    reward: { packs: 2, pts: 80, xp: 90 }, rewardLabel: '+2 Boosters · +80 pts'
+  },
+  {
+    id: 'deck-architect', title: 'Architecte de Deck', desc: 'Enregistrer un Deck Perso valide (12 cartes).',
+    target: 1, getVal: s => ((s.customDeck || []).length === 12 && typeof validateDeckList === 'function' && validateDeckList(s.customDeck).ok) ? 1 : 0,
+    reward: { packs: 1, pts: 30, xp: 40 }, rewardLabel: '+1 Booster · +30 pts'
+  }
+];
+
+function countReadyAchievements() {
+  const claimed = STATE.claimedAchievements || {};
+  return ACHIEVEMENTS.filter(a => !claimed[a.id] && a.getVal(STATE) >= a.target).length;
+}
+
+function claimAchievement(achId) {
+  const a = ACHIEVEMENTS.find(x => x.id === achId);
+  if (!a) return;
+  if (!STATE.claimedAchievements) STATE.claimedAchievements = {};
+  if (STATE.claimedAchievements[a.id] || a.getVal(STATE) < a.target) return;
+  STATE.claimedAchievements[a.id] = Date.now();
+  STATE.packs += a.reward.packs || 0;
+  STATE.points += a.reward.pts || 0;
+  STATE.xp += a.reward.xp || 0;
+  saveState();
+  AUDIO.goldFanfare();
+  VFX.packTearBurst(window.innerWidth / 2, window.innerHeight / 2, true);
+  toast(`Défi validé : ${a.title} (${a.rewardLabel}) !`);
+  if (!BATTLE) renderBattleLobby();
+}
+
 
 /* ----- 3D SPRING TILT & GYROSCOPE ----- */
 let gyroEnabled = false, gyroBeta = 0, gyroGamma = 0;
@@ -3052,6 +3224,12 @@ function updateHud() {
   if (badge) {
     badge.textContent = STATE.packs;
     badge.style.display = STATE.packs > 0 ? 'flex' : 'none';
+  }
+  const bBadge = document.getElementById('nav-battle-badge');
+  if (bBadge) {
+    const ready = countReadyAchievements();
+    bBadge.textContent = ready;
+    bBadge.style.display = ready > 0 ? 'flex' : 'none';
   }
   const soundBtn = document.getElementById('btn-sound');
   if (soundBtn) {
@@ -3685,6 +3863,8 @@ function discardMonEnergies(mon, count, preferType = null) {
   }
 }
 
+let lobbyTab = 'duel';
+
 function renderBattleLobby() {
   setBattleViewMode(false);
   const root = document.getElementById('battle-root');
@@ -3697,55 +3877,148 @@ function renderBattleLobby() {
   if (!allDecks.some(d => d.id === STATE.selectedDeck)) STATE.selectedDeck = allDecks[0].id;
   const aiKey = AI_LEVELS[STATE.aiLevel] ? STATE.aiLevel : 'tactique';
   const aiMeta = AI_LEVELS[aiKey];
+  const readyCount = countReadyAchievements();
+
+  let tabBodyHtml = '';
+  if (lobbyTab === 'challenges') {
+    const claimed = STATE.claimedAchievements || {};
+    const doneTotal = ACHIEVEMENTS.filter(a => !!claimed[a.id]).length;
+    const totalMatches = (STATE.wins || 0) + (STATE.losses || 0) + (STATE.draws || 0);
+    const winrate = totalMatches ? Math.round(((STATE.wins || 0) / totalMatches) * 100) : 0;
+    tabBodyHtml = `
+      <div class="ach-summary-grid">
+        <div class="kpi-card"><div class="kpi-label">Défis réclamés</div><div class="kpi-val">${doneTotal} / ${ACHIEVEMENTS.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Taux victoire</div><div class="kpi-val">${winrate}%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Meilleure série</div><div class="kpi-val">${STATE.bestStreak || 0}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Victoires Boss</div><div class="kpi-val">${STATE.bossWins || 0}</div></div>
+      </div>
+      <div class="ach-list">
+        ${ACHIEVEMENTS.map(a => {
+          const val = Math.min(a.target, a.getVal(STATE));
+          const pct = Math.round((val / a.target) * 100);
+          const isClaimed = !!claimed[a.id];
+          const isReady = !isClaimed && val >= a.target;
+          return `
+            <div class="ach-card ${isReady ? 'ready' : ''} ${isClaimed ? 'claimed' : ''}">
+              <div class="ach-top">
+                <div>
+                  <div class="ach-title">${esc(a.title)}</div>
+                  <div class="ach-desc">${esc(a.desc)}</div>
+                </div>
+                <span class="ach-reward">${esc(a.rewardLabel)}</span>
+              </div>
+              <div class="ach-foot">
+                <div class="ach-bar"><div class="ach-fill" style="width:${pct}%"></div></div>
+                <span class="ach-num">${val}/${a.target}</span>
+                ${isReady
+                  ? `<button class="btn btn-gold btn-sm" data-claim-ach="${a.id}" style="padding:5px 10px;font-size:11px">Réclamer</button>`
+                  : isClaimed
+                    ? `<span class="tag tag-new">Validé</span>`
+                    : ''}
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+  } else if (lobbyTab === 'history') {
+    const hist = STATE.matchHistory || [];
+    const totalMatches = (STATE.wins || 0) + (STATE.losses || 0) + (STATE.draws || 0);
+    const winrate = totalMatches ? Math.round(((STATE.wins || 0) / totalMatches) * 100) : 0;
+    tabBodyHtml = `
+      <div class="ach-summary-grid">
+        <div class="kpi-card"><div class="kpi-label">Duels joués</div><div class="kpi-val">${totalMatches}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Bilan V / D</div><div class="kpi-val">${STATE.wins || 0} / ${STATE.losses || 0}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Winrate</div><div class="kpi-val">${winrate}%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Série actuelle</div><div class="kpi-val">${STATE.streak || 0}</div></div>
+      </div>
+      ${hist.length ? `
+        <div class="hist-list">
+          ${hist.map(h => {
+            const lbl = h.outcome === 'win' ? 'Victoire' : h.outcome === 'draw' ? 'Égalité' : 'Défaite';
+            const dt = new Date(h.at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            const aiLbl = (AI_LEVELS[h.aiLevel] || AI_LEVELS.tactique).label;
+            return `
+              <div class="hist-row">
+                <span class="hist-res ${h.outcome}">${lbl}</span>
+                <div class="hist-main">
+                  <div class="hist-decks">${esc(h.playerDeck)} <span style="color:var(--text-mute)">vs</span> ${esc(h.oppDeck)}</div>
+                  <div class="hist-meta">${dt} · IA ${esc(aiLbl)} · ${h.turns} tour${h.turns > 1 ? 's' : ''}</div>
+                </div>
+                <span class="hist-score">${h.pPts} – ${h.oPts}</span>
+              </div>`;
+          }).join('')}
+        </div>` : `
+        <div class="empty-state">
+          Aucun duel enregistré pour le moment.<br>Lance ta première partie dans l'onglet <strong>Duels</strong> pour démarrer ton historique !
+        </div>`}`;
+  } else {
+    tabBodyHtml = `
+      <div class="ai-diff-bar">
+        <div>
+          <div class="ai-diff-label">Niveau de l'IA : ${esc(aiMeta.label)}</div>
+          <div class="ai-diff-sub">${esc(aiMeta.desc)}</div>
+        </div>
+        <div class="seg" id="ai-level-seg">
+          ${Object.entries(AI_LEVELS).map(([k, v]) =>
+            `<button class="${aiKey === k ? 'active' : ''}" data-ai-lvl="${k}">${esc(v.label)}</button>`
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="lobby-decks">
+        ${allDecks.map(d => {
+          const thumbs = [...new Set(d.cards)].slice(0, 4).map(id => findCard(id)).filter(Boolean);
+          return `
+            <button class="deck-card ${STATE.selectedDeck === d.id ? 'active' : ''}" data-deck="${d.id}">
+              <div class="deck-name"><span>${esc(d.name)}</span><span class="deck-types">${d.types.map(t => SVG.energy(t)).join('')}</span></div>
+              <p class="deck-desc">${esc(d.desc)}</p>
+              <div class="deck-preview">${thumbs.map(c => `<img src="${getCardImage(c)}" alt="${esc(c.name)}">`).join('')}</div>
+            </button>`;
+        }).join('')}
+      </div>
+      <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <div style="font-weight:800;font-size:14px">Règles du duel &amp; Récompense</div>
+          <div class="sec-sub">6 decks couvrant les 12 lignées · Tour 1 sans attaque · Victoire = +1 Booster +${aiMeta.winPts} pts</div>
+        </div>
+        <button class="btn btn-gold" id="btn-start-duel">${SVG.ui.battle} Lancer le duel</button>
+      </div>`;
+  }
 
   root.innerHTML = `
-    <div class="sec-head">
+    <div class="sec-head" style="flex-wrap:wrap">
       <div>
         <h1 class="sec-title">Arène PokéPote</h1>
-        <p class="sec-sub">Règles TCG Pocket · Checkup complet · IA tactique · 44 cartes</p>
+        <p class="sec-sub">Règles TCG Pocket · 36 PokéPotes · 6 decks · Défis &amp; Historique</p>
       </div>
-      <button class="btn btn-ghost btn-sm" id="btn-open-db">Deck Perso</button>
-    </div>
-
-    <div class="ai-diff-bar">
-      <div>
-        <div class="ai-diff-label">Niveau de l'IA : ${esc(aiMeta.label)}</div>
-        <div class="ai-diff-sub">${esc(aiMeta.desc)}</div>
-      </div>
-      <div class="seg" id="ai-level-seg">
-        ${Object.entries(AI_LEVELS).map(([k, v]) =>
-          `<button class="${aiKey === k ? 'active' : ''}" data-ai-lvl="${k}">${esc(v.label)}</button>`
-        ).join('')}
+      <div class="lobby-head-actions">
+        <div class="lobby-subtabs">
+          <button class="${lobbyTab === 'duel' ? 'active' : ''}" data-lobby-tab="duel">Duels</button>
+          <button class="${lobbyTab === 'challenges' ? 'active' : ''}" data-lobby-tab="challenges">Défis${readyCount > 0 ? `<span class="tab-dot">${readyCount}</span>` : ''}</button>
+          <button class="${lobbyTab === 'history' ? 'active' : ''}" data-lobby-tab="history">Historique</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-open-db">Deck Perso</button>
       </div>
     </div>
+    ${tabBodyHtml}`;
 
-    <div class="lobby-decks">
-      ${allDecks.map(d => {
-        const thumbs = [...new Set(d.cards)].slice(0, 4).map(id => findCard(id)).filter(Boolean);
-        return `
-          <button class="deck-card ${STATE.selectedDeck === d.id ? 'active' : ''}" data-deck="${d.id}">
-            <div class="deck-name"><span>${esc(d.name)}</span><span class="deck-types">${d.types.map(t => SVG.energy(t)).join('')}</span></div>
-            <p class="deck-desc">${esc(d.desc)}</p>
-            <div class="deck-preview">${thumbs.map(c => `<img src="${getCardImage(c)}" alt="${esc(c.name)}">`).join('')}</div>
-          </button>`;
-      }).join('')}
-    </div>
-    <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div>
-        <div style="font-weight:800;font-size:14px">Règles du duel &amp; Récompense</div>
-        <div class="sec-sub">Tour 1 sans Énergie/attaque · Checkup Poison/Brûlure/Sommeil · Victoire = +1 Booster +${aiMeta.winPts} pts</div>
-      </div>
-      <button class="btn btn-gold" id="btn-start-duel">${SVG.ui.battle} Lancer le duel</button>
-    </div>`;
-
-  root.querySelectorAll('[data-ai-lvl]').forEach(b => {
-    b.onclick = () => { STATE.aiLevel = b.dataset.aiLvl; saveState(); renderBattleLobby(); };
-  });
-  root.querySelectorAll('.deck-card').forEach(b => {
-    b.onclick = () => { STATE.selectedDeck = b.dataset.deck; saveState(); renderBattleLobby(); };
+  root.querySelectorAll('[data-lobby-tab]').forEach(b => {
+    b.onclick = () => { lobbyTab = b.dataset.lobbyTab; renderBattleLobby(); };
   });
   document.getElementById('btn-open-db').onclick = openDeckBuilder;
-  document.getElementById('btn-start-duel').onclick = () => startBattle(allDecks.find(d => d.id === STATE.selectedDeck) || PRESET_DECKS[0]);
+
+  if (lobbyTab === 'duel') {
+    root.querySelectorAll('[data-ai-lvl]').forEach(b => {
+      b.onclick = () => { STATE.aiLevel = b.dataset.aiLvl; saveState(); renderBattleLobby(); };
+    });
+    root.querySelectorAll('.deck-card').forEach(b => {
+      b.onclick = () => { STATE.selectedDeck = b.dataset.deck; saveState(); renderBattleLobby(); };
+    });
+    document.getElementById('btn-start-duel').onclick = () => startBattle(allDecks.find(d => d.id === STATE.selectedDeck) || PRESET_DECKS[0]);
+  } else if (lobbyTab === 'challenges') {
+    root.querySelectorAll('[data-claim-ach]').forEach(b => {
+      b.onclick = () => claimAchievement(b.dataset.claimAch);
+    });
+  }
 }
 
 function drawGuaranteedBase(deck) {
@@ -3775,6 +4048,7 @@ async function startBattle(playerDeckObj) {
 
   BATTLE = {
     id: matchId,
+    playerDeckName: playerDeckObj.name,
     aiLevel,
     phase: 'INITIATIVE',
     turn: 1,
@@ -4476,7 +4750,7 @@ async function onSlotClick(role, idx, el) {
     }
     if (card && !card.kind && card.stage > 0 && b.turn > 1 && mon && mon.cardId === card.evolvesFrom && mon.playedTurn < b.turn) {
       b.player.hand.splice(b.selectedHandIdx, 1);
-      evolveMonInPlace(mon, card, el);
+      evolveMonInPlace(mon, card, el, 'player');
       b.selectedHandIdx = null;
       renderArena();
       return;
@@ -4503,8 +4777,9 @@ function performRetreat(side, benchIdx) {
   AUDIO.flip();
 }
 
-function evolveMonInPlace(mon, evoCard, el) {
+function evolveMonInPlace(mon, evoCard, el, side = 'opp') {
   const b = BATTLE;
+  if (side === 'player') { STATE.evolutionsDone = (STATE.evolutionsDone || 0) + 1; saveState(); }
   const dmgTaken = mon.maxHp - mon.hp;
   mon.cardId = evoCard.id;
   mon.card = evoCard;
@@ -4629,6 +4904,7 @@ async function executeAttack(side, atkIdx, matchId) {
       setTimeout(() => toEl.classList.remove(hitCls), 480);
       VFX.floatText(toEl, `-${dmg}`, 'dmg', -8);
       if (isWeakHit) {
+        if (side === 'player') { STATE.weakHits = (STATE.weakHits || 0) + 1; saveState(); }
         VFX.floatText(toEl, '×2 FAIBLESSE !', 'crit', -44);
       }
     } else if (toEl && dmg === 0) {
@@ -4813,9 +5089,13 @@ function finishMatch(outcome) {
   b.phase = 'GAME_OVER';
   b.busy = false;
   const aiMeta = AI_LEVELS[b.aiLevel] || AI_LEVELS.tactique;
+  const prevReady = countReadyAchievements();
 
   if (outcome === 'win') {
     STATE.wins += 1; STATE.packs += 1; STATE.points += aiMeta.winPts; STATE.xp += aiMeta.winXp;
+    STATE.streak = (STATE.streak || 0) + 1;
+    STATE.bestStreak = Math.max(STATE.bestStreak || 0, STATE.streak);
+    if (b.aiLevel === 'boss') STATE.bossWins = (STATE.bossWins || 0) + 1;
     AUDIO.win();
     VFX.packTearBurst(window.innerWidth / 2, window.innerHeight / 2, true);
     document.getElementById('res-title').textContent = 'Victoire !';
@@ -4827,11 +5107,29 @@ function finishMatch(outcome) {
     document.getElementById('res-sub').textContent = 'Double K.O. simultané : +10 Points Booster · +20 XP.';
   } else {
     STATE.losses += 1; STATE.points += 5; STATE.xp += 15;
+    STATE.streak = 0;
     AUDIO.lose();
     document.getElementById('res-title').textContent = 'Défaite';
     document.getElementById('res-sub').textContent = 'Tu repars avec +5 Points Booster et +15 XP.';
   }
+
+  const hist = Array.isArray(STATE.matchHistory) ? [...STATE.matchHistory] : [];
+  hist.unshift({
+    at: Date.now(),
+    outcome,
+    playerDeck: b.playerDeckName || 'Deck Perso',
+    oppDeck: b.opp.name,
+    aiLevel: b.aiLevel || 'tactique',
+    pPts: b.player.pts,
+    oPts: b.opp.pts,
+    turns: b.turn
+  });
+  STATE.matchHistory = hist.slice(0, 20);
+
   saveState();
+  if (countReadyAchievements() > prevReady) {
+    toast('Nouveau défi prêt à réclamer dans Arène → Défis !');
+  }
   renderArena();
   openModal('result-modal');
 }
