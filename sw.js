@@ -1,5 +1,5 @@
-/* PokéPote Service Worker — v7-P2 Comptes Cloud Supabase (47 cartes) */
-const CACHE_NAME = 'pokepote-v7-p2';
+/* PokéPote Service Worker — v7-P3 Échanges Amis Atomiques (47 cartes) */
+const CACHE_NAME = 'pokepote-v7-p3';
 const ASSETS = [
   "./",
   "./index.html",

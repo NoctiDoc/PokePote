@@ -1,14 +1,11 @@
-# PokéPote — Édition Cloud Amis (v7 · Phase 2)
+# PokéPote — Édition Échanges Amis (v7 · Phase 3)
 
-## Mise en place du serveur Supabase (5 minutes, 100 % gratuit)
-1. Crée un compte gratuit sur **https://supabase.com** puis clique sur **New project** (région Europe `eu-west-3` Paris).
-2. Ouvre **SQL Editor**, colle tout le contenu de `supabase_schema.sql` et clique sur **Run**.
-3. Ouvre **Authentication → Providers → Email** et décoche **Confirm email** (création de compte instantanée pour les amis).
-4. Ouvre **Project Settings → API** et copie **Project URL** + **anon public key** dans `pokepote/config.js`.
-5. Déploie `pokepote/` sur **GitHub Pages**.
+## Mise à jour depuis la Phase 2 (1 minute)
+1. Ouvre Supabase **SQL Editor**, colle et exécute `supabase_phase3_trades.sql` (ou ré-exécute `supabase_schema.sql`, 100 % idempotent).
+2. Remplace `index.html` et `sw.js` dans ton dépôt GitHub Pages (**garde ton `config.js` qui contient déjà ton `url` et ta clé `anonKey` !**).
 
-## Nouveautés v7 — Phase 2
-- **Comptes individuels (Email + Mot de passe + Pseudo unique)** synchronisés sur iPhone et PC (client Supabase 100 % vanilla `fetch()`, zéro dépendance externe).
-- **Coffre Cloud anti-triche (`SECURITY DEFINER` RPC)** : ouverture des boosters, timer gratuit 4h (horloge serveur), forge en Points Booster, validation des decks possédés, défis (39 PokéPotes) et plafond **5 boosters/jour vs IA** vérifiés sur Postgres.
-- **Classement du Groupe** dans l'onglet **Profil**.
-- **Mode Hors-Ligne conservé** + configuration serveur testable directement depuis `pokepote-autonome-v7-p2.html`.
+## Nouveautés v7 — Phase 3
+- **Onglet Échanges (5e onglet)** avec pastille de notification en direct des offres reçues.
+- **Règle stricte à rareté égale** validée côté serveur : Commune ↔ Commune, Peu commune ↔ Peu commune, Rare Holo ↔ Rare Holo, Gold Foil ↔ Gold Foil.
+- **Assistant intelligent en 3 étapes** : repère automatiquement quels potes ont tes cartes manquantes en doublon (`Matchs utiles`), filtre tes propositions sur la rareté exacte et protège tes exemplaires uniques par défaut (toggle *Doublons uniquement ×2+*).
+- **Transaction Postgres atomique & anti-deadlock** : verrouillage ordonné des 2 comptes (`ORDER BY id ASC FOR UPDATE`), vérification stricte `count - gold >= 1` pour les cartes classiques, mise à jour automatique du Deck Perso si une carte jouée est cédée, et **+10 XP** par échange validé.

@@ -2828,6 +2828,162 @@ body {
 .cfg-details summary {
   font-size: 11.5px; font-weight: 700; color: var(--text-dim); cursor: pointer;
 }
+
+
+/* =====================================================================
+   v7 PHASE 3 — ÉCHANGES 1-POUR-1 À RARETÉ ÉGALE ENTRE AMIS
+   ===================================================================== */
+.nav-inner { max-width: 620px; }
+.nav-btn { font-size: 10px; }
+.nav-btn svg { width: 20px; height: 20px; }
+
+.trade-rule-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 13px; margin-bottom: 14px;
+  background: linear-gradient(155deg, rgba(22, 31, 52, 0.94), rgba(10, 15, 27, 0.98));
+  border: 1px solid rgba(230, 184, 76, 0.28);
+  font-size: 11.5px; color: var(--text-dim);
+}
+.trade-rule-strip strong { color: var(--brass-hi); }
+
+.trade-list { display: flex; flex-direction: column; gap: 10px; }
+.trade-card-item {
+  padding: 13px 14px; border-radius: 15px;
+  background: linear-gradient(165deg, rgba(22, 31, 52, 0.96), rgba(10, 15, 27, 0.98));
+  border: 1px solid rgba(230, 184, 76, 0.24);
+  box-shadow: var(--bevel-top), 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+.trade-card-item.incoming {
+  border-color: rgba(230, 184, 76, 0.56);
+  box-shadow: var(--bevel-top), 0 0 22px rgba(230, 184, 76, 0.14);
+}
+.trade-item-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.trade-peer { font-size: 13px; font-weight: 800; color: var(--text); }
+.trade-peer span { color: var(--brass-hi); }
+.trade-status-pill {
+  padding: 2px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 900;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.trade-status-pill.pending  { background: rgba(229, 184, 75, 0.18); border: 1px solid rgba(229, 184, 75, 0.5); color: var(--brass-hi); }
+.trade-status-pill.accepted { background: rgba(56, 193, 114, 0.18); border: 1px solid rgba(56, 193, 114, 0.5); color: #7ef0ae; }
+.trade-status-pill.declined,
+.trade-status-pill.cancelled { background: rgba(224, 83, 83, 0.16); border: 1px solid rgba(224, 83, 83, 0.45); color: #ff9c9c; }
+
+.trade-pair {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+}
+.trade-slot {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px; border-radius: 11px;
+  background: rgba(6, 10, 18, 0.72); border: 1px solid rgba(255, 255, 255, 0.08);
+  min-width: 0;
+}
+.trade-slot.is-gold {
+  border-color: rgba(246, 204, 82, 0.58);
+  box-shadow: inset 0 0 14px rgba(230, 184, 76, 0.16);
+}
+.trade-slot img {
+  width: 48px; aspect-ratio: var(--card-ratio); border-radius: 6px; object-fit: cover; flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22); cursor: pointer;
+}
+.trade-slot-info { min-width: 0; flex: 1; }
+.trade-slot-dir { font-size: 9px; font-weight: 900; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-mute); }
+.trade-slot-name { font-size: 12.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.trade-slot-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.trade-mid-ic {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(230, 184, 76, 0.14); border: 1px solid rgba(230, 184, 76, 0.42);
+  color: var(--brass-hi);
+}
+.trade-mid-ic svg { width: 16px; height: 16px; }
+.trade-actions {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+  margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 520px) {
+  .trade-pair { grid-template-columns: 1fr; gap: 6px; }
+  .trade-mid-ic { margin: 0 auto; transform: rotate(90deg); width: 28px; height: 28px; }
+}
+
+/* Proposal Builder */
+.friend-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 9px;
+  margin-bottom: 14px;
+}
+.friend-pick {
+  text-align: left; padding: 11px 12px; border-radius: 13px;
+  background: linear-gradient(165deg, rgba(22, 31, 52, 0.94), rgba(10, 15, 27, 0.98));
+  border: 1px solid rgba(230, 184, 76, 0.2);
+  transition: border-color 0.2s, transform 0.14s, background 0.2s;
+}
+.friend-pick:hover { border-color: rgba(230, 184, 76, 0.5); }
+.friend-pick.active {
+  border-color: var(--brass-hi);
+  background: linear-gradient(155deg, rgba(229, 184, 75, 0.18), rgba(10, 15, 27, 0.98));
+  box-shadow: 0 0 0 1px rgba(250, 226, 156, 0.35);
+}
+.friend-pick-name { font-size: 14px; font-weight: 900; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.friend-pick-sub { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+.friend-match-pill {
+  font-size: 9.5px; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+  background: rgba(56, 193, 114, 0.18); border: 1px solid rgba(56, 193, 114, 0.5); color: #7ef0ae;
+  white-space: nowrap;
+}
+
+.trade-step-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.trade-step-title {
+  font-size: 13px; font-weight: 900; color: var(--brass-hi); letter-spacing: 0.03em;
+}
+.trade-picker-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px;
+  max-height: 290px; overflow-y: auto; padding: 4px 2px;
+}
+@media (min-width: 680px) {
+  .trade-picker-grid { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+}
+.tp-item {
+  position: relative; aspect-ratio: var(--card-ratio); border-radius: 9px; overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.16); cursor: pointer;
+  background: #0e1526; transition: transform 0.14s, border-color 0.18s;
+}
+.tp-item:hover { transform: translateY(-2px); border-color: rgba(230, 184, 76, 0.6); }
+.tp-item.picked {
+  border-color: var(--brass-hi);
+  box-shadow: 0 0 0 2px var(--brass-mid), 0 8px 20px rgba(230, 184, 76, 0.42);
+}
+.tp-item.is-gold { border-color: rgba(246, 204, 82, 0.72); }
+.tp-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tp-badge-tl {
+  position: absolute; top: 3px; left: 3px;
+  padding: 1px 5px; border-radius: 4px;
+  font-size: 8px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase;
+  background: rgba(56, 193, 114, 0.92); color: #05140b;
+}
+.tp-badge-tl.gold { background: linear-gradient(135deg, #fff3b8, #d99b26); color: #160f02; }
+.tp-badge-br {
+  position: absolute; bottom: 3px; right: 3px;
+  padding: 1px 5px; border-radius: 4px;
+  font-size: 9px; font-weight: 900; font-variant-numeric: tabular-nums;
+  background: rgba(7, 11, 20, 0.9); border: 1px solid rgba(230, 184, 76, 0.4); color: var(--brass-hi);
+}
+.tp-badge-warn {
+  position: absolute; bottom: 3px; left: 3px;
+  padding: 1px 4px; border-radius: 4px;
+  font-size: 7.5px; font-weight: 900; text-transform: uppercase;
+  background: rgba(224, 83, 83, 0.92); color: #fff;
+}
+.trade-toggle-lbl {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px; font-weight: 700; color: var(--text-dim); cursor: pointer;
+}
+.trade-toggle-lbl input { accent-color: var(--brass-mid); width: 15px; height: 15px; }
 </style>
 </head>
 <body>
@@ -2923,6 +3079,11 @@ body {
     <!-- VIEW 3: COMBAT -->
     <section class="view" id="view-battle">
       <div class="battle-lobby-wrap" id="battle-root"></div>
+    </section>
+
+    <!-- VIEW 3B: ÉCHANGES ENTRE AMIS (PHASE 3) -->
+    <section class="view" id="view-trades">
+      <div class="view-inner" id="trades-root"></div>
     </section>
 
     <!-- VIEW 4: PROFIL, COFFRE CLOUD & CLASSEMENT -->
@@ -3027,6 +3188,9 @@ body {
       </button>
       <button class="nav-btn" data-view="battle" id="nav-battle">
         <span class="nav-ic"></span><span>Combat</span><span class="nav-badge" id="nav-battle-badge" style="display:none">0</span>
+      </button>
+      <button class="nav-btn" data-view="trades" id="nav-trades">
+        <span class="nav-ic"></span><span>Échanges</span><span class="nav-badge" id="nav-trade-badge" style="display:none">0</span>
       </button>
       <button class="nav-btn" data-view="atelier" id="nav-atelier">
         <span class="nav-ic"></span><span>Profil</span>
@@ -3819,6 +3983,7 @@ const SVG = {
     pack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4l2-1h10l2 1v16l-2 1H7l-2-1V4z"/><path d="M5 8h14"/><path d="M12 11l2.2 3.2-2.2 2.8-2.2-2.8L12 11z"/></svg>',
     dex: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="10" rx="1.5"/><rect x="14" y="4" width="7" height="10" rx="1.5"/><rect x="3" y="17" width="7" height="4" rx="1"/><rect x="14" y="17" width="7" height="4" rx="1"/></svg>',
     battle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M9.5 6.5L21 18v3h-3L6.5 9.5"/><path d="M11 5L5 11"/></svg>',
+    trade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16l-4-4 4-4"/><path d="M3 12h15"/><path d="M17 8l4 4-4 4"/><path d="M21 12H6"/></svg>',
     tools: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/></svg>',
     soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a9.5 9.5 0 010 14"/></svg>',
@@ -5224,6 +5389,7 @@ const CLOUD = {
     this.saveSession(null);
     SERVER_TIME_OFFSET_MS = 0;
     CLOUD_LEADERBOARD = [];
+    TRADES.reset();
     STATE = loadState();
     updateHud();
     renderCloudUI();
@@ -5411,6 +5577,584 @@ function renderLeaderboardUI() {
       </div>`;
   }).join('')}</div>`;
 }
+
+/* =====================================================================
+   v7 PHASE 3 — MODULE ÉCHANGES 1-POUR-1 À RARETÉ ÉGALE (ANTI-DUPLICATION)
+   ===================================================================== */
+const RARITY_LABELS = { common: 'Commune', uncommon: 'Peu commune', rare: 'Rare Holo', gold: 'Gold Foil' };
+
+function cardTradeTier(card, isGold) {
+  if (isGold) return 'gold';
+  return card?.rarity || 'common';
+}
+
+function userHasTradeCopy(ownedMap, cardId, isGold) {
+  const row = ownedMap?.[cardId];
+  if (!row) return false;
+  const cnt = Number(row.count || 0);
+  const gld = Number(row.gold || 0);
+  return isGold ? (gld >= 1 && cnt >= 1) : ((cnt - gld) >= 1);
+}
+
+function userTradableQty(ownedMap, cardId, isGold) {
+  const row = ownedMap?.[cardId];
+  if (!row) return 0;
+  const cnt = Number(row.count || 0);
+  const gld = Number(row.gold || 0);
+  return isGold ? gld : Math.max(0, cnt - gld);
+}
+
+const TRADES = {
+  tab: 'inbox',          // 'inbox' | 'new' | 'history'
+  directory: [],         // [{ id, username, xp, wins, losses, uniquePokes, goldCount, owned }]
+  list: [],              // [{ id, fromUser, fromUsername, toUser, toUsername, offerCardId, offerGold, wantCardId, wantGold, status, createdAt }]
+  loading: false,
+  selectedFriendId: null,
+  wantFilter: 'missing', // 'missing' | 'dupes' | 'all'
+  wantPick: null,        // { cardId, gold }
+  offerOnlyDupes: true,
+  offerPick: null,       // { cardId, gold }
+
+  reset() {
+    this.directory = [];
+    this.list = [];
+    this.selectedFriendId = null;
+    this.wantPick = null;
+    this.offerPick = null;
+    this.updateBadge();
+  },
+
+  incomingPending() {
+    const myId = CLOUD.session?.user?.id;
+    if (!myId) return [];
+    return this.list.filter(t => t.status === 'pending' && t.toUser === myId);
+  },
+
+  outgoingPending() {
+    const myId = CLOUD.session?.user?.id;
+    if (!myId) return [];
+    return this.list.filter(t => t.status === 'pending' && t.fromUser === myId);
+  },
+
+  historyList() {
+    return this.list.filter(t => t.status !== 'pending');
+  },
+
+  updateBadge() {
+    const b = document.getElementById('nav-trade-badge');
+    if (!b) return;
+    const n = CLOUD.isLoggedIn() ? this.incomingPending().length : 0;
+    b.textContent = String(n);
+    b.style.display = n > 0 ? 'flex' : 'none';
+  },
+
+  async refreshInboxOnly() {
+    if (!CLOUD.isLoggedIn()) { this.updateBadge(); return; }
+    try {
+      const prevN = this.incomingPending().length;
+      const list = await CLOUD.rpc('rpc_get_my_trades', {});
+      this.list = Array.isArray(list) ? list : [];
+      this.updateBadge();
+      const newN = this.incomingPending().length;
+      if (newN > prevN) {
+        AUDIO.attach();
+        toast(`Nouvelle proposition d'échange reçue (${newN}) !`);
+      }
+      if (document.getElementById('view-trades')?.classList.contains('active')) {
+        renderTradesView();
+      }
+    } catch {}
+  },
+
+  async refreshAll() {
+    if (!CLOUD.isLoggedIn() || this.loading) return;
+    this.loading = true;
+    renderTradesView();
+    try {
+      const [dir, list] = await Promise.all([
+        CLOUD.rpc('rpc_list_trade_directory', {}),
+        CLOUD.rpc('rpc_get_my_trades', {})
+      ]);
+      this.directory = Array.isArray(dir) ? dir : [];
+      this.list = Array.isArray(list) ? list : [];
+      if (this.selectedFriendId && !this.directory.some(f => f.id === this.selectedFriendId)) {
+        this.selectedFriendId = null;
+        this.wantPick = null;
+        this.offerPick = null;
+      }
+      this.updateBadge();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      this.loading = false;
+      renderTradesView();
+    }
+  },
+
+  countUsefulMatches(friend) {
+    let n = 0;
+    const fOwned = friend.owned || {};
+    for (const c of allCards()) {
+      const fReg = userTradableQty(fOwned, c.id, false);
+      if (fReg >= 2 && ownedCountOf(c.id) === 0) n++;
+      const fGold = userTradableQty(fOwned, c.id, true);
+      if (fGold >= 2 && Number(STATE.owned?.[c.id]?.gold || 0) === 0) n++;
+    }
+    return n;
+  },
+
+  getFriendEntries(friend) {
+    const fOwned = friend.owned || {};
+    const items = [];
+    for (const c of allCards()) {
+      const regQty = userTradableQty(fOwned, c.id, false);
+      if (regQty >= 1) {
+        items.push({
+          card: c, cardId: c.id, gold: false, qty: regQty,
+          missingForMe: ownedCountOf(c.id) === 0,
+          isDupe: regQty >= 2
+        });
+      }
+      const gQty = userTradableQty(fOwned, c.id, true);
+      if (gQty >= 1 && c.canGold) {
+        items.push({
+          card: c, cardId: c.id, gold: true, qty: gQty,
+          missingForMe: Number(STATE.owned?.[c.id]?.gold || 0) === 0,
+          isDupe: gQty >= 2
+        });
+      }
+    }
+    return items.filter(it => {
+      if (this.wantFilter === 'missing') return it.missingForMe;
+      if (this.wantFilter === 'dupes') return it.isDupe;
+      return true;
+    }).sort((a, b) => (b.missingForMe - a.missingForMe) || (b.isDupe - a.isDupe) || a.card.id.localeCompare(b.card.id));
+  },
+
+  getMyOfferEntries(friend, wantPick) {
+    if (!wantPick) return [];
+    const wantCard = findCard(wantPick.cardId);
+    if (!wantCard) return [];
+    const targetTier = cardTradeTier(wantCard, wantPick.gold);
+    const fOwned = friend?.owned || {};
+    const deckCounts = {};
+    (STATE.customDeck || []).forEach(id => { deckCounts[id] = (deckCounts[id] || 0) + 1; });
+
+    const items = [];
+    for (const c of allCards()) {
+      if (c.id === wantPick.cardId) continue;
+      if (wantPick.gold) {
+        if (!c.canGold) continue;
+        const qty = userTradableQty(STATE.owned, c.id, true);
+        if (qty < 1) continue;
+        if (this.offerOnlyDupes && qty < 2) continue;
+        items.push({
+          card: c, cardId: c.id, gold: true, qty,
+          missingForFriend: Number(fOwned?.[c.id]?.gold || 0) === 0,
+          inDeckTight: (ownedCountOf(c.id) - 1) < (deckCounts[c.id] || 0)
+        });
+      } else {
+        if (cardTradeTier(c, false) !== targetTier) continue;
+        const qty = userTradableQty(STATE.owned, c.id, false);
+        if (qty < 1) continue;
+        if (this.offerOnlyDupes && qty < 2) continue;
+        items.push({
+          card: c, cardId: c.id, gold: false, qty,
+          missingForFriend: Number(fOwned?.[c.id]?.count || 0) === 0,
+          inDeckTight: (ownedCountOf(c.id) - 1) < (deckCounts[c.id] || 0)
+        });
+      }
+    }
+    return items.sort((a, b) => (b.missingForFriend - a.missingForFriend) || (b.qty - a.qty) || a.card.id.localeCompare(b.card.id));
+  },
+
+  async submitOffer() {
+    if (CLOUD_BUSY || !this.selectedFriendId || !this.wantPick || !this.offerPick) return;
+    CLOUD_BUSY = true;
+    try {
+      const resp = await CLOUD.rpc('rpc_create_trade', {
+        p_to_user: this.selectedFriendId,
+        p_offer_card_id: this.offerPick.cardId,
+        p_offer_gold: !!this.offerPick.gold,
+        p_want_card_id: this.wantPick.cardId,
+        p_want_gold: !!this.wantPick.gold
+      });
+      this.list = Array.isArray(resp?.trades) ? resp.trades : this.list;
+      this.wantPick = null;
+      this.offerPick = null;
+      this.tab = 'inbox';
+      this.updateBadge();
+      AUDIO.attach();
+      toast('Proposition d’échange envoyée !');
+      renderTradesView();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      CLOUD_BUSY = false;
+    }
+  },
+
+  async respond(tradeId, action) {
+    if (CLOUD_BUSY) return;
+    const tr = this.list.find(x => x.id === tradeId);
+    if (!tr) return;
+    if (action === 'accept') {
+      const giveC = findCard(tr.wantCardId);
+      const getC = findCard(tr.offerCardId);
+      const ok = await askConfirm(
+        'Confirmer l’échange ?',
+        `Tu cèdes ${giveC ? giveC.name : tr.wantCardId}${tr.wantGold ? ' (Gold)' : ''} contre ${getC ? getC.name : tr.offerCardId}${tr.offerGold ? ' (Gold)' : ''} de ${tr.fromUsername}.`,
+        'Échanger',
+        false
+      );
+      if (!ok) return;
+    }
+    CLOUD_BUSY = true;
+    try {
+      const resp = await CLOUD.rpc('rpc_respond_trade', { p_trade_id: tradeId, p_action: action });
+      if (resp?.state) CLOUD.applyServerState(resp.state);
+      if (Array.isArray(resp?.trades)) this.list = resp.trades;
+      this.updateBadge();
+      if (action === 'accept') {
+        AUDIO.goldFanfare();
+        VFX.packTearBurst(window.innerWidth / 2, window.innerHeight / 2, !!(tr.offerGold || tr.wantGold));
+        toast('Échange validé ! +10 XP et ta collection est à jour.');
+        // Actualiser l'annuaire en arrière-plan
+        CLOUD.rpc('rpc_list_trade_directory', {}).then(d => { if (Array.isArray(d)) this.directory = d; }).catch(() => {});
+      } else if (action === 'decline') {
+        toast('Offre refusée.');
+      } else {
+        toast('Proposition annulée.');
+      }
+      renderTradesView();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      CLOUD_BUSY = false;
+    }
+  }
+};
+
+function renderTradePairHTML(leftCard, leftGold, leftDir, rightCard, rightGold, rightDir, leftNew = false) {
+  const tierL = cardTradeTier(leftCard, leftGold);
+  const tierR = cardTradeTier(rightCard, rightGold);
+  return `
+    <div class="trade-pair">
+      <div class="trade-slot ${leftGold ? 'is-gold' : ''}">
+        <img src="${getCardImage(leftCard)}" alt="${esc(leftCard.name)}" data-insp-card="${leftCard.id}" data-insp-gold="${leftGold ? '1' : '0'}">
+        <div class="trade-slot-info">
+          <div class="trade-slot-dir">${esc(leftDir)}</div>
+          <div class="trade-slot-name">${esc(leftCard.name)}</div>
+          <div class="trade-slot-tags">
+            <span class="tag ${leftGold ? 'tag-gold' : tierL === 'rare' ? 'tag-rare' : ''}">${esc(RARITY_LABELS[tierL] || tierL)}</span>
+            ${leftNew ? '<span class="tag tag-new">Nouveau</span>' : ''}
+          </div>
+        </div>
+      </div>
+      <div class="trade-mid-ic">${SVG.ui.trade}</div>
+      <div class="trade-slot ${rightGold ? 'is-gold' : ''}">
+        <img src="${getCardImage(rightCard)}" alt="${esc(rightCard.name)}" data-insp-card="${rightCard.id}" data-insp-gold="${rightGold ? '1' : '0'}">
+        <div class="trade-slot-info">
+          <div class="trade-slot-dir">${esc(rightDir)}</div>
+          <div class="trade-slot-name">${esc(rightCard.name)}</div>
+          <div class="trade-slot-tags">
+            <span class="tag ${rightGold ? 'tag-gold' : tierR === 'rare' ? 'tag-rare' : ''}">${esc(RARITY_LABELS[tierR] || tierR)}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderTradesView() {
+  const root = document.getElementById('trades-root');
+  if (!root) return;
+
+  if (!CLOUD.isLoggedIn()) {
+    root.innerHTML = `
+      <div class="view-narrow">
+        <div class="sec-head">
+          <div>
+            <h1 class="sec-title">Échanges Amis</h1>
+            <p class="sec-sub">Échange tes doublons 1-pour-1 à rareté égale</p>
+          </div>
+        </div>
+        <div class="panel" style="text-align:center;padding:24px 18px">
+          <div style="width:46px;height:46px;border-radius:14px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:rgba(230,184,76,0.14);border:1px solid var(--border-mid);color:var(--brass-hi)">${SVG.ui.trade}</div>
+          <h3 style="margin-bottom:6px">Connexion Cloud requise</h3>
+          <p class="sec-sub" style="line-height:1.5;margin-bottom:16px">
+            Les échanges entre amis sont vérifiés côté serveur (transaction atomique zéro duplication, rareté égale : Commune ↔ Commune, Rare ↔ Rare, Gold ↔ Gold).
+          </p>
+          <button class="btn btn-gold" id="btn-trades-login">Se connecter / Créer un compte</button>
+        </div>
+      </div>`;
+    const btn = document.getElementById('btn-trades-login');
+    if (btn) btn.onclick = () => openAuthModal('login');
+    return;
+  }
+
+  const myId = CLOUD.session?.user?.id;
+  const incoming = TRADES.incomingPending();
+  const outgoing = TRADES.outgoingPending();
+  const history  = TRADES.historyList();
+
+  let bodyHtml = '';
+  if (TRADES.loading && !TRADES.directory.length && !TRADES.list.length) {
+    bodyHtml = `<div class="empty-state">Chargement du comptoir d'échanges...</div>`;
+  } else if (TRADES.tab === 'inbox') {
+    const incHtml = incoming.length
+      ? incoming.map(tr => {
+          const getC = findCard(tr.offerCardId);
+          const giveC = findCard(tr.wantCardId);
+          if (!getC || !giveC) return '';
+          const isNewForMe = tr.offerGold ? Number(STATE.owned?.[getC.id]?.gold || 0) === 0 : ownedCountOf(getC.id) === 0;
+          const canGive = userHasTradeCopy(STATE.owned, giveC.id, tr.wantGold);
+          return `
+            <div class="trade-card-item incoming">
+              <div class="trade-item-head">
+                <div class="trade-peer">Proposition de <span>${esc(tr.fromUsername)}</span></div>
+                <span class="trade-status-pill pending">En attente</span>
+              </div>
+              ${renderTradePairHTML(getC, tr.offerGold, 'Tu reçois', giveC, tr.wantGold, 'Tu cèdes', isNewForMe)}
+              <div class="trade-actions">
+                ${!canGive ? '<span class="sec-sub" style="color:#ff9c9c;margin-right:auto">Carte demandée non disponible</span>' : ''}
+                <button class="btn btn-danger btn-sm" data-tr-act="decline" data-tr-id="${tr.id}">Refuser</button>
+                <button class="btn btn-gold btn-sm" data-tr-act="accept" data-tr-id="${tr.id}" ${canGive ? '' : 'disabled'}>Accepter (+10 XP)</button>
+              </div>
+            </div>`;
+        }).join('')
+      : `<div class="empty-state" style="padding:20px 14px">Aucune offre reçue en attente.</div>`;
+
+    const outHtml = outgoing.length
+      ? outgoing.map(tr => {
+          const giveC = findCard(tr.offerCardId);
+          const getC = findCard(tr.wantCardId);
+          if (!getC || !giveC) return '';
+          const isNewForMe = tr.wantGold ? Number(STATE.owned?.[getC.id]?.gold || 0) === 0 : ownedCountOf(getC.id) === 0;
+          return `
+            <div class="trade-card-item">
+              <div class="trade-item-head">
+                <div class="trade-peer">Envoyée à <span>${esc(tr.toUsername)}</span></div>
+                <span class="trade-status-pill pending">En attente</span>
+              </div>
+              ${renderTradePairHTML(getC, tr.wantGold, 'Tu demandes', giveC, tr.offerGold, 'Tu proposes', isNewForMe)}
+              <div class="trade-actions">
+                <button class="btn btn-ghost btn-sm" data-tr-act="cancel" data-tr-id="${tr.id}">Annuler l'offre</button>
+              </div>
+            </div>`;
+        }).join('')
+      : `<div class="empty-state" style="padding:18px 14px">Aucune proposition envoyée en cours.</div>`;
+
+    bodyHtml = `
+      <div class="sub-heading" style="margin-top:6px">Offres reçues (${incoming.length})</div>
+      <div class="trade-list">${incHtml}</div>
+      <div class="sub-heading">Offres envoyées (${outgoing.length}/10)</div>
+      <div class="trade-list">${outHtml}</div>`;
+  } else if (TRADES.tab === 'new') {
+    const friends = TRADES.directory;
+    if (!friends.length) {
+      bodyHtml = `<div class="empty-state">Aucun autre ami n'a encore créé de compte Cloud.<br>Partage le lien GitHub Pages à tes potes pour commencer les échanges !</div>`;
+    } else {
+      const selFriend = friends.find(f => f.id === TRADES.selectedFriendId) || null;
+      const friendsHtml = `
+        <div class="trade-step-head">
+          <div class="trade-step-title">1. Choisis un ami (${friends.length})</div>
+        </div>
+        <div class="friend-grid">
+          ${friends.map(f => {
+            const matches = TRADES.countUsefulMatches(f);
+            return `
+              <button class="friend-pick ${selFriend?.id === f.id ? 'active' : ''}" data-tr-friend="${f.id}">
+                <div class="friend-pick-name">
+                  <span>${esc(f.username)}</span>
+                  ${matches > 0 ? `<span class="friend-match-pill">${matches} doublon${matches > 1 ? 's' : ''} utile${matches > 1 ? 's' : ''}</span>` : ''}
+                </div>
+                <div class="friend-pick-sub">PotesDex ${f.uniquePokes}/${POKEPOTES.length} · ${f.goldCount} Gold · ${f.wins}V</div>
+              </button>`;
+          }).join('')}
+        </div>`;
+
+      let step2Html = '';
+      let step3Html = '';
+      let confirmHtml = '';
+
+      if (selFriend) {
+        const entries = TRADES.getFriendEntries(selFriend);
+        step2Html = `
+          <div class="panel">
+            <div class="trade-step-head">
+              <div class="trade-step-title">2. Carte souhaitée chez ${esc(selFriend.username)}</div>
+              <div class="seg" id="tr-want-seg">
+                <button class="${TRADES.wantFilter === 'missing' ? 'active' : ''}" data-wf="missing">Manquantes</button>
+                <button class="${TRADES.wantFilter === 'dupes' ? 'active' : ''}" data-wf="dupes">Ses doublons</button>
+                <button class="${TRADES.wantFilter === 'all' ? 'active' : ''}" data-wf="all">Toutes</button>
+              </div>
+            </div>
+            ${entries.length ? `
+              <div class="trade-picker-grid">
+                ${entries.map(it => {
+                  const picked = TRADES.wantPick && TRADES.wantPick.cardId === it.cardId && TRADES.wantPick.gold === it.gold;
+                  return `
+                    <div class="tp-item ${picked ? 'picked' : ''} ${it.gold ? 'is-gold' : ''}" data-tr-want="${it.cardId}" data-tr-gold="${it.gold ? '1' : '0'}" title="${esc(it.card.name)} (${RARITY_LABELS[cardTradeTier(it.card, it.gold)]})">
+                      <img src="${getCardImage(it.card)}" alt="${esc(it.card.name)}" loading="lazy">
+                      ${it.gold ? '<span class="tp-badge-tl gold">GOLD</span>' : (it.missingForMe ? '<span class="tp-badge-tl">Manque</span>' : '')}
+                      <span class="tp-badge-br">×${it.qty}</span>
+                    </div>`;
+                }).join('')}
+              </div>` : `<div class="empty-state" style="padding:18px 12px;font-size:12px">Aucune carte dans ce filtre chez ${esc(selFriend.username)}. Essaie un autre filtre ci-dessus.</div>`}
+          </div>`;
+
+        if (TRADES.wantPick) {
+          const wantCard = findCard(TRADES.wantPick.cardId);
+          const reqTier = cardTradeTier(wantCard, TRADES.wantPick.gold);
+          const myEntries = TRADES.getMyOfferEntries(selFriend, TRADES.wantPick);
+          step3Html = `
+            <div class="panel">
+              <div class="trade-step-head">
+                <div class="trade-step-title">3. Ta carte à proposer (${esc(RARITY_LABELS[reqTier])} uniquement)</div>
+                <label class="trade-toggle-lbl">
+                  <input type="checkbox" id="tr-dupes-only" ${TRADES.offerOnlyDupes ? 'checked' : ''}>
+                  Doublons uniquement (×2+)
+                </label>
+              </div>
+              ${myEntries.length ? `
+                <div class="trade-picker-grid">
+                  ${myEntries.map(it => {
+                    const picked = TRADES.offerPick && TRADES.offerPick.cardId === it.cardId && TRADES.offerPick.gold === it.gold;
+                    return `
+                      <div class="tp-item ${picked ? 'picked' : ''} ${it.gold ? 'is-gold' : ''}" data-tr-offer="${it.cardId}" data-tr-gold="${it.gold ? '1' : '0'}" title="${esc(it.card.name)}">
+                        <img src="${getCardImage(it.card)}" alt="${esc(it.card.name)}" loading="lazy">
+                        ${it.missingForFriend ? '<span class="tp-badge-tl">Lui manque</span>' : (it.gold ? '<span class="tp-badge-tl gold">GOLD</span>' : '')}
+                        ${it.inDeckTight ? '<span class="tp-badge-warn">Deck</span>' : ''}
+                        <span class="tp-badge-br">×${it.qty}</span>
+                      </div>`;
+                  }).join('')}
+                </div>` : `<div class="empty-state" style="padding:18px 12px;font-size:12px">Tu n'as aucune carte ${esc(RARITY_LABELS[reqTier])} disponible${TRADES.offerOnlyDupes ? ' en doublon (décoche « Doublons uniquement » si tu veux céder un exemplaire unique)' : ''}.</div>`}
+            </div>`;
+        }
+
+        if (TRADES.wantPick && TRADES.offerPick) {
+          const wCard = findCard(TRADES.wantPick.cardId);
+          const oCard = findCard(TRADES.offerPick.cardId);
+          confirmHtml = `
+            <div class="trade-card-item incoming" style="margin-top:10px">
+              <div class="trade-item-head">
+                <div class="trade-peer">Récapitulatif avec <span>${esc(selFriend.username)}</span></div>
+                <span class="tag tag-gold">Rareté égale vérifiée</span>
+              </div>
+              ${renderTradePairHTML(wCard, TRADES.wantPick.gold, 'Tu demandes', oCard, TRADES.offerPick.gold, 'Tu proposes', ownedCountOf(wCard.id) === 0)}
+              <div class="trade-actions">
+                <button class="btn btn-gold" id="btn-send-trade" style="flex:1">${SVG.ui.trade} Envoyer la proposition</button>
+              </div>
+            </div>`;
+        }
+      }
+
+      bodyHtml = friendsHtml + step2Html + step3Html + confirmHtml;
+    }
+  } else {
+    bodyHtml = history.length
+      ? `<div class="trade-list">${history.map(tr => {
+          const iAmSender = tr.fromUser === myId;
+          const peer = iAmSender ? tr.toUsername : tr.fromUsername;
+          const leftC = findCard(iAmSender ? tr.wantCardId : tr.offerCardId);
+          const leftG = iAmSender ? tr.wantGold : tr.offerGold;
+          const rightC = findCard(iAmSender ? tr.offerCardId : tr.wantCardId);
+          const rightG = iAmSender ? tr.offerGold : tr.wantGold;
+          if (!leftC || !rightC) return '';
+          const dt = new Date(tr.resolvedAt || tr.createdAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+          const stLbl = tr.status === 'accepted' ? 'Validé' : tr.status === 'declined' ? 'Refusé' : 'Annulé';
+          return `
+            <div class="trade-card-item">
+              <div class="trade-item-head">
+                <div class="trade-peer">Avec <span>${esc(peer)}</span> · <small style="color:var(--text-dim);font-weight:600">${dt}</small></div>
+                <span class="trade-status-pill ${tr.status}">${stLbl}</span>
+              </div>
+              ${renderTradePairHTML(leftC, leftG, 'Reçue', rightC, rightG, 'Cédée', false)}
+            </div>`;
+        }).join('')}</div>`
+      : `<div class="empty-state">Aucun échange terminé pour le moment.</div>`;
+  }
+
+  root.innerHTML = `
+    <div class="sec-head" style="flex-wrap:wrap">
+      <div>
+        <h1 class="sec-title">Échanges Amis</h1>
+        <p class="sec-sub">1-pour-1 à rareté égale · Transaction atomique serveur · +10 XP</p>
+      </div>
+      <div class="lobby-head-actions">
+        <div class="lobby-subtabs">
+          <button class="${TRADES.tab === 'inbox' ? 'active' : ''}" data-tr-tab="inbox">Boîte${incoming.length ? `<span class="tab-dot">${incoming.length}</span>` : ''}</button>
+          <button class="${TRADES.tab === 'new' ? 'active' : ''}" data-tr-tab="new">Proposer</button>
+          <button class="${TRADES.tab === 'history' ? 'active' : ''}" data-tr-tab="history">Historique</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-tr-refresh">Actualiser</button>
+      </div>
+    </div>
+
+    <div class="trade-rule-strip">
+      <span><strong>Règle loyale :</strong> Commune ↔ Commune · Peu commune ↔ Peu commune · Rare ↔ Rare · Gold ↔ Gold</span>
+      <span>Zéro duplication</span>
+    </div>
+
+    ${bodyHtml}`;
+
+  // Bind controls
+  root.querySelectorAll('[data-tr-tab]').forEach(b => {
+    b.onclick = () => {
+      TRADES.tab = b.dataset.trTab;
+      renderTradesView();
+      if (TRADES.tab === 'new' && !TRADES.directory.length) TRADES.refreshAll();
+    };
+  });
+  const refBtn = document.getElementById('btn-tr-refresh');
+  if (refBtn) refBtn.onclick = () => TRADES.refreshAll();
+
+  root.querySelectorAll('[data-tr-act]').forEach(b => {
+    b.onclick = () => TRADES.respond(b.dataset.trId, b.dataset.trAct);
+  });
+
+  root.querySelectorAll('[data-tr-friend]').forEach(b => {
+    b.onclick = () => {
+      TRADES.selectedFriendId = b.dataset.trFriend;
+      TRADES.wantPick = null;
+      TRADES.offerPick = null;
+      renderTradesView();
+    };
+  });
+
+  root.querySelectorAll('#tr-want-seg [data-wf]').forEach(b => {
+    b.onclick = () => { TRADES.wantFilter = b.dataset.wf; renderTradesView(); };
+  });
+
+  root.querySelectorAll('[data-tr-want]').forEach(el => {
+    el.onclick = () => {
+      TRADES.wantPick = { cardId: el.dataset.trWant, gold: el.dataset.trGold === '1' };
+      TRADES.offerPick = null;
+      renderTradesView();
+    };
+  });
+
+  const dupChk = document.getElementById('tr-dupes-only');
+  if (dupChk) {
+    dupChk.onchange = () => { TRADES.offerOnlyDupes = dupChk.checked; TRADES.offerPick = null; renderTradesView(); };
+  }
+
+  root.querySelectorAll('[data-tr-offer]').forEach(el => {
+    el.onclick = () => {
+      TRADES.offerPick = { cardId: el.dataset.trOffer, gold: el.dataset.trGold === '1' };
+      renderTradesView();
+    };
+  });
+
+  const sendBtn = document.getElementById('btn-send-trade');
+  if (sendBtn) sendBtn.onclick = () => TRADES.submitOffer();
+
+  // Tap on any trade card thumbnail opens full 3D inspector
+  root.querySelectorAll('[data-insp-card]').forEach(img => {
+    img.onclick = () => openInspector(img.dataset.inspCard, img.dataset.inspGold === '1');
+  });
+}
+
 
 
 function levelInfo() {
@@ -5876,6 +6620,7 @@ function switchView(name) {
   if (name === 'collection') renderDex();
   if (name === 'battle' && !BATTLE) renderBattleLobby();
   if (name === 'boosters' && !revealState) renderPackStage();
+  if (name === 'trades') { renderTradesView(); if (CLOUD.isLoggedIn()) TRADES.refreshAll(); }
   if (name === 'atelier') { updateHud(); renderCoinSkinsUI(); renderCloudUI(); if (CLOUD.isLoggedIn()) CLOUD.fetchLeaderboard(); }
 }
 
@@ -9156,7 +9901,7 @@ function bindAtelier() {
             closeModal('auth-modal');
             AUDIO.goldFanfare();
             toast(`Bienvenue ${STATE.playerName} ! Compte Cloud actif.`);
-            CLOUD.fetchLeaderboard();
+            CLOUD.fetchLeaderboard(); TRADES.refreshAll();
             renderPackStage(); renderDex(); if (!BATTLE) renderBattleLobby();
           } else {
             setAuthMsg('', "Compte créé ! Vérifie tes emails (ou désactive 'Confirm email' dans Supabase), puis connecte-toi.");
@@ -9167,7 +9912,7 @@ function bindAtelier() {
           closeModal('auth-modal');
           AUDIO.rareHolo();
           toast(`Connecté : ${STATE.playerName}`);
-          CLOUD.fetchLeaderboard();
+          CLOUD.fetchLeaderboard(); TRADES.refreshAll();
           renderPackStage(); renderDex(); if (!BATTLE) renderBattleLobby();
         }
       } catch (err) {
@@ -9265,6 +10010,7 @@ async function boot() {
   document.querySelector('#nav-boosters .nav-ic').innerHTML = SVG.ui.pack;
   document.querySelector('#nav-collection .nav-ic').innerHTML = SVG.ui.dex;
   document.querySelector('#nav-battle .nav-ic').innerHTML = SVG.ui.battle;
+  document.querySelector('#nav-trades .nav-ic').innerHTML = SVG.ui.trade;
   document.querySelector('#nav-atelier .nav-ic').innerHTML = SVG.ui.tools;
 
   await IDB.init();
@@ -9364,11 +10110,19 @@ async function boot() {
       renderCoinSkinsUI();
       if (!revealState) renderPackStage();
       CLOUD.fetchLeaderboard();
+      TRADES.refreshInboxOnly();
     }).catch(() => {
       CLOUD.saveSession(null);
       renderCloudUI();
     });
   }
+
+  // Notification légère des offres d'échange reçues (uniquement onglet visible)
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && CLOUD.isLoggedIn() && !BATTLE) {
+      TRADES.refreshInboxOnly();
+    }
+  }, 45000);
 
   // Hide splash
   setTimeout(() => { document.getElementById('splash')?.classList.add('hide'); }, 520);
