@@ -1,12 +1,17 @@
-# PokéPote — Édition Studio Pro (v6 · Phase B)
+# PokéPote — Édition Studio Pro Complète (v6 · Phases A + B + C)
 
-Jeu de cartes collector 100 % autonome (HTML/CSS/JS vanilla, zéro dépendance, zéro emoji, optimisé iPhone PWA & Desktop).
+Jeu de cartes TCG collector 100 % autonome (HTML/CSS/JS vanilla, zéro dépendance, zéro emoji, optimisé iPhone PWA & Desktop).
 
-## Nouveautés v6 — Phase B
-- **Shader Holo Multi-Couches & Micro-Paillettes 3D** : réfraction prismatique croisée + couche Cosmos micro-paillettes en contre-parallaxe (`--bgx/--bgy/--px/--py`), finition satinée sur Peu commune, or liquide + bordure gravée sur Gold Foil, et mode **Reflet 3D** automatique dans l'Inspecteur.
-- **Booster Vault 3D** : piédestal métallique éclairé par faisceaux volumétriques colorés selon l'édition, sachet flottant réactif au gyroscope iPhone, **fissure plasma lumineuse** + crépitements WebAudio à la déchirure, profondeur de pile de cartes restante et halo de tension Rare/Gold avant retournement.
-- **PotesDex Classeur Collector** : grand livre de progression à 3 compteurs (PokéPotes, Gold Foil, Tactiques), pages texturées à reliure laiton, pochettes individuelles avec reflet plastique + plaque de série `#01`–`#36` et planches de Lignées Évolutives avec badge de complétion.
+## Nouveautés v6 — Phase C (Finale Studio Pro)
+- **Vols Physiques de Cartes 3D (`VFX.flyCard`)** : trajectoires de Bézier GPU avec arc d'élévation, traînée de diamants et bruitage d'air WebAudio (`AUDIO.cardWhoosh`) pour chaque action de plateau :
+  - Pioche **Deck → Main** (avec retournement 3D en plein vol),
+  - Pose **Main → Banc** (joueur & IA) avec amorti d'atterrissage,
+  - Lancement des **Dresseurs & Stades** au centre du tapis,
+  - Échange physique croisé sur **Retraite**,
+  - **K.O. en éclats incandescents (`VFX.shatterCard`)** : fracturation réelle de la carte K.O. en 12 fragments 3D brûlants + son de bris cristallin.
+- **Pilier d'Évolution Volumétrique (`VFX.evoPillar`)** : colonne lumineuse verticale de la couleur du type, anneaux d'énergie ascendants, pluie de diamants montants, flash d'ascension sur le slot et crescendo harmonique WebAudio renforcé au Niveau 2.
+- **Ambiance Live Canvas (`#ambient-canvas`)** : fond atmosphérique réactif en temps réel selon le **Stade actif** (*L'O'Donnell's* en bulles ambrées & brume émeraude ; *Le 32* en faisceaux laser doux & bokeh néon) ou le **type du PokéPote Actif** (braises Feu, étincelles Électrik, bulles Poison, spores Plante, orbes Psy, éclats Acier, etc.).
 
 ## Déploiement
-- **En local** : double-clique sur `pokepote-autonome-v6-b.html`.
-- **GitHub Pages / Netlify / iPhone PWA** : extrais `pokepote/` depuis `pokepote-github-v6-b.zip` (Service Worker `pokepote-v6-b`).
+- **En local** : double-clique sur `pokepote-autonome-v6-c.html`.
+- **GitHub Pages / Netlify / iPhone PWA** : extrais `pokepote/` depuis `pokepote-github-v6-c.zip` (Service Worker `pokepote-v6-c`).

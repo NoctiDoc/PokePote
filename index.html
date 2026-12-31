@@ -2572,6 +2572,71 @@ body {
   color: var(--brass-hi);
   background: rgba(230, 184, 76, 0.18);
 }
+
+
+/* =====================================================================
+   v6 PHASE C — PHYSICAL CARD FLIGHTS, EVO LIGHT PILLAR & LIVE CANVAS
+   ===================================================================== */
+#ambient-canvas {
+  opacity: 0.78;
+  transition: opacity 0.4s ease;
+}
+
+/* Physical 3D Flying Card Projectile */
+.fly-card-3d {
+  position: fixed; left: 0; top: 0;
+  z-index: 155; pointer-events: none;
+  border-radius: 9px; overflow: hidden;
+  border: 1.5px solid var(--brass-hi, #fff3c7);
+  background: #0e1628;
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.76),
+    0 0 22px var(--fly-glow, rgba(230, 184, 76, 0.48));
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+.fly-card-3d img,
+.fly-card-3d svg {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.fly-card-3d .fly-sheen {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(125deg, transparent 22%, rgba(255,255,255,0.45) 48%, transparent 72%);
+  mix-blend-mode: screen;
+}
+
+/* Incandescent K.O. Shatter Shards */
+.shatter-tile {
+  position: fixed; left: 0; top: 0;
+  z-index: 156; pointer-events: none;
+  border-radius: 2px;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 0 10px rgba(255, 110, 56, 0.85),
+    inset 0 0 6px rgba(255, 232, 148, 0.85);
+  border: 1px solid rgba(255, 200, 96, 0.72);
+  will-change: transform, opacity;
+}
+
+/* Slot Ascension Glow (Evolution Pillar) & Physical Landing Settle */
+.slot-evolving {
+  animation: slotEvoAscend 0.92s cubic-bezier(.16,.88,.28,1.12);
+}
+@keyframes slotEvoAscend {
+  0%   { filter: brightness(1); transform: scale(1); }
+  22%  { filter: brightness(2.8) saturate(0.25); transform: scale(1.13); box-shadow: 0 0 38px #fff, 0 0 65px var(--mon-col, #fae29c); }
+  55%  { filter: brightness(1.9) contrast(1.15); transform: scale(1.07); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+
+.slot-landed {
+  animation: slotCardLand 0.34s cubic-bezier(.16,.9,.28,1.22);
+}
+@keyframes slotCardLand {
+  0%   { transform: scale(1.14) translateY(-6px); filter: brightness(1.35); }
+  65%  { transform: scale(0.97) translateY(1px); filter: brightness(1.05); }
+  100% { transform: scale(1) translateY(0); filter: brightness(1); }
+}
 </style>
 </head>
 <body>
@@ -3708,13 +3773,29 @@ const AUDIO = {
       this.tone(420, 0.16, 'sine', 0.05, 290);
     }
   },
-  evolve() {
-    [293.66, 369.99, 440, 587.33, 739.99, 880, 1174.66].forEach((f, i) => {
-      this.tone(f, 0.28, 'triangle', 0.095, f * 1.015, i * 0.065);
-    });
-    this.tone(587.33, 0.55, 'sine', 0.09, 587.33, 0.42);
-    this.tone(880, 0.55, 'sine', 0.08, 880, 0.44);
+  cardWhoosh(pitch = 1) {
+    this.noise(0.11, 950 * pitch, 0.065, 1.8, 2800 * pitch);
+    this.tone(240 * pitch, 0.075, 'sine', 0.032, 460 * pitch, 0.02);
   },
+  shatter() {
+    this.noise(0.16, 3400, 0.16, 1.4, 900);
+    [1480, 1980, 2640, 1120].forEach((f, i) => {
+      this.tone(f, 0.12, 'triangle', 0.055, f * 0.62, i * 0.028);
+    });
+  },
+  evoPillar(stage = 1) {
+    this.noise(0.42, 650, 0.09, 1.2, 2600);
+    const notes = stage >= 2
+      ? [293.66, 369.99, 440, 587.33, 739.99, 880, 1174.66, 1479.98]
+      : [293.66, 369.99, 440, 587.33, 739.99, 880, 1174.66];
+    notes.forEach((f, i) => {
+      this.tone(f, 0.34, 'triangle', 0.095, f * 1.018, i * 0.058);
+    });
+    this.tone(587.33, 0.68, 'sine', 0.10, 587.33, 0.38);
+    this.tone(880, 0.68, 'sine', 0.085, 880, 0.42);
+    if (stage >= 2) this.tone(1174.66, 0.72, 'triangle', 0.075, 1174.66, 0.46);
+  },
+  evolve() { this.evoPillar(1); },
   crit() {
     this.tone(1180, 0.14, 'sawtooth', 0.07, 1760, 0.02);
     this.tone(1568, 0.24, 'triangle', 0.11, 2093, 0.06);
@@ -3781,7 +3862,7 @@ const AUDIO = {
 /* ----- 60 FPS CANVAS 2D VFX ENGINE (PHASE 3 TYPE SIGNATURES + HIT-STOP) ----- */
 const VFX = {
   cv: null, ctx: null, amb: null, actx: null,
-  particles: [], rings: [], beams: [], bolts: [], slashes: [], waves: [], dust: [],
+  particles: [], rings: [], beams: [], bolts: [], slashes: [], waves: [], pillars: [], dust: [],
   w: 0, h: 0, raf: null,
   hitStopUntil: 0,
   bannerTimer: null,
@@ -3795,11 +3876,15 @@ const VFX = {
     this.reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.resize();
     window.addEventListener('resize', () => this.resize());
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 40; i++) {
       this.dust.push({
         x: Math.random() * this.w, y: Math.random() * this.h,
-        r: Math.random() * 1.8 + 0.6, vx: (Math.random() - 0.5) * 0.25,
-        vy: -Math.random() * 0.32 - 0.08, a: Math.random() * 0.5 + 0.15
+        r: Math.random() * 2.1 + 0.8,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: -Math.random() * 0.42 - 0.12,
+        a: Math.random() * 0.55 + 0.18,
+        phase: Math.random() * Math.PI * 2,
+        seed: i
       });
     }
     const loop = () => { this.step(); this.raf = requestAnimationFrame(loop); };
@@ -3973,15 +4058,213 @@ const VFX = {
     this.burst(pt.x, pt.y, ['#ff5b5b', '#fae29c', '#ffffff', '#ff9f43'], 64, 10.5, 0.16, 5.2, 'shard');
     this.burst(pt.x, pt.y, ['#ffffff', '#fae29c'], 26, 6.5, 0.05, 3.6, 'diamond');
   },
-  evolveFX(el) {
-    if (!el) return;
+  getAmbientTheme() {
+    if (typeof BATTLE !== 'undefined' && BATTLE && !BATTLE.over) {
+      if (BATTLE.stadium) {
+        if (BATTLE.stadium.effect === 'stadiumOdonnells') return 'odonnells';
+        if (BATTLE.stadium.effect === 'stadiumLe32') return 'le32';
+      }
+      const turnSide = BATTLE[BATTLE.who];
+      const mon = (turnSide && turnSide.active) || BATTLE.player?.active || BATTLE.opp?.active;
+      if (mon && mon.card && mon.card.type) return mon.card.type;
+    }
+    if (typeof curEdition !== 'undefined') {
+      if (curEdition === 'festival') return 'grass';
+      if (curEdition === 'night') return 'dark';
+    }
+    return 'vault';
+  },
+
+  flyCard(opts = {}) {
+    const {
+      card = null, back = false, flipHalf = false,
+      fromRect = null, toRect = null,
+      fromEl = null, toEl = null,
+      duration = 390, arcLift = 52, peakScale = 1.18,
+      glowColor = '#e5b84b', trail = true, onLand = null
+    } = opts;
+    if (this.reducedMotion) {
+      if (typeof onLand === 'function') onLand();
+      return;
+    }
+    const r0 = fromRect || (fromEl && fromEl.getBoundingClientRect ? fromEl.getBoundingClientRect() : null);
+    const r1 = toRect || (toEl && toEl.getBoundingClientRect ? toEl.getBoundingClientRect() : null);
+    if (!r0 || !r1 || (!r0.width && !r0.left) || (!r1.width && !r1.left)) {
+      if (typeof onLand === 'function') onLand();
+      return;
+    }
+    const w0 = Math.max(40, r0.width || 62), h0 = Math.max(56, r0.height || 86);
+    const w1 = Math.max(40, r1.width || w0), h1 = Math.max(56, r1.height || h0);
+    const x0 = r0.left + (r0.width || 0) / 2;
+    const y0 = r0.top + (r0.height || 0) / 2;
+    const x1 = r1.left + (r1.width || 0) / 2;
+    const y1 = r1.top + (r1.height || 0) / 2;
+
+    const el = document.createElement('div');
+    el.className = 'fly-card-3d';
+    el.style.width = w0 + 'px';
+    el.style.height = h0 + 'px';
+    el.style.setProperty('--fly-glow', glowColor);
+    const frontHtml = card ? `<img src="${getCardImage(card)}" alt=""><div class="fly-sheen"></div>` : SVG.cardBack();
+    const backHtml = SVG.cardBack();
+    el.innerHTML = (back || flipHalf) ? backHtml : frontHtml;
+    document.body.appendChild(el);
+
+    AUDIO.cardWhoosh(flipHalf ? 1.12 : 0.96);
+
+    const cx = (x0 + x1) / 2 + (x1 >= x0 ? -24 : 24);
+    const cy = Math.min(y0, y1) - arcLift;
+    const startRot = Math.max(-14, Math.min(14, (x1 - x0) * 0.04));
+    const t0 = performance.now();
+    let swapped = false;
+    let lastTrail = 0;
+
+    const tick = now => {
+      const raw = Math.min(1, (now - t0) / duration);
+      // Cubic ease-out with gentle anticipation
+      const t = 1 - Math.pow(1 - raw, 3);
+      const u = 1 - t;
+      const x = u * u * x0 + 2 * u * t * cx + t * t * x1;
+      const y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+      const baseScale = ((w0 + (w1 - w0) * t) / w0);
+      const liftScale = 1 + Math.sin(raw * Math.PI) * (peakScale - 1);
+      const rotZ = startRot * (1 - t) * Math.sin(raw * Math.PI);
+      let flipScaleX = 1;
+      if (flipHalf) {
+        if (raw >= 0.48 && !swapped) {
+          swapped = true;
+          el.innerHTML = frontHtml;
+        }
+        flipScaleX = Math.max(0.06, Math.abs(Math.cos(raw * Math.PI)));
+      }
+      el.style.transform = `translate3d(${(x - w0 / 2).toFixed(1)}px, ${(y - h0 / 2).toFixed(1)}px, 0) rotate(${rotZ.toFixed(1)}deg) scale(${(baseScale * liftScale * flipScaleX).toFixed(3)}, ${(baseScale * liftScale).toFixed(3)})`;
+      el.style.opacity = raw > 0.92 ? String(Math.max(0, 1 - (raw - 0.92) / 0.08)) : '1';
+
+      if (trail && now - lastTrail > 34 && raw > 0.08 && raw < 0.88) {
+        lastTrail = now;
+        this.particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.4,
+          life: 0.72, decay: 0.045, size: 2.6 + Math.random() * 1.8,
+          color: glowColor, grav: 0.01, rot: Math.random() * 3, vrot: 0.14, shape: 'diamond'
+        });
+      }
+
+      if (raw < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        el.remove();
+        this.ring(x1, y1, glowColor, 62, 2.6);
+        if (typeof onLand === 'function') onLand();
+      }
+    };
+    requestAnimationFrame(tick);
+  },
+
+  shatterCard(el, card) {
+    if (this.reducedMotion || !el || !card) return;
+    const r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    if (!r || !r.width || !r.height) return;
+    const imgUrl = getCardImage(card);
+    const cols = 3, rows = 4;
+    const tw = r.width / cols, th = r.height / rows;
+    const shards = [];
+    AUDIO.shatter();
+
+    for (let ry = 0; ry < rows; ry++) {
+      for (let rx = 0; rx < cols; rx++) {
+        const div = document.createElement('div');
+        div.className = 'shatter-tile';
+        div.style.width = Math.ceil(tw + 1) + 'px';
+        div.style.height = Math.ceil(th + 1) + 'px';
+        div.style.backgroundImage = `url("${imgUrl}")`;
+        div.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+        div.style.backgroundPosition = `${(rx / (cols - 1)) * 100}% ${(ry / (rows - 1)) * 100}%`;
+        document.body.appendChild(div);
+        const sx = r.left + rx * tw;
+        const sy = r.top + ry * th;
+        const dx = (rx - 1) * (2.6 + Math.random() * 2.8) + (Math.random() - 0.5) * 3.2;
+        const dy = (ry - 1.5) * (2.2 + Math.random() * 2.4) - 2.6 - Math.random() * 3.4;
+        shards.push({
+          div, x: sx, y: sy, vx: dx, vy: dy,
+          rot: 0, vrot: (Math.random() - 0.5) * 16,
+          rx3: 0, vrx3: (Math.random() - 0.5) * 14,
+          life: 1, decay: 0.017 + Math.random() * 0.012
+        });
+      }
+    }
+
+    const animateShards = () => {
+      let alive = false;
+      for (const s of shards) {
+        if (s.life <= 0) continue;
+        s.x += s.vx; s.y += s.vy; s.vy += 0.34; s.vx *= 0.985;
+        s.rot += s.vrot; s.rx3 += s.vrx3;
+        s.life -= s.decay;
+        if (s.life <= 0) {
+          s.div.remove();
+        } else {
+          alive = true;
+          const sc = 0.45 + s.life * 0.55;
+          s.div.style.opacity = Math.min(1, s.life * 1.35).toFixed(2);
+          s.div.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0) rotate(${s.rot.toFixed(1)}deg) rotateX(${s.rx3.toFixed(1)}deg) scale(${sc.toFixed(2)})`;
+        }
+      }
+      if (alive) requestAnimationFrame(animateShards);
+    };
+    requestAnimationFrame(animateShards);
+  },
+
+  evoPillar(el, evoCard) {
     const pt = this.centerOf(el);
-    this.ring(pt.x, pt.y, '#fae29c', 160, 5);
-    this.ring(pt.x, pt.y, '#ffffff', 110, 3.5);
-    this.spawnWave(pt.x, pt.y, '#fae29c', 'psychic', 140);
-    this.burst(pt.x, pt.y, ['#fae29c', '#e5b84b', '#ffffff', '#7adcf7'], 52, 7.8, -0.04, 4.5, 'diamond');
-    this.flash('#fae29c', 0.34, 170);
-    AUDIO.evolve();
+    const t = evoCard && TYPES[evoCard.type] ? TYPES[evoCard.type] : { color: '#fae29c' };
+    const stage = evoCard?.stage || 1;
+    const col = t.color || '#fae29c';
+
+    this.pillars.push({
+      x: pt.x, yBottom: pt.y + (pt.h || 110) * 0.46,
+      width: stage >= 2 ? 128 : 96,
+      color: col,
+      t0: performance.now(),
+      duration: stage >= 2 ? 1050 : 880,
+      stage
+    });
+
+    // Ascending light-pillar diamond stream
+    const pCount = stage >= 2 ? 56 : 38;
+    for (let i = 0; i < pCount; i++) {
+      this.particles.push({
+        x: pt.x + (Math.random() - 0.5) * (stage >= 2 ? 94 : 72),
+        y: pt.y + (pt.h || 100) * 0.42 - Math.random() * 60,
+        vx: (Math.random() - 0.5) * 1.1,
+        vy: -4.2 - Math.random() * 6.8,
+        life: 1, decay: 0.015 + Math.random() * 0.014,
+        size: 3 + Math.random() * 3.6,
+        color: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fae29c' : col,
+        grav: -0.06, rot: Math.random() * Math.PI, vrot: 0.16, shape: 'diamond'
+      });
+    }
+
+    this.ring(pt.x, pt.y, col, stage >= 2 ? 210 : 165, 5.5);
+    this.ring(pt.x, pt.y, '#ffffff', 125, 3.5);
+    this.spawnWave(pt.x, pt.y, '#fae29c', 'psychic', stage >= 2 ? 175 : 140);
+    this.flash(stage >= 2 ? '#fff4c8' : col, stage >= 2 ? 0.46 : 0.32, 210);
+    if (stage >= 2) this.shake('md');
+    AUDIO.evoPillar(stage);
+
+    if (evoCard) {
+      const lbl = stage >= 2 ? 'ÉVOLUTION ULTIME · NIV. 2' : 'ÉVOLUTION · NIV. 1';
+      this.banner(evoCard.name, lbl, col, 'attack', SVG.energy(evoCard.type || 'normal'), 780);
+    }
+    if (el) {
+      el.classList.remove('slot-evolving');
+      void el.offsetWidth;
+      el.classList.add('slot-evolving');
+      setTimeout(() => el.classList.remove('slot-evolving'), 950);
+    }
+  },
+  evolveFX(el, evoCard = null) {
+    this.evoPillar(el, evoCard);
   },
   attackFX(type, fromEl, toEl, opts = {}) {
     const t = TYPES[type] || TYPES.normal;
@@ -4085,23 +4368,161 @@ const VFX = {
   },
 
   step() {
-    // Ambient gold vault dust
+    const now = performance.now();
+    const sec = now * 0.001;
+
+    // Live Context-Aware Ambient Canvas (Stadium / Active Type / Vault)
     const ac = this.actx;
     ac.clearRect(0, 0, this.w, this.h);
+    const theme = this.getAmbientTheme();
+
+    // Subtle atmospheric backdrop beams for Le 32 & L'O'Donnell's
+    if (!this.reducedMotion && theme === 'le32') {
+      ac.save();
+      for (let li = 0; li < 3; li++) {
+        const ang = -0.35 + Math.sin(sec * (0.45 + li * 0.17) + li * 2.1) * 0.42;
+        const bx = this.w * (0.22 + li * 0.28);
+        ac.save();
+        ac.translate(bx, -20);
+        ac.rotate(ang);
+        const lg = ac.createLinearGradient(0, 0, 0, this.h * 0.92);
+        const lcol = li === 1 ? 'rgba(242, 201, 76, 0.09)' : 'rgba(192, 132, 252, 0.10)';
+        lg.addColorStop(0, lcol);
+        lg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ac.fillStyle = lg;
+        ac.beginPath();
+        ac.moveTo(-18, 0); ac.lineTo(18, 0); ac.lineTo(95, this.h * 0.92); ac.lineTo(-95, this.h * 0.92);
+        ac.closePath(); ac.fill();
+        ac.restore();
+      }
+      ac.restore();
+    } else if (!this.reducedMotion && theme === 'odonnells') {
+      const mg = ac.createRadialGradient(this.w * 0.5, this.h * 0.85, 20, this.w * 0.5, this.h * 0.85, this.w * 0.72);
+      mg.addColorStop(0, 'rgba(62, 188, 104, 0.10)');
+      mg.addColorStop(0.6, 'rgba(230, 184, 76, 0.05)');
+      mg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ac.fillStyle = mg;
+      ac.fillRect(0, 0, this.w, this.h);
+    }
+
+    const themePal = {
+      fire: ['#ff5722', '#ff9800', '#ffd43b'],
+      electric: ['#f2c94c', '#fff7ae', '#7dd3fc'],
+      poison: ['#b855e8', '#80ed99', '#d8b4fe'],
+      grass: ['#52c46b', '#86efac', '#fae29c'],
+      psychic: ['#c084fc', '#e879f9', '#7dd3fc'],
+      dark: ['#7c3aed', '#4f7a94', '#c4b5fd'],
+      fighting: ['#e07a3d', '#fae29c', '#f59e0b'],
+      metal: ['#e2e8f0', '#94a3b8', '#ffffff'],
+      normal: ['#f5d87e', '#e5b84b', '#ffffff'],
+      odonnells: ['#fae29c', '#52c46b', '#f5c542'],
+      le32: ['#c084fc', '#f2c94c', '#f472b6'],
+      vault: ['#f5d87e', '#e5b84b', '#fff1bf']
+    };
+    const pal = themePal[theme] || themePal.vault;
+
     for (const d of this.dust) {
-      d.x += d.vx; d.y += d.vy;
-      if (d.y < -6) { d.y = this.h + 6; d.x = Math.random() * this.w; }
-      if (d.x < -6) d.x = this.w + 6;
-      if (d.x > this.w + 6) d.x = -6;
-      ac.fillStyle = `rgba(245, 216, 126, ${d.a})`;
-      ac.beginPath(); ac.arc(d.x, d.y, d.r, 0, Math.PI * 2); ac.fill();
+      const speedMul = this.reducedMotion ? 0.15 : (theme === 'fire' ? 1.85 : theme === 'electric' ? 1.45 : theme === 'odonnells' ? 1.35 : 1.0);
+      d.x += d.vx * speedMul + (theme === 'fire' || theme === 'grass' ? Math.sin(sec * 1.8 + d.phase) * 0.36 : 0);
+      d.y += d.vy * speedMul;
+      if (d.y < -12) { d.y = this.h + 12; d.x = Math.random() * this.w; }
+      if (d.x < -12) d.x = this.w + 12;
+      if (d.x > this.w + 12) d.x = -12;
+
+      const col = pal[d.seed % pal.length];
+      let alpha = d.a;
+      if (theme === 'electric' || theme === 'metal' || theme === 'le32') {
+        alpha = d.a * (0.35 + 0.65 * Math.abs(Math.sin(sec * 3.8 + d.phase)));
+      }
+      ac.save();
+      ac.globalAlpha = Math.min(0.82, alpha);
+      ac.fillStyle = col;
+      ac.strokeStyle = col;
+
+      if (theme === 'poison' || theme === 'odonnells') {
+        const rad = d.r * 2.1;
+        ac.globalAlpha = alpha * 0.24;
+        ac.beginPath(); ac.arc(d.x, d.y, rad, 0, Math.PI * 2); ac.fill();
+        ac.globalAlpha = alpha * 0.78;
+        ac.lineWidth = 1;
+        ac.stroke();
+      } else if (theme === 'electric' || theme === 'metal' || theme === 'fighting') {
+        const s = d.r * 1.5;
+        ac.translate(d.x, d.y); ac.rotate(Math.PI / 4 + d.phase);
+        ac.fillRect(-s, -s, s * 2, s * 2);
+      } else if (theme === 'fire') {
+        const s = d.r * 1.6;
+        ac.beginPath();
+        ac.ellipse(d.x, d.y, s * 0.65, s * 1.45, 0, 0, Math.PI * 2);
+        ac.fill();
+      } else if (theme === 'psychic' || theme === 'le32') {
+        const rad = d.r * 2.2;
+        ac.globalAlpha = alpha * 0.42;
+        ac.beginPath(); ac.arc(d.x, d.y, rad, 0, Math.PI * 2); ac.fill();
+        ac.globalAlpha = alpha * 0.9;
+        ac.beginPath(); ac.arc(d.x, d.y, d.r * 0.9, 0, Math.PI * 2); ac.fill();
+      } else {
+        ac.beginPath(); ac.arc(d.x, d.y, d.r, 0, Math.PI * 2); ac.fill();
+      }
+      ac.restore();
     }
 
     const c = this.ctx;
-    const now = performance.now();
     const frozen = now < this.hitStopUntil;
 
     c.clearRect(0, 0, this.w, this.h);
+
+    // 0. Volumetric Evolution Light Pillars
+    for (let i = this.pillars.length - 1; i >= 0; i--) {
+      const pl = this.pillars[i];
+      const p = (now - pl.t0) / pl.duration;
+      if (p >= 1) { this.pillars.splice(i, 1); continue; }
+      const fadeIn = Math.min(1, p / 0.14);
+      const fadeOut = p > 0.62 ? Math.max(0, 1 - (p - 0.62) / 0.38) : 1;
+      const alpha = fadeIn * fadeOut;
+      const curW = pl.width * (0.55 + Math.sin(p * Math.PI) * 0.68);
+      const topY = Math.max(0, pl.yBottom - (pl.yBottom + 40) * Math.min(1, p / 0.22));
+
+      c.save();
+      // Outer elemental column
+      const gOut = c.createLinearGradient(pl.x - curW, 0, pl.x + curW, 0);
+      gOut.addColorStop(0, 'rgba(0,0,0,0)');
+      gOut.addColorStop(0.28, pl.color);
+      gOut.addColorStop(0.5, '#ffffff');
+      gOut.addColorStop(0.72, pl.color);
+      gOut.addColorStop(1, 'rgba(0,0,0,0)');
+      c.globalAlpha = alpha * 0.68;
+      c.fillStyle = gOut;
+      c.fillRect(pl.x - curW, topY, curW * 2, pl.yBottom - topY);
+
+      // Hot white inner core
+      const coreW = curW * 0.34;
+      c.globalAlpha = alpha * 0.92;
+      c.fillStyle = '#fffdf0';
+      c.fillRect(pl.x - coreW, topY, coreW * 2, pl.yBottom - topY);
+
+      // Base luminous pedestal flare
+      const baseG = c.createRadialGradient(pl.x, pl.yBottom, 4, pl.x, pl.yBottom, curW * 1.45);
+      baseG.addColorStop(0, '#ffffff');
+      baseG.addColorStop(0.45, pl.color);
+      baseG.addColorStop(1, 'rgba(0,0,0,0)');
+      c.globalAlpha = alpha * 0.85;
+      c.fillStyle = baseG;
+      c.beginPath(); c.ellipse(pl.x, pl.yBottom, curW * 1.45, curW * 0.42, 0, 0, Math.PI * 2); c.fill();
+
+      // Rising elliptical energy rings inside pillar
+      const ringCount = pl.stage >= 2 ? 5 : 3;
+      for (let ri = 0; ri < ringCount; ri++) {
+        const rp = (p * 1.8 + ri / ringCount) % 1;
+        const ry = pl.yBottom - rp * (pl.yBottom - topY);
+        const rx = curW * (0.65 + Math.sin(rp * Math.PI) * 0.35);
+        c.globalAlpha = alpha * (1 - rp) * 0.9;
+        c.strokeStyle = ri % 2 === 0 ? '#ffffff' : '#fae29c';
+        c.lineWidth = 2.6;
+        c.beginPath(); c.ellipse(pl.x, ry, rx, rx * 0.24, 0, 0, Math.PI * 2); c.stroke();
+      }
+      c.restore();
+    }
 
     // 1. Beams
     for (let i = this.beams.length - 1; i >= 0; i--) {
@@ -6559,12 +6980,34 @@ function onHandClick(hi) {
   renderArena();
 }
 
+function pulseSlotLanding(selector) {
+  const el = document.querySelector(selector);
+  if (!el) return;
+  el.classList.remove('slot-landed');
+  void el.offsetWidth;
+  el.classList.add('slot-landed');
+  setTimeout(() => el.classList.remove('slot-landed'), 380);
+}
+
 function playTrainerCard(side, handIdx) {
   const b = BATTLE; if (!b) return;
   const me = b[side], opp = b[side === 'player' ? 'opp' : 'player'];
+  const srcEl = side === 'player'
+    ? (document.querySelector(`.hand-card[data-hand="${handIdx}"]`) || document.querySelector('.hand-bar'))
+    : (document.querySelector('.opp-hand-fan') || document.querySelector('[data-slot="opp-active"]'));
+  const srcRect = srcEl ? srcEl.getBoundingClientRect() : null;
+  const deckRect = side === 'player' ? document.querySelector('.deck-stack-3d')?.getBoundingClientRect() : null;
+
   const cid = me.hand.splice(handIdx, 1)[0];
   const card = findCard(cid);
   if (!card) return;
+
+  // Physical flight of Trainer / Stadium card to Arena center
+  const matEl = document.querySelector('.arena-mat');
+  const matR = matEl ? matEl.getBoundingClientRect() : { left: window.innerWidth / 2 - 40, top: window.innerHeight * 0.42, width: 80, height: 110 };
+  const centerTarget = { left: matR.left + matR.width / 2 - 36, top: matR.top + matR.height / 2 - 50, width: 72, height: 100 };
+  const trGlow = card.kind === 'stadium' ? '#52c46b' : card.kind === 'supporter' ? '#c084fc' : '#fae29c';
+  VFX.flyCard({ card, fromRect: srcRect, toRect: centerTarget, duration: 360, arcLift: 46, peakScale: 1.32, glowColor: trGlow });
   if (card.kind === 'stadium') {
     if (b.stadium) me.discard.push(b.stadium.id);
   } else {
@@ -6625,10 +7068,26 @@ function playTrainerCard(side, handIdx) {
       }
     }
   } else if (card.effect === 'draw2') {
-    let drawn = 0;
-    for (let i = 0; i < 2; i++) if (me.deck.length && me.hand.length < 8) { me.hand.push(me.deck.shift()); drawn++; }
-    addBattleLog(`After Improvisé : +${drawn} carte${drawn > 1 ? 's' : ''} piochée${drawn > 1 ? 's' : ''} !`);
-    AUDIO.flip();
+    const drawnIds = [];
+    for (let i = 0; i < 2; i++) if (me.deck.length && me.hand.length < 8) { const dId = me.deck.shift(); me.hand.push(dId); drawnIds.push(dId); }
+    addBattleLog(`After Improvisé : +${drawnIds.length} carte${drawnIds.length > 1 ? 's' : ''} piochée${drawnIds.length > 1 ? 's' : ''} !`);
+    renderArena();
+    drawnIds.forEach((dId, di) => {
+      setTimeout(() => {
+        if (side === 'player' && deckRect) {
+          const hCards = document.querySelectorAll('.hand-card');
+          const tgt = hCards[Math.max(0, hCards.length - drawnIds.length + di)] || document.querySelector('.hand-bar');
+          VFX.flyCard({ card: findCard(dId), flipHalf: true, fromRect: deckRect, toEl: tgt, duration: 360, arcLift: 44, glowColor: '#fae29c' });
+        } else if (side === 'opp') {
+          const oppFan = document.querySelector('.opp-hand-fan');
+          if (oppFan) {
+            const fr = { left: window.innerWidth * 0.82, top: 24, width: 34, height: 48 };
+            VFX.flyCard({ back: true, fromRect: fr, toEl: oppFan, duration: 320, arcLift: 24, glowColor: '#9aa7c0' });
+          }
+        }
+      }, di * 130);
+    });
+    return;
   }
   renderArena();
 }
@@ -6706,23 +7165,40 @@ async function onSlotClick(role, idx, el) {
     return;
   }
 
-  // 3. Play Base or strict Evolution from hand
+  // 3. Play Base or strict Evolution from hand (with physical flight & Evo Light Pillar!)
   if (b.selectedHandIdx != null) {
+    const handEl = document.querySelector(`.hand-card[data-hand="${b.selectedHandIdx}"]`);
+    const fromR = handEl ? handEl.getBoundingClientRect() : null;
+    const toR = el ? el.getBoundingClientRect() : null;
     const card = findCard(b.player.hand[b.selectedHandIdx]);
     if (card && !card.kind && card.stage === 0 && role === 'player-bench' && !mon) {
       b.player.hand.splice(b.selectedHandIdx, 1);
       b.player.bench[idx] = makeMon(card.id);
       b.selectedHandIdx = null;
       addBattleLog(`${card.name} rejoint ton Banc.`);
-      AUDIO.flip();
+      const glow = (TYPES[card.type] || TYPES.normal).color;
       renderArena();
+      VFX.flyCard({
+        card, fromRect: fromR, toRect: toR, duration: 330, arcLift: 46, glowColor: glow,
+        onLand: () => pulseSlotLanding(`[data-slot="player-bench"][data-idx="${idx}"]`)
+      });
       return;
     }
     if (card && !card.kind && card.stage > 0 && b.turn > 1 && mon && mon.cardId === card.evolvesFrom && mon.playedTurn < b.turn) {
       b.player.hand.splice(b.selectedHandIdx, 1);
-      evolveMonInPlace(mon, card, el, 'player');
       b.selectedHandIdx = null;
+      const glow = (TYPES[card.type] || TYPES.normal).color;
+      evolveMonInPlace(mon, card, el, 'player');
       renderArena();
+      const targetSel = role === 'player-active' ? '[data-slot="player-active"]' : `[data-slot="player-bench"][data-idx="${idx}"]`;
+      if (fromR && toR) {
+        VFX.flyCard({ card, fromRect: fromR, toRect: toR, duration: 240, arcLift: 36, peakScale: 1.25, glowColor: glow });
+      }
+      const newSlotEl = document.querySelector(targetSel);
+      if (newSlotEl) {
+        newSlotEl.classList.add('slot-evolving');
+        setTimeout(() => newSlotEl.classList.remove('slot-evolving'), 920);
+      }
       return;
     }
   }
@@ -6735,6 +7211,8 @@ function performRetreat(side, benchIdx) {
   const me = b[side];
   const old = me.active, nextMon = me.bench[benchIdx];
   if (!old || !nextMon) return;
+  const actR = document.querySelector(`[data-slot="${side}-active"]`)?.getBoundingClientRect() || null;
+  const benR = document.querySelector(`[data-slot="${side}-bench"][data-idx="${benchIdx}"]`)?.getBoundingClientRect() || null;
   const cost = b.freeRetreatTurn ? 0 : old.card.retreat;
   discardMonEnergies(old, cost, 'offtype');
   // Retreat cures active-only status conditions
@@ -6744,7 +7222,12 @@ function performRetreat(side, benchIdx) {
   me.bench[benchIdx] = old;
   if (side === 'player') b.retreating = false;
   addBattleLog(`${me.name} : ${old.card.name} bat en retraite (-${cost} Én.). ${nextMon.card.name} passe Actif !`);
-  AUDIO.flip();
+  if (actR && benR) {
+    VFX.flyCard({ card: nextMon.card, fromRect: benR, toRect: actR, duration: 310, arcLift: 34, glowColor: (TYPES[nextMon.card.type]||TYPES.normal).color });
+    VFX.flyCard({ card: old.card, fromRect: actR, toRect: benR, duration: 310, arcLift: 16, peakScale: 0.96, glowColor: '#9aa7c0' });
+  } else {
+    AUDIO.flip();
+  }
 }
 
 function evolveMonInPlace(mon, evoCard, el, side = 'opp') {
@@ -6761,7 +7244,7 @@ function evolveMonInPlace(mon, evoCard, el, side = 'opp') {
   mon.status.poison = false; mon.status.burned = false; mon.status.confused = false;
   mon.status.asleep = false; mon.status.paralyzed = false; mon.status.locked = false;
   addBattleLog(`Évolution ! ${evoCard.name} (Niv.${evoCard.stage}) entre en scène !`, 'evo');
-  if (el) VFX.evolveFX(el); else AUDIO.evolve();
+  if (el) VFX.evoPillar(el, evoCard); else AUDIO.evoPillar(evoCard?.stage || 1);
 }
 
 async function executeAttack(side, atkIdx, matchId) {
@@ -6975,7 +7458,9 @@ async function resolveAllKOs(resumeSpec) {
       if (m && m.hp <= 0) {
         const pts = m.card.stage === 2 ? 2 : 1;
         killer.pts += pts;
+        const bKoEl = document.querySelector(`[data-slot="${vs}-bench"][data-idx="${i}"]`);
         addBattleLog(`${m.card.name} (Banc) est K.O. ! (+${pts} pt${pts > 1 ? 's' : ''})`, 'ko');
+        if (bKoEl) { VFX.shatterCard(bKoEl, m.card); VFX.koFX(bKoEl); }
         victim.discard.push(m.cardId); victim.bench[i] = null;
         AUDIO.ko();
         anyKO = true;
@@ -6989,6 +7474,7 @@ async function resolveAllKOs(resumeSpec) {
       if (vs === 'opp' && b.stats) b.stats.pKOs += 1;
       addBattleLog(`${koName} est K.O. ! (+${pts} pt${pts > 1 ? 's' : ''})`, 'ko');
       AUDIO.ko();
+      VFX.shatterCard(koEl, victim.active.card);
       VFX.koFX(koEl);
       VFX.banner('K.O. !', `${koName} · +${pts} PT${pts > 1 ? 'S' : ''}`, '#ff6b6b', 'ko', '', 680);
       victim.discard.push(victim.active.cardId); victim.active = null;
@@ -7229,7 +7715,12 @@ async function finishTurnTransition(prevSide, matchId) {
   startTurnCleanup(next);
 
   const actor = b[next];
-  if (actor.deck.length && actor.hand.length < 8) actor.hand.push(actor.deck.shift());
+  const pDeckR = next === 'player' ? document.querySelector('.deck-stack-3d')?.getBoundingClientRect() : null;
+  let drawnCardId = null;
+  if (actor.deck.length && actor.hand.length < 8) {
+    drawnCardId = actor.deck.shift();
+    actor.hand.push(drawnCardId);
+  }
   // Advance Energy Queue (upcoming becomes current, roll new upcoming)
   actor.nextEnergy = actor.upcomingEnergy || rollEnergyType(actor.energyTypes);
   actor.upcomingEnergy = rollEnergyType(actor.energyTypes);
@@ -7240,11 +7731,22 @@ async function finishTurnTransition(prevSide, matchId) {
     VFX.banner('TON TOUR', `Tour ${b.turn}`, '#fae29c', 'turn', '', 540);
     AUDIO.turnSwitch(true);
     renderArena();
+    if (drawnCardId && pDeckR) {
+      const lastHand = document.querySelector('.hand-card:last-child') || document.querySelector('.hand-bar');
+      VFX.flyCard({ card: findCard(drawnCardId), flipHalf: true, fromRect: pDeckR, toEl: lastHand, duration: 380, arcLift: 48, glowColor: '#fae29c' });
+    }
   } else {
     b.phase = 'AI_THINKING';
     VFX.banner('TOUR ADVERSE', `${b.opp.name} · Tour ${b.turn}`, '#9aa7c0', 'turn', '', 520);
     AUDIO.turnSwitch(false);
     renderArena();
+    if (drawnCardId) {
+      const oppFan = document.querySelector('.opp-hand-fan');
+      if (oppFan) {
+        const fr = { left: window.innerWidth * 0.82, top: 24, width: 34, height: 48 };
+        VFX.flyCard({ back: true, fromRect: fr, toEl: oppFan, duration: 320, arcLift: 24, glowColor: '#9aa7c0' });
+      }
+    }
     runAITurn(matchId);
   }
 }
@@ -7450,8 +7952,18 @@ async function runAITurn(matchId) {
       if (c && !c.kind && c.stage === 0) {
         const bi = ai.bench.findIndex(s => !s);
         if (bi >= 0) {
+          const oppFanR = document.querySelector('.opp-hand-fan')?.getBoundingClientRect() || null;
           ai.bench[bi] = makeMon(ai.hand.splice(i, 1)[0]);
           addBattleLog(`${ai.name} pose ${c.name} sur son Banc.`);
+          renderArena();
+          const tgtSlot = document.querySelector(`[data-slot="opp-bench"][data-idx="${bi}"]`);
+          if (oppFanR && tgtSlot) {
+            VFX.flyCard({
+              card: c, fromRect: oppFanR, toEl: tgtSlot, duration: 320, arcLift: 28,
+              glowColor: (TYPES[c.type] || TYPES.normal).color,
+              onLand: () => pulseSlotLanding(`[data-slot="opp-bench"][data-idx="${bi}"]`)
+            });
+          }
         }
       }
     }
